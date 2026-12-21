@@ -2,30 +2,36 @@ import http from 'node:http';
 import fs from 'node:fs/promises';
 import { createReadStream } from 'node:fs';
 import path from 'node:path';
-import { randomBytes, randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID,createHash,createHmac,timingSafeEqual } from 'node:crypto';
 import { getAccount, findAccount, saveAccount, passwordMatches } from './account.mjs';
-import { root, uploadsDir, initStore, readStore, writeStore, readInquiries, writeInquiries, putMedia, mediaExists, removeMedia, readMedia, readAnalytics, writeAnalytics } from './store.mjs';
-import {isCloud,publicMediaUrl} from './cloud.mjs';
+import { root, uploadsDir, initStore, readStore, writeStore, readInquiries, writeInquiries, putMedia, mediaExists, removeMedia, readMedia, readAnalytics, writeAnalytics, serverless } from './store.mjs';
+import {isCloud,publicMediaUrl,insertSession,loadSession,deleteSession,deleteRoleSessions,takeLimit,cleanupCloud,signUpload,inspectRemote} from './cloud.mjs';
 import { trashRemoved, sweepMedia } from './media-sweep.mjs';
 import { validateContent } from './validation.mjs';
 
-await initStore();
-for(const [role,prefix] of [['creator','DAHMA_ADMIN'],['admin','DAHMA_SUPERADMIN']]){
- const email=process.env[prefix+'_EMAIL'],password=process.env[prefix+'_PASSWORD'];
- if(email&&password&&!await getAccount(role))await saveAccount(email,password,role);
-}
 const port=Number(process.env.API_PORT || process.env.PORT || 4000);
 const sessions=new Map(), attempts=new Map(), inquiryAttempts=new Map();
 const hour=3600000, sessionTtl=8*hour;
-const secure=process.env.DAHMA_SECURE_COOKIE==='1';
+const secure=serverless||process.env.DAHMA_SECURE_COOKIE==='1';
 let queue=Promise.resolve();
 const locked=fn=>{const work=queue.then(fn);queue=work.catch(()=>{});return work};
 const error=(status,message)=>Object.assign(new Error(message),{status});
 const json=(res,status,data)=>{res.writeHead(status,{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'});res.end(JSON.stringify(data))};
 function cookie(token,age){return 'dahma_session='+token+'; Path=/; HttpOnly; SameSite=Strict; Max-Age='+age+(secure?'; Secure':'')}
 function token(req){return /(?:^|;\s*)dahma_session=([a-f0-9]{64})(?:;|$)/.exec(req.headers.cookie||'')?.[1]}
-function auth(req){const t=token(req),s=sessions.get(t);if(!s||s.expires<Date.now()){sessions.delete(t);return null} return s;}
-function requireAuth(req){const s=auth(req);if(!s)throw error(401,'سجّل الدخول أولاً');return s;}
+const hash=value=>createHash('sha256').update(value).digest('hex');
+async function auth(req){
+ const t=token(req);if(!t)return null;
+ if(!serverless){const s=sessions.get(t);if(!s||s.expires<Date.now()){sessions.delete(t);return null}return s;}
+ const row=await loadSession(hash(t));if(!row||Date.parse(row.expires_at)<=Date.now())return null;
+ const account=await getAccount(row.role);if(!account||account.email!==row.email||hash(account.hash)!==row.account_hash)return null;
+ return {email:row.email,role:row.role,expires:Date.parse(row.expires_at)};
+}
+async function revoke(req){const t=token(req);if(!t)return;if(serverless)await deleteSession(hash(t));else sessions.delete(t)}
+async function requireAuth(req){const s=await auth(req);if(!s)throw error(401,'سجّل الدخول أولاً');return s;}
+const clientIp=req=>String(serverless?(req.headers['x-vercel-forwarded-for']||req.headers['x-real-ip']||req.socket?.remoteAddress||'unknown'):(req.socket?.remoteAddress||'unknown')).split(',')[0].trim();
+async function limitCloud(req,kind,n,seconds){return takeLimit(kind+':'+hash(clientIp(req)),n,seconds)}
+
 function checkOrigin(req){
   if(req.headers['sec-fetch-site']==='cross-site')throw error(403,'طلب غير مسموح');
   if(req.headers.origin){let host;try{host=new URL(req.headers.origin).host}catch{throw error(403,'طلب غير مسموح')}
@@ -91,7 +97,8 @@ const analyticsAttempts=new Map();
 async function recordEvent(req,res){
  const data=await readJson(req),event=data.event,route=data.route;
  if(!['view','whatsapp'].includes(event)||typeof route!=='string'||!/^\/(?:[a-z-]+(?:\/[-a-zA-Z0-9]{1,70})?)?$/.test(route)||route.startsWith('/admin'))throw error(400,'حدث غير صالح');
- const ip=req.socket.remoteAddress||'unknown',now=Date.now(),a=analyticsAttempts.get(ip)||{n:0,until:now+60000};
+ const ip=clientIp(req),now=Date.now(),a=analyticsAttempts.get(ip)||{n:0,until:now+60000};
+ if(serverless&&!await limitCloud(req,'analytics',150,60))return json(res,202,{ok:false});
  if(a.until<now){a.n=0;a.until=now+60000}
  if(a.n>=150)return json(res,202,{ok:false});
  a.n++;analyticsAttempts.set(ip,a);
@@ -110,7 +117,8 @@ const adminView=({trash,...s})=>({...s,scheduled:s.scheduled?{at:s.scheduled.at,
 const statuses=['new','contacted','closed'];
 const clip=(value,max,required=false)=>{if(typeof value!=='string'||value.length>max||(required&&!value.trim()))throw error(400,'أدخل البيانات المطلوبة بشكل صحيح');return value.trim()};
 async function submitInquiry(req,res){
-  const data=await readJson(req),ip=req.socket.remoteAddress||'unknown',now=Date.now();
+  const data=await readJson(req),ip=clientIp(req),now=Date.now();
+  if(serverless&&!await limitCloud(req,'inquiries',5,900))throw error(429,'تم إرسال عدة طلبات. حاول مجدداً لاحقاً.');
   const a=inquiryAttempts.get(ip)||{count:0,until:now+15*60000};
   if(a.until<now){a.count=0;a.until=now+15*60000}
   if(a.count>=5)throw error(429,'تم إرسال عدة طلبات. حاول مجدداً لاحقاً.');
@@ -129,25 +137,32 @@ async function submitInquiry(req,res){
     records.unshift(entry);await writeInquiries(records);return json(res,201,{id:entry.id});
   });
 }
-const server=http.createServer(async(req,res)=>{
+export async function handleRequest(req,res,overrideUrl){
   try{
-    const url=new URL(req.url,'http://localhost'),p=url.pathname,m=req.method;
+    if(serverless&&!isCloud)throw error(503,'لم يتم ربط الباك إند بقاعدة البيانات السحابية');
+    const url=new URL(overrideUrl||req.url,'http://localhost'),p=url.pathname,m=req.method;
     if(p.startsWith('/api/')){
       if(!['GET','HEAD'].includes(m))checkOrigin(req);
-      if(p==='/api/health'&&m==='GET')return json(res,200,{ok:true,storage:isCloud?'cloud':'local'});
+      if(p==='/api/health'&&m==='GET'){if(serverless)await readStore();return json(res,200,{ok:true,storage:isCloud?'cloud':'local',serverless});}
       if(p==='/api/event'&&m==='POST')return await recordEvent(req,res);
       if(p==='/api/inquiries'&&m==='POST')return await submitInquiry(req,res);
       if(p==='/api/content'&&m==='GET'){const s=await locked(publishDue);return json(res,200,{content:publicOnly(s.published),publishedAt:s.publishedAt})}
-      if(p==='/api/session'&&m==='GET'){const s=auth(req);return json(res,200,{authenticated:!!s,email:s?.email||null,role:s?.role||null,cloud:isCloud,configured:!!(await getAccount()||await getAccount('admin'))})}
+      if(p==='/api/session'&&m==='GET'){const s=await auth(req);return json(res,200,{authenticated:!!s,email:s?.email||null,role:s?.role||null,cloud:isCloud,directUpload:isCloud&&serverless,configured:!!(await getAccount()||await getAccount('admin'))})}
       if(p==='/api/login'&&m==='POST'){
-        const ip=req.socket.remoteAddress||'unknown';const now=Date.now();
+        const ip=clientIp(req);const now=Date.now();
+        if(serverless&&!await limitCloud(req,'login',8,900))throw error(429,'محاولات كثيرة. حاول مرة أخرى بعد 15 دقيقة.');
         const a=attempts.get(ip)||{n:0,until:now+15*60000};if(a.until<now){a.n=0;a.until=now+15*60000}if(a.n>=8)throw error(429,'محاولات كثيرة. حاول مرة أخرى بعد 15 دقيقة.');
         const data=await readJson(req),account=typeof data.email==='string'?await findAccount(data.email.trim().toLowerCase()):null;
         if(!account||!passwordMatches(account,data.password)){a.n++;attempts.set(ip,a);throw error(401,'البريد الإلكتروني أو كلمة المرور غير صحيحة');}
-        attempts.delete(ip);sessions.delete(token(req));const t=randomBytes(32).toString('hex');sessions.set(t,{email:account.email,role:account.role,expires:now+sessionTtl});res.setHeader('set-cookie',cookie(t,sessionTtl/1000));return json(res,200,{email:account.email});
+        attempts.delete(ip);await revoke(req);const t=randomBytes(32).toString('hex');
+        if(serverless){
+          await insertSession({token_hash:hash(t),email:account.email,role:account.role,account_hash:hash(account.hash),expires_at:new Date(now+sessionTtl).toISOString()});
+          await cleanupCloud().catch(()=>{});
+        }else sessions.set(t,{email:account.email,role:account.role,expires:now+sessionTtl});
+        res.setHeader('set-cookie',cookie(t,sessionTtl/1000));return json(res,200,{email:account.email});
       }
-      if(p==='/api/logout'&&m==='POST'){sessions.delete(token(req));res.setHeader('set-cookie',cookie('',0));return json(res,200,{ok:true});}
-      const user=requireAuth(req);
+      if(p==='/api/logout'&&m==='POST'){await revoke(req);res.setHeader('set-cookie',cookie('',0));return json(res,200,{ok:true});}
+      const user=await requireAuth(req);
       if(p==='/api/admin/analytics'&&m==='GET')return json(res,200,{days:await readAnalytics()});
       if(p==='/api/admin/accounts'&&m==='GET'){
         if(user.role!=='admin')throw error(403,'هذه الصلاحية للمدير فقط');
@@ -156,7 +171,7 @@ const server=http.createServer(async(req,res)=>{
       if(p==='/api/admin/accounts'&&m==='PUT'){
         if(user.role!=='admin')throw error(403,'هذه الصلاحية للمدير فقط');
         const d=await readJson(req);try{await saveAccount(d.email,d.password,'creator')}catch(e){throw error(400,'أدخل بريداً مختلفاً وكلمة مرور صالحة لا تقل عن 12 حرفاً.')}
-        for(const [key,v] of sessions)if(v.role==='creator')sessions.delete(key);
+        if(serverless)await deleteRoleSessions('creator');else for(const [key,v] of sessions)if(v.role==='creator')sessions.delete(key);
         return json(res,200,{ok:true});
       }
       if(p==='/api/admin/schedule'&&['POST','DELETE'].includes(m)){
@@ -193,9 +208,38 @@ const server=http.createServer(async(req,res)=>{
       }
       if(p==='/api/admin/media/raw'&&m==='GET'){
         const name=(url.searchParams.get('src')||'').replace(/^\/uploads\//,'');if(!/^[a-f0-9-]{36}\.(jpg|png|webp|mp4|webm)$/.test(name)||!await mediaExists(name))throw error(404,'الملف غير موجود');
+        if(serverless&&isCloud){res.writeHead(302,{location:publicMediaUrl(name),'cache-control':'private, no-store'});return res.end();}
         const data=await readMedia(name);res.writeHead(200,{'content-type':mime[path.extname(name)],'cache-control':'private, max-age=600','x-content-type-options':'nosniff'});return res.end(data);
       }
+      if(p==='/api/admin/upload/sign'&&m==='POST'){
+        if(!isCloud||!serverless)throw error(400,'الرفع المباشر غير مطلوب في التشغيل المحلي');
+        if(!await limitCloud(req,'upload',100,3600))throw error(429,'عدد الملفات المرفوعة كبير، حاولي لاحقاً.');
+        const data=await readJson(req),info=typeInfo[data.mime];
+        if(!info)throw error(415,'اختاري صورة أو فيديو بصيغة مدعومة');
+        const [ext,type,limit]=info,size=Number(data.size);
+        if(!Number.isSafeInteger(size)||size<=0||size>Math.min(limit,45)*1048576)throw error(413,'حجم الملف أكبر من المسموح');
+        const id=randomUUID(),file=id+'.'+ext,name=clip(data.name||file,255,true);
+        const payload={id,file,type,mime:data.mime,name,size,expires:Date.now()+2*hour};
+        const encoded=Buffer.from(JSON.stringify(payload)).toString('base64url'),signature=createHmac('sha256',token(req)).update(encoded).digest('hex');
+        return json(res,200,{url:await signUpload(file),ticket:encoded+'.'+signature});
+      }
+      if(p==='/api/admin/upload/finish'&&m==='POST'){
+        if(!isCloud||!serverless)throw error(400,'الرفع المباشر غير مطلوب في التشغيل المحلي');
+        const data=await readJson(req),ticket=typeof data.ticket==='string'?data.ticket:'';
+        const [encoded,sig,...extra]=ticket.split('.');
+        if(!encoded||!sig||extra.length||!/^[-_a-zA-Z0-9]{1,1800}$/.test(encoded)||!(/^[a-f0-9]{64}$/.test(sig)))throw error(400,'بيانات الرفع غير صالحة');
+        const expected=createHmac('sha256',token(req)).update(encoded).digest();
+        if(!timingSafeEqual(expected,Buffer.from(sig,'hex')))throw error(403,'رابط الرفع غير صالح');
+        const meta=JSON.parse(Buffer.from(encoded,'base64url').toString('utf8')),info=typeInfo[meta.mime];
+        if(!info||meta.expires<Date.now()||!(/^[a-f0-9-]{36}\.(jpg|png|webp|mp4|webm)$/.test(meta.file)))throw error(400,'انتهت صلاحية الرفع');
+        const actual=await inspectRemote(meta.file);
+        if(actual.size!==meta.size||actual.size>Math.min(info[2],45)*1048576||actual.type!==meta.mime||!magic(actual.bytes,info[0])){
+          await removeMedia(meta.file).catch(()=>{});throw error(400,'حجم أو نوع الملف المرفوع غير مطابق');
+        }
+        return json(res,201,{id:meta.id,type:meta.type,src:'/uploads/'+meta.file,name:meta.name,size:actual.size,createdAt:new Date().toISOString()});
+      }
       if(p==='/api/admin/upload'&&m==='POST'){
+        if(serverless)throw error(400,'استخدمي الرفع المباشر من لوحة المحتوى');
         const mimeType=req.headers['content-type']?.split(';')[0],info=typeInfo[mimeType];if(!info)throw error(415,'اختر JPG أو PNG أو WebP أو MP4 أو WebM');
         const [ext,type,limit]=info,b=await body(req,Math.min(limit,isCloud?45:100)*1024*1024);if(!magic(b,ext))throw error(400,'محتوى الملف لا يطابق نوعه');
         const id=randomUUID(),file=id+'.'+ext;
@@ -215,10 +259,20 @@ const server=http.createServer(async(req,res)=>{
     if(!(file===dist||file.startsWith(dist+path.sep)))throw error(403,'غير مسموح');
     return await staticFile(req,res,file,relative.startsWith('assets/')?'public, max-age=31536000, immutable':'no-cache');
   }catch(e){if(!res.headersSent)json(res,e.status||500,{error:e.status?e.message:'حدث خطأ في السيرفر'});else res.destroy();if(!e.status)console.error(e)}
-});
-server.requestTimeout=180000;
+}
 async function sweep(){const s=await readStore(),remove=sweepMedia(s);if(!remove.length)return;await writeStore(s);for(const src of remove)await removeMedia(path.basename(src))}
-setInterval(()=>locked(sweep).catch(e=>console.error('Media cleanup failed:',e.message)),3600000).unref();
+export async function startServer(){
+ await initStore();
+ for(const [role,prefix] of [['creator','DAHMA_ADMIN'],['admin','DAHMA_SUPERADMIN']]){
+  const email=process.env[prefix+'_EMAIL'],password=process.env[prefix+'_PASSWORD'];
+  if(email&&password&&!await getAccount(role))await saveAccount(email,password,role);
+ }
+ const server=http.createServer((req,res)=>handleRequest(req,res));server.requestTimeout=180000;
+ setInterval(()=>locked(sweep).catch(e=>console.error('Media cleanup failed:',e.message)),3600000).unref();
 setInterval(()=>locked(publishDue).catch(e=>console.error('Scheduled publish check failed:',e.message)),60000).unref();
 setInterval(()=>{const now=Date.now();for(const [k,v] of sessions)if(v.expires<now)sessions.delete(k);for(const [k,v] of attempts)if(v.until<now)attempts.delete(k);for(const [k,v] of inquiryAttempts)if(v.until<now)inquiryAttempts.delete(k);for(const [k,v] of analyticsAttempts)if(v.until<now)analyticsAttempts.delete(k)},60000).unref();
 server.listen(port,process.env.HOST||'0.0.0.0',()=>console.log('Dahma CMS API: http://localhost:'+port));
+
+ return server;
+}
+if(!serverless)await startServer();
