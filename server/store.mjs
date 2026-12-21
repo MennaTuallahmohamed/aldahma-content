@@ -1,0 +1,38 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { freshContent, upgradeContent } from '../src/content-model.js';
+import {isCloud,readRemote,writeRemote,uploadRemote,remoteExists,removeRemote,downloadRemote} from './cloud.mjs';
+export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+export const dataDir = path.resolve(process.env.DAHMA_DATA_DIR || path.join(root, 'storage'));
+export const uploadsDir = path.join(dataDir,'uploads');
+export const accountPath=path.join(dataDir,'account.json');
+export const storePath=path.join(dataDir,'content.json');
+export async function readRecord(kind,fallback=null){
+ if(isCloud)return (await readRemote(kind))??fallback;
+ try{return JSON.parse(await fs.readFile(path.join(dataDir,kind+'.json'),'utf8'))}catch(e){if(e.code==='ENOENT')return fallback;throw e}
+}
+export async function writeRecord(kind,value){
+ if(isCloud)return writeRemote(kind,value);
+ await fs.mkdir(dataDir,{recursive:true});
+ const file=path.join(dataDir,kind+'.json'),temp=file+'.'+process.pid+'.tmp';
+ await fs.writeFile(temp,JSON.stringify(value,null,2),{mode:0o600});await fs.rename(temp,file);
+}
+export async function initStore(){
+ if(!isCloud)await fs.mkdir(uploadsDir,{recursive:true});
+ if(!await readRecord('content'))await writeStore({draft:freshContent(),published:freshContent(),revision:0,publishedRevision:0,updatedAt:null,publishedAt:null});
+}
+export async function readStore(){
+ const s=await readRecord('content');
+ return {...s,draft:upgradeContent(s.draft),published:upgradeContent(s.published),history:s.history||[],activity:s.activity||[],trash:s.trash||{},scheduled:s.scheduled?{...s.scheduled,snapshot:upgradeContent(s.scheduled.snapshot)}:null};
+}
+export const writeStore=value=>writeRecord('content',value);
+export const readInquiries=()=>readRecord('inquiries',[]);
+export const writeInquiries=value=>writeRecord('inquiries',value);
+export const readAnalytics=()=>readRecord('analytics',{});
+export const writeAnalytics=value=>writeRecord('analytics',value);
+export async function putMedia(name,buffer,mime){if(isCloud)return uploadRemote(name,buffer,mime);await fs.writeFile(path.join(uploadsDir,name),buffer,{flag:'wx'})}
+export async function removeMedia(name){known.delete(name);if(isCloud)return removeRemote(name);await fs.rm(path.join(uploadsDir,name),{force:true})}
+export const readMedia=name=>isCloud?downloadRemote(name):fs.readFile(path.join(uploadsDir,name));
+const known=new Set(); // الحفظ التلقائي متكرر؛ الملف السحابي يتراجع مرة واحدة
+export async function mediaExists(name){if(isCloud){if(known.has(name))return true;const ok=await remoteExists(name);if(ok)known.add(name);return ok}try{await fs.access(path.join(uploadsDir,name));return true}catch(e){if(e.code==='ENOENT')return false;throw e}}

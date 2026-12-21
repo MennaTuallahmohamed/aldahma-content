@@ -1,0 +1,11 @@
+/* الأقسام اللي بتضيفها كاتبة المحتوى */
+.blk h2 { font-size: clamp(26px, 3.2vw, 42px); line-height: 1.3; margin: 0 0 14px; }
+.blk-text { white-space: pre-line; }
+.blk .btn { margin-top: 22px; }
+.blk-arch { aspect-ratio: 3 / 3.2; width: min(100%, 460px); justify-self: center; }
+.blk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 22px; }
+.blk-grid figure { margin: 0; }
+.blk-grid img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; display: block; }
+.blk-grid figcaption { padding-top: 10px; font-weight: 600; }
+.blk-cta { text-align: center; }
+.blk-cta .blk-text { margin-inline: auto; }

@@ -1,0 +1,162 @@
+import { img, video, stats, packages, heroSlides, faq, brand, services, journey, why } from './data.js';
+
+export const categories = [
+  { key: 'umrah', label: 'العمرة' }, { key: 'hajj', label: 'الحج' },
+  { key: 'madinah', label: 'المدينة المنورة' }, { key: 'tourism', label: 'السياحة' }
+];
+export const seoRoutes=[['/','الرئيسية'],['/trips','الرحلات والعروض'],['/umrah','العمرة'],['/hajj','الحج'],['/madinah','المدينة'],['/tourism','السياحة'],['/services','الخدمات'],['/hotels','الفنادق'],['/transport','النقل'],['/blog','دليل السفر والمقالات'],['/reviews','آراء العملاء'],['/guide','دليل المعتمر'],['/tools','الأدوات'],['/about','عن الدهمة'],['/contact','التواصل'],['/request','طلب تواصل']];
+export const pageLabels = ["السياحة", "الخدمات", "تواصل معنا", "العمرة", "الحج", "دليل المعتمر", "أدوات المعتمر"];
+export const assetLabels = {
+ kaabaArch:'الكعبة من المحراب', kaabaNight:'الكعبة ليلاً', madinah:'المسجد النبوي', arafatDusk:'عرفات وقت الغروب',
+ arafatRock:'جبل عرفة', namira:'مسجد نمرة', haramHall:'أروقة الحرم', toHaram:'الطريق إلى الحرم',
+ streetNight:'شوارع مكة ليلاً', roomView:'غرفة الفندق', teaView:'إطلالة الفندق', bedView:'غرفة إقامة',
+ clockTower:'برج الساعة', towers:'الأبراج', cabin:'الطائرة من الداخل', passport:'جواز السفر',
+ wing:'الطيران', beach:'الشاطئ', sea:'البحر', trainStation:'محطة القطار', trainHaramain:'قطار الحرمين',
+ vanLexus:'سيارة فان', carAirport:'استقبال المطار', madinahSign:'لافتة المدينة', madinahDome:'القبة الخضراء',
+ quranCourt:'القرآن في المسجد', madinahSunset:'المدينة عند الغروب', trainInside:'القطار من الداخل',
+ roomKaaba:'غرفة بإطلالة على الكعبة', roomMadinah:'غرفة بإطلالة على المدينة', makkahTowers:'أبراج مكة',
+ madinahBirds:'ساحة المسجد النبوي', kaabaSunset:'الكعبة وقت الغروب', saiCrowd:'المسعى',
+ crowdRoad:'الطريق المزدحم', windowTea:'نافذة الفندق'
+};
+export const videoLabels = { makkah:'المسجد الحرام', madinah:'المسجد النبوي', street:'الطريق إلى الحرم', sea:'رحلة بحرية' };
+export const sectionOptions = [
+ ['facts','الأرقام والإحصائيات'],['talbiyah','شريط التلبية'],['services','الخدمات'],['programs','الرحلات والعروض'],
+ ['transport','النقل والانتقالات'],['journey','خطوات الرحلة'],['tools','أدوات المعتمر'],['stay','الإقامة والفنادق'],
+ ['hadith','الحديث الشريف'],['packages','الباقات'],['planner','مخطط الرحلة'],['films','الفيديوهات'],
+ ['gallery','معرض الصور'],['why','لماذا الدهمة'],['ask','الأسئلة والتواصل']
+];
+const heroDefaults = {
+ "الفنادق": {crumb:"الفنادق",title:"إقامة مختارة لرحلتك",lead:"تعرّف على خيارات الإقامة التي يضيفها فريق الدهمة واستفسر عن التوفر.",image:"@roomView",cta:"استفسر عن الإقامة"},
+ "النقل والانتقالات": {crumb:"النقل والانتقالات",title:"انتقالات تُسهّل رحلتك",lead:"تعرّف على وسائل النقل المتاحة ضمن برامجنا.",image:"@trainHaramain",cta:"استفسر عن النقل"},
+ "دليل السفر والمقالات": {crumb:"دليل السفر والمقالات",title:"معك قبل السفر",lead:"معلومات وأخبار ونصائح ينشرها فريق الدهمة.",image:"@passport",cta:"تواصل معنا"},
+ "آراء العملاء": {crumb:"آراء العملاء",title:"تجارب ضيوفنا",lead:"آراء وتجارب يشاركها فريق الدهمة بإذن أصحابها.",image:"@madinahSunset",cta:"تواصل معنا"},
+ "المدينة المنورة": {crumb:"المدينة المنورة",title:"المدينة المنورة، حيث السكينة",lead:"اكتشف زيارات المدينة، من المسجد النبوي إلى المزارات، واختر البرنامج المناسب لك.",cta:"استفسر عن زيارتك",image:"@madinahSunset"},
+ "الرحلات والعروض": {crumb:"الرحلات والعروض",title:"ابحث عن رحلتك القادمة",lead:"تصفح البرامج والعروض المتاحة، واحفظ اختياراتك ثم اطلب التواصل مع فريق الدهمة.",cta:"تحدث إلى فريقنا",image:"@kaabaArch"},
+  "عن الدهمة": {crumb:"عن الدهمة",title:"صدق نرتقي به",lead:"نحن الدهمة للسياحة. منذ 17 عامًا نرافق ضيوف الرحمن إلى مكة والمدينة، ونحمل عنهم كل ما يشغلهم عن الطواف والدعاء.",cta:"احجز مقعدك الآن",image:"@kaabaNight"},
+  "السياحة": {
+    "crumb": "السياحة",
+    "title": "إجازتك القادمة، على مقاسك",
+    "lead": "رحلات داخل مصر وخارجها، نرتبها لك من التذكرة إلى الفندق إلى الانتقالات.",
+    "image": "@sea"
+  },
+  "الخدمات": {
+    "crumb": "الخدمات",
+    "title": "خدمات سفر كاملة في مكان واحد",
+    "lead": "طيران، فنادق، انتقالات، تأشيرات. نرتبها معًا فلا تتشتت بين أكثر من جهة.",
+    "image": "@wing"
+  },
+  "تواصل معنا": {
+    "crumb": "تواصل معنا",
+    "title": "نردّ عليك بنفسنا",
+    "lead": "اكتب لنا على واتساب أو اتصل بنا، وسنساعدك في اختيار الأنسب.",
+    "cta": "راسلنا الآن",
+    "image": "@toHaram"
+  },
+  "العمرة": {
+    "crumb": "العمرة",
+    "title": "عمرة تبدأ في مكة وتكتمل في المدينة",
+    "lead": "نرتب لك الطواف والسعي، ثم نصحبك إلى المدينة المنورة بجدول هادئ وإقامة مريحة.",
+    "cta": "احجز عمرتك",
+    "image": "@kaabaArch"
+  },
+  "الحج": {
+    "crumb": "الحج",
+    "title": "الحج، رحلة العمر بتنظيم يُطمئنك",
+    "lead": "من يوم التروية إلى طواف الوداع، فريق يرافقك في كل مشعر ويشرح لك كل خطوة.",
+    "cta": "احجز مقعدك في الحج",
+    "image": "@arafatDusk"
+  },
+  "دليل المعتمر": {
+    "crumb": "دليل المعتمر",
+    "title": "دليلك قبل أن تحزم حقيبتك",
+    "lead": "قائمة تجهيز تفاعلية، وأماكن تزورها، وأجوبة عن أكثر الأسئلة تكرارًا.",
+    "cta": "اسأل عن رحلتك",
+    "image": "@passport"
+  },
+  "أدوات المعتمر": {
+    "crumb": "أدوات المعتمر",
+    "title": "أدوات صغيرة تسهّل رحلتك",
+    "lead": "اختر برنامجك في دقيقة، وعدّ أشواطك، واحسب ميزانيتك، واحفظ أدعيتك.",
+    "cta": "اسأل الفريق",
+    "image": "@kaabaArch"
+  }
+};
+for (const hero of Object.values(heroDefaults)) hero.image = img[hero.image.slice(1)];
+const originalGallery = [
+  { id: 'photo-1', src: img.kaabaArch, title: "الكعبة المشرفة من نافذة المحراب" },
+  { id: 'photo-2', src: img.madinah, title: "المسجد النبوي" },
+  { id: 'photo-3', src: img.arafatDusk, title: "جبل عرفة عند الغروب" },
+  { id: 'photo-4', src: img.toHaram, title: "الطريق إلى الحرم" },
+  { id: 'photo-5', src: img.wing, title: "رحلة الطيران" },
+  { id: 'photo-6', src: img.madinahSunset, title: "المسجد النبوي وقت الغروب" },
+  { id: 'photo-7', src: img.trainStation, title: "قطار الحرمين السريع" },
+  { id: 'photo-8', src: img.carAirport, title: "استقبال من المطار" },
+  { id: 'photo-9', src: img.quranCourt, title: "ساعة مع القرآن" },
+  { id: 'photo-10', src: img.towers, title: "أبراج الفنادق" },
+  { id: 'photo-11', src: img.haramHall, title: "داخل أروقة الحرم" },
+  { id: 'photo-12', src: img.beach, title: "شواطئ الغروب" },
+  { id: 'photo-13', src: img.streetNight, title: "ليالي مكة" },
+  { id: 'photo-14', src: img.roomKaaba, title: "غرفة بإطلالة على الكعبة" },
+  { id: 'photo-15', src: img.kaabaSunset, title: "الكعبة وقت الغروب" },
+  { id: 'photo-16', src: img.madinahBirds, title: "المسجد النبوي والحمام" },
+  { id: 'photo-17', src: img.makkahTowers, title: "أبراج مكة" },
+  { id: 'photo-18', src: img.saiCrowd, title: "نحو المسعى" },
+  { id: 'photo-19', src: img.crowdRoad, title: "الطريق إلى الحرم يوم الجمعة" },
+ ];
+export const defaultContent = {
+  home: {
+    title: 'رحلتك إلى بيت الله،',
+    subtitle: 'بطمأنينة تبدأ من أول خطوة',
+    lead: 'أكثر من 17 عامًا ونحن نرافق ضيوف الرحمن في الحج والعمرة، بفنادق وطيران ونقل وإشراف ديني وإداري نختاره بأنفسنا.',
+    animateStats: true,
+    sections: sectionOptions.map(([key])=>({key,visible:true})),
+    stats: stats.map((s,i)=>({ ...s, id: 'stat-'+i })),
+    slides: heroSlides.map((s,i)=>({...s,id:'slide-'+i})),
+    hadith: '«العُمْرَةُ إِلَى العُمْرَةِ كَفَّارَةٌ لِمَا بَيْنَهُمَا، وَالحَجُّ المَبْرُورُ لَيْسَ لَهُ جَزَاءٌ إِلَّا الجَنَّةُ»',
+    hadithSource: 'متفق عليه'
+  },
+  pageHeroes: Object.fromEntries(Object.entries(heroDefaults).map(([k,v])=>[k,{cta:'اسأل عن هذا البرنامج',...v}])),
+  announcement: { enabled:false, text:'', cta:'عرض الرحلات', link:'/trips',startOn:'',endOn:'' },
+  siteSettings: {name:brand.name,motto:brand.motto,phone:brand.phone,phoneIntl:brand.phoneIntl,hotline:brand.hotline,whatsapp:'201555559795',facebook:brand.facebook,hours:brand.hours,branches:brand.branches.map(([name,address],i)=>({id:'branch-'+i,name,address})),logo:''},
+  seo:Object.fromEntries(seoRoutes.map(([route,label])=>[route,{title:label+' | '+brand.name,description:''}])),
+  hotels:[],transportOptions:[],reviews:[],articles:[],
+  editorialServices:services.map((v,i)=>({id:'service-'+i,title:v.t,summary:v.d,image:v.img,link:v.to,size:v.size,pos:v.pos||''})),
+  editorialJourney:journey.map((v,i)=>({id:'journey-'+i,title:v.t,summary:v.d,image:v.img})),
+  editorialWhy:why.map(([title,summary],i)=>({id:'why-'+i,title,summary})), 
+  madinah: [
+    {id:'madinah-1',title:'المسجد النبوي',summary:'زيارة المسجد النبوي والصلاة فيه.',image:img.madinahDome,enabled:true},
+    {id:'madinah-2',title:'الروضة الشريفة',summary:'استفسر من فريق الرحلة عن إجراءات التصريح والزيارة.',image:img.madinahSign,enabled:true},
+    {id:'madinah-3',title:'مسجد قباء',summary:'زيارة مسجد قباء ضمن برنامج المزارات المتفق عليه.',image:'',enabled:true},
+    {id:'madinah-4',title:'مسجد القبلتين',summary:'زيارة مسجد القبلتين والتعرف على تاريخه.',image:'',enabled:true},
+    {id:'madinah-5',title:'جبل أحد',summary:'زيارة جبل أحد والتعرف على تاريخه.',image:'',enabled:true}
+  ],
+  faqs: faq.map(([title,summary],i)=>({id:'faq-'+i,title,summary})),
+  packages: packages.map((s,i)=>({...s,featured: !!s.featured,id:'package-'+i})),
+  trips: [],
+  offers: [],
+  gallery: originalGallery,
+  films: [ 'makkah','madinah','street' ].map(k=>({id:'film-'+k,title:videoLabels[k],...video[k]})),
+  assetOverrides: {},
+  textOverrides: {}, imageOverrides: {}, focus: {}, hiddenSections: {}, lists: {}, blocks: [],
+  media: []
+};
+export const freshContent = () => structuredClone(defaultContent);
+// Add V2 fields without replacing an existing account, trip, upload or published copy.
+export function upgradeContent(value) {
+  const old = value || {};
+  const merged = {...freshContent(), ...old};
+  merged.home = {...defaultContent.home,...old.home};
+  merged.pageHeroes = {...defaultContent.pageHeroes,...old.pageHeroes};
+  merged.announcement={...defaultContent.announcement,...old.announcement};
+  merged.siteSettings={...defaultContent.siteSettings,...old.siteSettings};
+  merged.seo={...defaultContent.seo,...old.seo};
+  return merged;
+}
+export const blockTypes = ['split','text','images','cta'];
+export const linkRoutes = ['/trips','/umrah','/hajj','/madinah','/tourism','/services','/guide','/tools','/about','/contact','/request','/hotels','/transport','/blog','/reviews'];
+export const builtinImages = [...new Set([...Object.values(img), ...Object.values(video).map(v=>v.poster)])];
+export const builtinVideos = Object.values(video).map(v=>v.src);
+export const isMediaPath = (path, type) => typeof path === 'string' && (
+  (type==='image' && builtinImages.includes(path)) || (type==='video' && builtinVideos.includes(path)) ||
+  (type==='image' ? /^\/uploads\/[a-f0-9-]{36}\.(jpg|png|webp)$/ : /^\/uploads\/[a-f0-9-]{36}\.(mp4|webm)$/).test(path)
+);

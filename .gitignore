@@ -1,0 +1,9 @@
+node_modules/
+dist/
+storage/
+.env
+*.log
+.env.*
+cloud-backup-*/
+Aldahma_Backup_*/
+*.backup

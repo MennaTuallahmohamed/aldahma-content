@@ -1,0 +1,19 @@
+import { seoRoutes, sectionOptions } from '../content-model.js';
+export const slugRoute = slug => slug === 'home' ? '/' : '/' + slug;
+export const pageName = route => seoRoutes.find(([r]) => r === route)?.[1] || 'صفحة تفاصيل';
+export const areas = { trips: 'الرحلات', offers: 'العروض', packages: 'الباقات', gallery: 'معرض الصور', films: 'الفيديوهات', madinah: 'مزارات المدينة', faqs: 'الأسئلة الشائعة', hotels: 'الفنادق', transportOptions: 'النقل', reviews: 'آراء العملاء', articles: 'المقالات', editorialServices: 'خدمات الرئيسية', editorialJourney: 'خطوات الرحلة', editorialWhy: 'لماذا الدهمة', home: 'الصفحة الرئيسية', 'home.slides': 'صور الواجهة', 'home.stats': 'الأرقام', 'home.sections': 'ترتيب أقسام الرئيسية', pageHeroes: 'عناوين الصفحات', announcement: 'شريط الإعلان', siteSettings: 'بيانات الشركة', seo: 'نتائج البحث', assetOverrides: 'صور متغيرة في كل الموقع', textOverrides: 'نصوص الصفحات', imageOverrides: 'صور الصفحات', focus: 'ضبط ظهور الصور', hiddenSections: 'أقسام ممسوحة من الصفحات', lists: 'قوائم الصفحات', blocks: 'الأقسام المضافة' };
+const fields = { motto: 'الشعار النصي', name: 'اسم الشركة', phone: 'رقم الهاتف', phoneIntl: 'الهاتف الدولي', hotline: 'الخط الساخن', whatsapp: 'رقم واتساب', facebook: 'صفحة فيسبوك', hours: 'مواعيد العمل', logo: 'اللوجو', branches: 'الفروع', title: 'العنوان الرئيسي', subtitle: 'العنوان الفرعي', lead: 'المقدمة', hadith: 'نص الحديث', hadithSource: 'مصدر الحديث', animateStats: 'حركة الأرقام', enabled: 'الظهور', text: 'نص الإعلان', cta: 'كلام الزر', link: 'رابط الإعلان', startOn: 'بداية الظهور', endOn: 'نهاية الظهور' };
+// اسم التغيير زي ما المحررة بتشوفه في الموقع
+export const changeName = ({ area, name, key }) => { const n = String(name || ''); if (!n && key) { const f = files[/^[it]\|([a-z]+)/.exec(key)?.[1]] || (key.startsWith('p|') && [0, areas[key.slice(2).split(/[.#]/)[0]]]); return f?.[1] ? 'في ' + f[1] : ''; } if (area === 'seo') return pageName(n); if (area === 'hiddenSections') return sectionLabel(n.split('@')[0]) || 'قسم في صفحة ' + pageName(slugRoute(n.split('@')[1] || 'home')); if (area === 'lists') { const f = files[/^[a-z]+/.exec(n)?.[0]]; return f ? 'صفحة ' + f[1] : ''; } return ['siteSettings', 'home', 'announcement'].includes(area) ? fields[n] || n : n; };
+const tabs = { home: 'home', pageHeroes: 'pages', siteSettings: 'settings', announcement: 'announcement', assetOverrides: 'replace' };
+const files = { home: ['/', 'الرئيسية'], umrah: ['/umrah', 'العمرة'], hajj: ['/hajj', 'الحج'], about: ['/about', 'عن الدهمة'], guide: ['/guide', 'دليل المعتمر'], tools: ['/tools', 'الأدوات'], inner: ['/tourism', 'السياحة والخدمات والتواصل'], tourism: ['/tourism', 'السياحة'], services: ['/services', 'الخدمات'], transport: ['/services', 'النقل'], discovery: ['/', 'وجهات الرئيسية'], shared: ['/', 'قسم الحديث'] };
+// مكان استخدام الصورة بكلام مفهوم، ومكان فتحه
+export function placeOf(path, draft) {
+  const [head] = path.split(/[.#]/);
+  if (head === 'imageOverrides') { const f = files[/[it]\|([a-z]+)/.exec(path)?.[1]]; return f ? { label: 'صفحة ' + f[1], route: f[0] } : { label: 'الموقع', route: '/' }; }
+  if (head === 'lists') { const f = files[/^lists\.([a-z]+)/.exec(path)?.[1]]; return f ? { label: 'صفحة ' + f[1], route: f[0] } : { label: 'الموقع', route: '/' }; }
+  if (head === 'blocks') { const b = draft.blocks.find(x => path.startsWith('blocks#' + x.id)); const route = slugRoute(b?.place.split('@')[1] || 'home'); return { label: 'قسم «' + (b?.title || 'بدون عنوان') + '» في ' + pageName(route), route }; }
+  const id = /#([^.]+)/.exec(path)?.[1], row = Array.isArray(draft[head]) && draft[head].find(x => x.id === id), name = row && (row.title || row.name);
+  return { label: (areas[head] || 'الموقع') + (name ? ': ' + name : ''), tab: tabs[head] || head };
+}
+export const sectionLabel = key => sectionOptions.find(([k]) => k === key)?.[1];
