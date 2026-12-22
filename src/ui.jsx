@@ -1,7 +1,7 @@
 import { T, E, R, Pic, Sec, Add, Scope, useMedia, list, rowsOf, at, pathOf } from './editable';
 import { content, editing } from './content';
 import React, { useEffect, useRef, useState } from 'react';
-import { brand, nav } from './data';
+import { brand, nav, social, waLines, waOf } from './data';
 
 /* ---------- أيقونات (SVG داخلي بدون مكتبات) ---------- */
 const P = {
@@ -38,6 +38,10 @@ const P = {
   pause: 'M7 5h3v14H7zM14 5h3v14h-3z',
   train: 'M7 3h10a2 2 0 0 1 2 2v10a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V5a2 2 0 0 1 2-2ZM5 11h14M8 21l2-3M16 21l-2-3M9 15h.01M15 15h.01',
   car: 'M4 16v-4l2-5h12l2 5v4M3 16h18M3 16v2h3v-2M18 16v2h3v-2M7 13h.01M17 13h.01M6 11h12',
+  instagram: 'M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4ZM12 8.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7ZM17.500 6.500h.01',
+  youtube: 'M21.500 8.200a2.600 2.600 0 0 0-1.800-1.900C18.100 5.900 12 5.900 12 5.900s-6.100 0-7.700.4A2.600 2.600 0 0 0 2.500 8.200 27 27 0 0 0 2.100 12a27 27 0 0 0 .4 3.800 2.600 2.600 0 0 0 1.800 1.900c1.600.4 7.700.4 7.700.4s6.100 0 7.700-.4a2.600 2.600 0 0 0 1.800-1.900 27 27 0 0 0 .4-3.800 27 27 0 0 0-.4-3.800ZM10 15V9l5.200 3Z',
+  heart: 'M12 20s-7-4.400-7-10a4 4 0 0 1 7-2.600A4 4 0 0 1 19 10c0 5.600-7 10-7 10Z',
+  sparkle: 'M12 3c.6 4.200 2.800 6.400 7 7-4.200.6-6.400 2.800-7 7-.6-4.200-2.800-6.400-7-7 4.200-.6 6.400-2.800 7-7Z',
   compass: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM15.500 8.500l-2 5-5 2 2-5Z',
 };
 export function Icon({ name, size = 20, className = '', fill = false }) {
@@ -200,11 +204,85 @@ export function HadithBand() {
       <Pic src="images/madinah-birds.jpg" alt="" loading="lazy" />
       <div className="hadith-shade" />
       <div className="wrap hadith-in">
+        <span className="hadith-orn" aria-hidden="true"><i />✦<i /></span>
         <blockquote>
-          <p><E p="home.hadith">{content.home.hadith}</E></p>
+          <p className="ink"><E p="home.hadith">{content.home.hadith}</E></p>
           <footer><E p="home.hadithSource">{content.home.hadithSource}</E></footer>
         </blockquote>
-        <a className="btn btn-gold lg" href={waLink('السلام عليكم، أرغب في حجز رحلة عمرة.')} target="_blank" rel="noreferrer"><T>ابدأ رحلتك إليها</T></a>
+        <a className="btn btn-gold lg" href={waLink('السلام عليكم، أرغب في حجز رحلة عمرة.')} target="_blank" rel="noreferrer"><Icon name="whatsapp" size={18} /> <T>ابدأ رحلتك إليها</T></a>
+      </div>
+    </Sec>
+  );
+}
+
+/* ---------- حسابات التواصل: فقاعات لطيفة ---------- */
+const socials = () => [
+  { k: 'whatsapp', label: 'واتساب', href: waLink('السلام عليكم، أرغب في الاستفسار.'), cls: 'wa' },
+  { k: 'facebook', label: 'فيسبوك', href: brand.facebook, cls: 'fb' },
+  { k: 'instagram', label: 'إنستجرام', href: social.instagram, cls: 'ig' },
+  { k: 'youtube', label: 'يوتيوب', href: social.youtube, cls: 'yt' },
+];
+export function SocialBubbles({ className = '', size = 20 }) {
+  return (
+    <div className={'bubbles ' + className}>
+      {socials().map((x, i) => (
+        <a key={x.k} className={'bubble ' + x.cls} href={x.href} target="_blank" rel="noreferrer" aria-label={x.label} style={{ '--i': i }}>
+          <Icon name={x.k} size={size} /><span className="bubble-tip"><T>{x.label}</T></span>
+        </a>
+      ))}
+    </div>
+  );
+}
+const hubChat = ['السلام عليكم 👋', 'عايز أعرف مواعيد العمرة الجاية', 'أهلًا بيك! هنبعتلك البرنامج والأسعار حالًا ✨'];
+export function SocialHub() {
+  const [ref, seen] = useInView({ threshold: .25 });
+  const logo = content.siteSettings.logo || 'logo.svg';
+  return (
+    <Sec k="social-hub" className={'sec social-hub' + (seen ? ' seen' : '')}>
+      <div className="wrap" ref={ref}>
+        <div className="sh-head">
+          <span className="sh-kicker"><Icon name="sparkle" size={14} fill /> <T>خليك قريب مننا</T> <Icon name="sparkle" size={14} fill /></span>
+          <h2><T>إحنا على بُعد رسالة واحدة</T></h2>
+          <p><T>تابع رحلاتنا لحظة بلحظة من مكة والمدينة، واسألنا على واتساب، نرد عليك بنفسنا.</T></p>
+        </div>
+        <div className="sh-grid">
+          <article className="sh-card sh-wa">
+            <div className="sh-top"><span className="sh-ic wa"><Icon name="whatsapp" size={30} /></span><div><h3><T>واتساب</T></h3><small><T>الأسرع للحجز والاستفسار</T></small></div><span className="sh-online"><i /><T>متاحين</T></span></div>
+            <div className="sh-chat" aria-hidden="true">
+              {hubChat.slice(0, 2).map((c, i) => <p key={i} className="me" style={{ '--i': i }}><T>{c}</T></p>)}
+              <p className="typing" style={{ '--i': 2 }}><i /><i /><i /></p>
+              <p style={{ '--i': 3 }}><T>{hubChat[2]}</T></p>
+            </div>
+            <div className="sh-lines">
+              {waLines.map((n, i) => (
+                <a key={n} href={waOf(n, 'السلام عليكم، أرغب في الاستفسار عن رحلة.')} target="_blank" rel="noreferrer" style={{ '--i': i }}>
+                  <Icon name="whatsapp" size={18} /><bdi dir="ltr">{n}</bdi>{i === 0 && <em><T>الرئيسي</T></em>}
+                </a>
+              ))}
+            </div>
+            <a className="sh-hot" href={'tel:' + brand.hotline}><Icon name="phone" size={18} /> <T>الخط الساخن</T> <b dir="ltr">{brand.hotline}</b></a>
+          </article>
+          <a className="sh-card sh-fb" href={brand.facebook} target="_blank" rel="noreferrer">
+            <span className="sh-ic fb"><Icon name="facebook" size={30} /></span>
+            <h3><T>فيسبوك</T></h3>
+            <p><T>عروض الرحلات أول بأول، وتعليقات ضيوفنا بعد كل رحلة.</T></p>
+            <span className="sh-btn"><T>تابع صفحتنا</T> <Icon name="arrow" size={16} /></span>
+            <span className="sh-float" aria-hidden="true"><i>👍</i><i>❤️</i><i>👍</i><i>❤️</i><i>😍</i></span>
+          </a>
+          <a className="sh-card sh-ig" href={social.instagram} target="_blank" rel="noreferrer">
+            <span className="sh-ring"><img src={logo} alt="" /></span>
+            <h3><T>إنستجرام</T></h3>
+            <small dir="ltr">{social.instagramHandle}</small>
+            <p><T>صور وستوري من قلب الحرمين.</T></p>
+            <span className="sh-btn"><T>شوف صورنا</T> <Icon name="arrow" size={16} /></span>
+          </a>
+          <a className="sh-card sh-yt" href={social.youtube} target="_blank" rel="noreferrer">
+            <span className="sh-ic yt"><Icon name="youtube" size={32} /></span>
+            <div><h3><T>يوتيوب</T></h3><small dir="ltr">{social.youtubeHandle}</small>
+            <p><T>فيديوهات رحلاتنا كاملة، بالصوت والصورة.</T></p></div>
+            <span className="sh-btn"><T>اشترك في القناة</T> <Icon name="arrow" size={16} /></span>
+          </a>
+        </div>
       </div>
     </Sec>
   );
@@ -227,6 +305,7 @@ export function Footer() {
         <div className="f-brand">
           <div className="brand"><span className="brand-mark"><Pic src={content.siteSettings.logo||"logo.svg"} p="siteSettings.logo" alt="" /></span><span className="brand-text"><b><E p="siteSettings.name">{brand.name}</E></b><small className="en">AL DAHMA TOURS</small></span></div>
           <p className="f-motto"><E p="siteSettings.motto">{brand.motto}</E>.</p>
+          <SocialBubbles className="f-social" />
           <p><T>شركة سياحة مرخصة برقم</T> <T force s="company">{brand.license}</T> <T>من الفئة (</T><T s="company">{brand.licenseClass}</T><T>)، متخصصة في الحج والعمرة وكل خدمات السفر.</T></p>
         </div>
         <div><h4><T>البرامج</T></h4><a href="#/umrah"><T>العمرة</T></a><a href="#/hajj"><T>الحج</T></a><a href="#/tourism"><T>السياحة الداخلية</T></a><a href="#/tourism"><T>السياحة الخارجية</T></a></div>
@@ -236,7 +315,10 @@ export function Footer() {
           <a href={"tel:" + brand.hotline}><Icon name="phone" size={16} /> <T>الخط الساخن</T> <bdi dir="ltr"><E p="siteSettings.hotline">{brand.hotline}</E></bdi></a>
           <a href={waLink('السلام عليكم')} target="_blank" rel="noreferrer"><Icon name="whatsapp" size={16} /> <T>واتساب</T> <bdi dir="ltr"><E p="siteSettings.phoneIntl">{brand.phoneIntl}</E></bdi></a>
           <a href={'tel:'+brand.phoneIntl.replace(/[^+0-9]/g,'')}><Icon name="phone" size={16} /> <E p="siteSettings.phone">{brand.phone}</E></a>
+          {waLines.slice(1).map((n) => <a key={n} href={waOf(n, 'السلام عليكم')} target="_blank" rel="noreferrer"><Icon name="whatsapp" size={16} /> <T>واتساب</T> <bdi dir="ltr">{n}</bdi></a>)}
           <a href={brand.facebook} target="_blank" rel="noreferrer"><Icon name="facebook" size={16} /> <T>صفحة فيسبوك</T></a>
+          <a href={social.instagram} target="_blank" rel="noreferrer"><Icon name="instagram" size={16} /> <T>إنستجرام</T></a>
+          <a href={social.youtube} target="_blank" rel="noreferrer"><Icon name="youtube" size={16} /> <T>يوتيوب</T></a>
           <a href={brand.website} target="_blank" rel="noreferrer"><Icon name="globe" size={16} /> aldahmatours.com</a>
         </div>
         <div className="f-branches">
@@ -259,6 +341,7 @@ export function Float() {
   const [top, setTop] = useState(false);
   const [pct, setPct] = useState(0);
   const [chat, setChat] = useState(false);
+  const [hi, setHi] = useState(false);
   useEffect(() => {
     const f = () => {
       const h = document.documentElement; const max = h.scrollHeight - innerHeight;
@@ -270,24 +353,51 @@ export function Float() {
     const k = (e) => e.key === 'Escape' && setChat(false); const c = () => setChat(false);
     addEventListener('keydown', k); addEventListener('hashchange', c); return () => { removeEventListener('keydown', k); removeEventListener('hashchange', c); };
   }, []);
+  // تحية صغيرة بجانب زر واتساب، مرة واحدة في الزيارة
+  useEffect(() => {
+    if (editing) return;
+    try { if (sessionStorage.getItem('dahma_hi')) return; } catch {}
+    const show = setTimeout(() => setHi(true), 6500), hide = setTimeout(() => setHi(false), 6500 + 9000);
+    return () => { clearTimeout(show); clearTimeout(hide); };
+  }, []);
+  const seen = () => { setHi(false); try { sessionStorage.setItem('dahma_hi', '1'); } catch {} };
+  const open = () => { seen(); setChat(!chat); };
   const q = [['العمرة', 'أرغب في الاستفسار عن برامج العمرة.', 'kaaba'], ['الحج', 'أرغب في الاستفسار عن برامج الحج.', 'moon'], ['السياحة', 'أرغب في الاستفسار عن رحلة سياحية.', 'globe'], ['الطيران والفنادق', 'أرغب في حجز طيران أو فندق.', 'plane']];
+  const logo = content.siteSettings.logo || 'logo.svg';
   return (
     <Scope.Provider value="float">
       <div className="progress" style={{ transform: `scaleX(${pct})` }} />
       {chat && (
-        <div className="chat" role="dialog" aria-label="تواصل سريع">
-          <div className="chat-h"><b><T>كيف نساعدك؟</T></b><small><T>نرد من 10 صباحًا إلى 9 مساءً، والجمعة إجازة.</T></small></div>
-          <div className="chat-q">
-            {q.map(([t, m, ic]) => <a key={t} href={waLink('السلام عليكم، ' + m)} target="_blank" rel="noreferrer"><Icon name={ic} size={20} /><T>{t}</T><Icon name="arrow" size={16} className="go" /></a>)}
+        <div className="chat cute" role="dialog" aria-label="تواصل سريع">
+          <div className="chat-h">
+            <span className="chat-face"><img src={logo} alt="" /><i /></span>
+            <div><b><T>أهلًا بيك 👋</T></b><small><T>نرد من 10 صباحًا إلى 9 مساءً، والجمعة إجازة.</T></small></div>
+            <button type="button" className="chat-x" onClick={() => setChat(false)} aria-label="إغلاق"><Icon name="close" size={18} /></button>
           </div>
+          <p className="chat-bubble"><T>تحب تسألنا عن إيه؟ اختار وهنكمل معاك على واتساب.</T></p>
+          <div className="chat-q">
+            {q.map(([t, m, ic], i) => <a key={t} href={waLink('السلام عليكم، ' + m)} target="_blank" rel="noreferrer" style={{ '--i': i }}><Icon name={ic} size={20} /><T>{t}</T><Icon name="arrow" size={16} className="go" /></a>)}
+          </div>
+          <div className="chat-lines">
+            <small><T>أو كلّمنا على أي رقم واتساب</T></small>
+            <div>{waLines.map((n) => <a key={n} href={waOf(n, 'السلام عليكم')} target="_blank" rel="noreferrer"><Icon name="whatsapp" size={15} /><bdi dir="ltr">{n}</bdi></a>)}</div>
+          </div>
+          <div className="chat-follow"><small><T>تابعنا</T></small><SocialBubbles size={18} /></div>
           <a className="chat-call" href={'tel:' + brand.hotline}><Icon name="phone" size={18} /> <T>أو اتصل بالخط الساخن</T> <bdi dir="ltr"><E p="siteSettings.hotline">{brand.hotline}</E></bdi></a>
         </div>
       )}
-      <button className={'fab' + (chat ? ' open' : '')} onClick={() => setChat(!chat)} aria-expanded={chat} aria-label={chat ? 'إغلاق' : 'تواصل سريع'}><Icon name={chat ? 'close' : 'whatsapp'} size={28} /></button>
+      {hi && !chat && (
+        <div className="fab-hi" role="status">
+          <button type="button" className="fab-hi-msg" onClick={open}><T>السلام عليكم 👋 تحب نساعدك تختار رحلتك؟</T></button>
+          <button type="button" className="fab-hi-x" onClick={seen} aria-label="إخفاء"><Icon name="close" size={13} /></button>
+        </div>
+      )}
+      <button className={'fab' + (chat ? ' open' : '')} onClick={open} aria-expanded={chat} aria-label={chat ? 'إغلاق' : 'تواصل سريع'}><Icon name={chat ? 'close' : 'whatsapp'} size={28} /></button>
       <button className={'to-top' + (top ? ' show' : '')} onClick={() => scrollTo({ top: 0, behavior: 'smooth' })} aria-label="للأعلى"><Icon name="up" /></button>
-      <nav className="mbar" aria-label="تواصل سريع">
+      <nav className="mbar four" aria-label="تواصل سريع">
         <a href={'tel:' + brand.hotline}><Icon name="phone" size={20} /> <T>اتصل</T></a>
         <a className="main" href={waLink('السلام عليكم، أرغب في الاستفسار.')} target="_blank" rel="noreferrer"><Icon name="whatsapp" size={20} /> <T>واتساب</T></a>
+        <button type="button" onClick={open} aria-expanded={chat}><Icon name="heart" size={20} /> <T>تابعنا</T></button>
         <a href="#/tools"><Icon name="compass" size={20} /> <T>صمّم رحلتك</T></a>
       </nav>
     </Scope.Provider>

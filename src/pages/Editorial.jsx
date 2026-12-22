@@ -1,3 +1,4 @@
+import {CustomerReviews} from './Experience';
 import { T, R, Pic, Sec, Add, list, at, pathOf, useMedia } from '../editable';
 import React,{useState} from 'react';
 import {content,resolveMedia,authorizedPreview} from '../content';
@@ -15,7 +16,7 @@ const rows=kind=>list(configurations[kind].key,content[configurations[kind].key]
 export function Editorial({kind}){
  const c=configurations[kind],[q,setQ]=useState('');
  const matches=rows(kind).filter(x=>(x.title+' '+x.summary+' '+(x.location||'')).toLowerCase().includes(q.trim().toLowerCase()));
- return <><PageHero crumb={c.name} title={c.name} lead="" image={c.image}/><Sec k="editorial-1" className="sec"><div className="wrap">
+ return <><PageHero crumb={c.name} title={c.name} lead="" image={c.image}/>{kind==='reviews'&&<CustomerReviews standalone/>}<Sec k="editorial-1" className="sec"><div className="wrap">
  <div className="discovery-heading"><h2><T>{c.name}</T></h2><label className="catalog-search"><T>بحث</T><input placeholder="ابحث بالاسم أو الوصف" value={q} onChange={e=>setQ(e.target.value)}/></label></div>
  {matches.length?<div className="madinah-grid editorial-grid">{matches.map(x=><article key={x.id} {...at(x)}>
  {x.image?<Pic loading="lazy" src={x.image} p={pathOf(x,'image')} alt={x.title}/>:<div className="madinah-no-img"><Icon name={c.icon} size={36}/></div>}

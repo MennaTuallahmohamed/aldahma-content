@@ -1,7 +1,10 @@
+import {tripPhotos,tripFilms} from '../real-media';
+import {reviewArtwork} from '../review-artwork';
 import { api } from '../content';
 import { assetLabels, videoLabels } from '../content-model';
 import { img, video } from '../data';
 const named = new Map([...Object.entries(img).map(([k, v]) => [v, assetLabels[k]]), ...Object.entries(video).flatMap(([k, v]) => [[v.src, videoLabels[k]]])]);
+for(const x of [...tripPhotos,...tripFilms,...reviewArtwork]) {named.set(x.src,x.title);if(x.poster)named.set(x.poster,'غلاف '+x.title);}
 export const assetName = path => named.get(path) || path.split('/').pop();
 export const LONG_SIDE = 2000;
 const kinds = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', mp4: 'video/mp4', webm: 'video/webm' };

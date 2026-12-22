@@ -7,7 +7,7 @@ export const brand = {
   phone: '01555559795',
   phoneIntl: '+20 155 555 9795',
   wa: 'https://wa.me/201555559795',
-  facebook: 'https://www.facebook.com/EldahmaTours',
+  facebook: 'https://www.facebook.com/share/1A3ffrbuGe/',
   website: 'https://www.aldahmatours.com/',
   hotline: '17677',
   hours: 'يوميًا من 10 صباحًا إلى 9 مساءً، والجمعة إجازة',
@@ -17,6 +17,17 @@ export const brand = {
     ['أكتوبر', '284 الحي السابع، أمام جامعة 6 أكتوبر'],
   ],
 };
+
+// ===== حسابات التواصل الرسمية وخطوط واتساب =====
+export const social = {
+  instagram: 'https://www.instagram.com/eldahma_tours',
+  youtube: 'https://youtube.com/@eldahmatours',
+  instagramHandle: '@eldahma_tours',
+  youtubeHandle: '@eldahmatours',
+};
+// كل رقم ليه خط واتساب. الأول هو الرقم الرئيسي.
+export const waLines = ['01555559795', '01558383998', '01558383994', '01553399400'];
+export const waOf = (num, text = '') => 'https://wa.me/2' + num + (text ? '?text=' + encodeURIComponent(text) : '');
 
 // الصور (كلها من الصور المرفقة)، المسار نسبي علشان الموقع يشتغل من أي مكان
 const I = (n) => `images/${n}.jpg`;
@@ -92,7 +103,7 @@ export const packages = [
 ];
 
 export const rites = [
-  { t: 'الإحرام', d: 'تنوي العمرة عند الميقات أو قبله بعد الاغتسال، وتلبس ملابس الإحرام وتبدأ التلبية.', tip: 'جهّز ملابس الإحرام في حقيبة اليد قبل الطيران.', img: img.passport },
+  { t: 'الإحرام', d: 'تنوي العمرة عند الميقات أو قبله بعد الاغتسال، وتلبس ملابس الإحرام وتبدأ التلبية.', tip: 'جهّز ملابس الإحرام في حقيبة اليد قبل الطيران.', img: 'real/p4-12.jpg' },
   { t: 'الطواف', d: 'سبعة أشواط حول الكعبة تبدأ من الحجر الأسود وتنتهي عنده، ثم ركعتان خلف مقام إبراهيم إن تيسّر.', tip: 'الزحام أخف غالبًا في الساعات المتأخرة أو المبكرة.', img: img.kaabaSunset },
   { t: 'السعي', d: 'سبعة أشواط بين الصفا والمروة، الذهاب شوط والعودة شوط آخر.', tip: 'المسافة طويلة، اختر حذاءً مريحًا لما بعد الطواف.', img: img.saiCrowd },
   { t: 'الحلق أو التقصير', d: 'يحلق الرجل رأسه أو يقصّر، وتقصّر المرأة قدر أنملة من شعرها، وبذلك تنتهي العمرة.', tip: 'اسأل مرشد المجموعة عن أقرب مكان بالقرب من الحرم.', img: img.toHaram },

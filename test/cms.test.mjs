@@ -7,7 +7,7 @@ import path from 'node:path';
 import { freshContent, upgradeContent } from '../src/content-model.js';
 import { validateContent } from '../server/validation.mjs';
 test('initial content validates and rejects invalid media/empty packages',()=>{
-  assert.equal(validateContent(freshContent()).gallery.length,19);
+  assert.equal(validateContent(freshContent()).gallery.length,32);
   const invalidReview=freshContent();invalidReview.reviews=[{id:'review-1',title:'Test',summary:'Test',image:'',enabled:true,startOn:'',endOn:'',rating:5,consent:false}];assert.throws(()=>validateContent(invalidReview));
   const data=freshContent();data.home.slides[0].src='javascript:alert(1)';assert.throws(()=>validateContent(data));
   const second=freshContent();second.packages=[];assert.throws(()=>validateContent(second));

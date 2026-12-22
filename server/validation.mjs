@@ -113,6 +113,6 @@ export function validateContent(input){
     lists:map(input.lists,'قوائم الصفحات',v=>unique(list(v,'قائمة',row,0,60),'قائمة'),200),
     blocks:unique(list(input.blocks,'الأقسام المضافة',block,0,150),'الأقسام المضافة')
   };
-  return {...edits,home,pageHeroes,announcement,siteSettings,seo,...extras,madinah,faqs,packages,trips:unique(list(input.trips,'الرحلات',v=>item(v)), 'الرحلات'),
+  return {realMediaEdition:1,...edits,home,pageHeroes,announcement,siteSettings,seo,...extras,madinah,faqs,packages,trips:unique(list(input.trips,'الرحلات',v=>item(v)), 'الرحلات'),
     offers:unique(list(input.offers,'العروض',v=>item(v,true)), 'العروض'),gallery,films,assetOverrides,media:uploaded};
 }

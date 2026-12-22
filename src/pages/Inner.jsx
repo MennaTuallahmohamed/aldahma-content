@@ -2,7 +2,7 @@ import { T, E, R, Sec, Add, rowsOf, at, pathOf } from '../editable';
 import { editing } from '../content';
 import { PublishedSections } from './PublishedContent';
 import React, { useState } from 'react';
-import { Arch, Icon, PageHero, Ticks, InquiryForm, Counter, waLink } from '../ui';
+import { Arch, Icon, PageHero, Ticks, InquiryForm, Counter, SocialHub, waLink } from '../ui';
 import { Transport } from './Transport';
 import { Vid } from './Home';
 import { useEffect } from 'react';
@@ -137,13 +137,14 @@ export function Contact() {
           <div className="contact-list">
             <a href={waLink('السلام عليكم')} target="_blank" rel="noreferrer"><Icon name="whatsapp" size={26} /><div><b><T>واتساب</T></b><span dir="ltr"><E p="siteSettings.phoneIntl">{brand.phoneIntl}</E></span></div></a>
             <a href={'tel:+2' + brand.phone}><Icon name="phone" size={26} /><div><b><T>اتصال هاتفي</T></b><span dir="ltr"><E p="siteSettings.phone">{brand.phone}</E></span></div></a>
-            <a href={brand.facebook} target="_blank" rel="noreferrer"><Icon name="facebook" size={26} /><div><b><T>فيسبوك</T></b><span>EldahmaTours</span></div></a>
+            <a href={brand.facebook} target="_blank" rel="noreferrer"><Icon name="facebook" size={26} /><div><b><T>فيسبوك</T></b><span><T>الدهمة للسياحة</T></span></div></a>
             <a href={brand.website} target="_blank" rel="noreferrer"><Icon name="globe" size={26} /><div><b><T>الموقع الرسمي</T></b><span dir="ltr">aldahmatours.com</span></div></a>
             <div className="lic"><Icon name="shield" size={26} /><div><b><T>ترخيص رقم</T> <T force s="company">{brand.license}</T></b><span><T>الفئة (</T><T s="company">{brand.licenseClass}</T>)</span></div></div>
           </div>
           <InquiryForm />
         </div>
       </Sec>
+      <SocialHub />
       <Branches />
     </>
   );

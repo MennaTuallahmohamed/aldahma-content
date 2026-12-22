@@ -1,8 +1,11 @@
+import {SacredHero,TripCare,TripMemories} from './Experience';
 import { T, E, R, Pic, Sec, Add, rowsOf, at, pathOf } from '../editable';
 import { PublishedSections } from './PublishedContent';
 import React, { useState } from 'react';
 import { Arch, Icon, PageHero, Faq, Ticks, waLink, useInView } from '../ui';
 import { ScrollTimeline } from './Timeline';
+import { Ziyarat } from './Ziyarat';
+import { RitesStory } from './Wow';
 import { img, rites, faq } from '../data';
 
 const ticks1 = ['حجز التذاكر وتنسيق الوصول للمحطة', 'استقبال بعد الوصول وانتقال إلى الفندق', 'خيارات خاصة للعائلات وكبار الزوار'];
@@ -13,23 +16,12 @@ const legs = [
   { t: 'المدينة المنورة', d: 'تزور المسجد النبوي وتسلّم على النبي ﷺ، وتزور المواضع المباركة بجدول هادئ.', img: img.madinahDome },
 ];
 
-const places = [
-  { t: 'الروضة الشريفة', d: 'ما بين بيت النبي ﷺ ومنبره. غالبًا تتطلب تصريحًا مسبقًا عبر القنوات الرسمية، ونرشدك إلى خطواته.', img: img.madinahSign },
-  { t: 'المسجد النبوي', d: 'ساحاته الرحبة ومظلاته الكبيرة وقبته الخضراء، وفيه تجد سكينة تختلف عن كل مكان.', img: img.madinahDome },
-  { t: 'ساعة مع القرآن', d: 'خصّص وقتًا للتلاوة في أروقة المسجد وساحاته، فهي من أجمل ما تحمله معك من المدينة.', img: img.quranCourt },
-];
-const more = [
-  { t: 'مسجد قباء', d: 'أول مسجد بُني في الإسلام، وورد في فضل الصلاة فيه بعد التطهر في البيت أجر عمرة.' },
-  { t: 'مسجد القبلتين', d: 'صلّى فيه النبي ﷺ متجهًا إلى بيت المقدس ثم نزل الأمر بالتحول إلى الكعبة.' },
-  { t: 'جبل أحد', d: 'موقع غزوة أحد وشهدائها، وتكفي فيه زيارة قصيرة للاعتبار والدعاء.' },
-];
-
 const plan = [
   { day: 'اليوم 1', t: 'الوصول والإحرام', d: 'استقبال في المطار، ثم انتقال إلى الفندق بمكة، والإحرام من الميقات المناسب.', chips: ['استقبال', 'إحرام'], icon: 'plane', img: img.carAirport },
   { day: 'اليوم 2', t: 'أداء العمرة', d: 'الطواف والسعي والحلق أو التقصير، بصحبة المرشد.', chips: ['طواف', 'سعي', 'حلق'], icon: 'kaaba', img: img.kaabaArch },
   { day: 'من 3 إلى 4', t: 'أيام في مكة', d: 'صلوات في الحرم، وطواف تطوع، ووقت حر للعبادة والدعاء.', chips: ['الحرم', 'عبادة حرة'], icon: 'moon', img: img.haramHall },
   { day: 'اليوم 5', t: 'إلى المدينة', d: 'انتقال بالقطار السريع أو بسيارة خاصة، ثم تسكين وراحة.', chips: ['قطار الحرمين'], icon: 'train', img: img.trainStation, pos: '72% center' },
-  { day: 'من 6 إلى 8', t: 'المدينة المنورة', d: 'المسجد النبوي، الروضة الشريفة (بالتصريح)، قباء، القبلتين، وأحد.', chips: ['الروضة', 'قباء', 'أحد'], icon: 'star', img: img.madinahSunset },
+  { day: 'من 6 إلى 8', t: 'المدينة المنورة', d: 'المسجد النبوي، الروضة الشريفة (بالتصريح)، قباء، أحد، ومزارع التمور.', chips: ['الروضة', 'قباء', 'أحد'], icon: 'star', img: img.madinahSunset },
   { day: 'اليوم 9 و10', t: 'العودة', d: 'تجهيز الحقائب والانتقال للمطار، ثم رحلة العودة بسلامة الله.', chips: ['توديع', 'مطار'], icon: 'plane', img: img.wing },
 ];
 
@@ -78,12 +70,10 @@ function MiqatMap() {
 }
 
 export default function Umrah() {
-  const [k, setK] = useState(0);
   const riteRows = rowsOf('umrah-rites', rites, 1);
-  const r = riteRows[k] || riteRows[0];
   return (
     <>
-      <PageHero crumb="العمرة" title="عمرة تبدأ في مكة وتكتمل في المدينة" lead="نرتب لك الطواف والسعي، ثم نصحبك إلى المدينة المنورة بجدول هادئ وإقامة مريحة." image={img.kaabaArch} cta="احجز عمرتك" />
+      <SacredHero kind="umrah"/><TripCare kind="umrah"/><TripMemories kind="umrah"/>
       <PublishedSections filter={["umrah","madinah"]} />
 
       <Sec k="umrah-1" className="sec">
@@ -102,30 +92,7 @@ export default function Umrah() {
         </div>
       </Sec>
 
-      <Sec k="umrah-2" className="sec sand">
-        <div className="wrap">
-          <div className="sec-head"><h2><T>أعمال العمرة بالترتيب</T></h2><p><T>اختر الخطوة لتعرف ما يحدث فيها وكيف نساعدك.</T></p></div>
-          <div className="rites">
-            <div className="rites-tabs" role="tablist">
-              {riteRows.map((x, i) => (
-                <button key={x.id} {...at(x)} role="tab" aria-selected={i === k} className={i === k ? 'on' : ''} onClick={() => setK(i)}>
-                  <span className="step-n">{i + 1}</span><R o={x} f="t" />
-                </button>
-              ))}
-              <Add to="lists.umrah-rites" label="خطوة" />
-            </div>
-            <div className="rite-view" key={k} {...at(r)}>
-              <div className="rite-txt">
-                <h3><R o={r} f="t" /></h3>
-                <p><R o={r} f="d" /></p>
-                <p className="tip"><Icon name="compass" size={18} /> <R o={r} f="tip" /></p>
-                <small className="note"><T>المحتوى للتعريف العام، وليس فتوى. يُرجع لأهل العلم والمرشد الشرعي في التفاصيل.</T></small>
-              </div>
-              <Arch src={r.img} p={pathOf(r, 'img')} ratio="3 / 3.6" className="rite-arch" />
-            </div>
-          </div>
-        </div>
-      </Sec>
+      <RitesStory rows={riteRows} />
 
       {/* ===== فصل المدينة المنورة ===== */}
       <Sec k="umrah-3" className="mad">
@@ -142,28 +109,7 @@ export default function Umrah() {
         </div>
       </Sec>
 
-      <Sec k="umrah-4" className="sec">
-        <div className="wrap">
-          <div className="sec-head"><h2><T>ما تزوره في المدينة</T></h2></div>
-          <div className="places">
-            {rowsOf('umrah-places', places).map((p, i) => (
-              <article key={p.id} {...at(p)} className="place" style={{ '--i': i }}>
-                <Arch src={p.img} p={pathOf(p, 'img')} ratio="3 / 4" />
-                <h3><R o={p} f="t" /></h3>
-                <p><R o={p} f="d" /></p>
-              </article>
-            ))}
-          </div>
-          <Add to="lists.umrah-places" label="مكان" />
-          <div className="more">
-            {rowsOf('umrah-more', more).map((x) => (
-              <div key={x.id} {...at(x)}><Icon name="moon" size={22} /><div><h3><R o={x} f="t" /></h3><p><R o={x} f="d" /></p></div></div>
-            ))}
-          </div>
-          <Add to="lists.umrah-more" label="مزار" />
-          <small className="note c"><T>المحتوى للتعريف العام. تتغير تنظيمات الدخول والتصاريح، ونؤكدها لك قبل السفر.</T></small>
-        </div>
-      </Sec>
+      <Ziyarat k="umrah-4" />
 
       {/* ===== بين الحرمين ===== */}
       <Sec k="umrah-5" className="sec sand">

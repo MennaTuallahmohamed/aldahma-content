@@ -1,3 +1,5 @@
+import { real, tripFilms, tripPhotos, extraOriginalPhotos } from './real-media.js';
+import { reviewArtwork } from './review-artwork.js';
 import { img, video, stats, packages, heroSlides, faq, brand, services, journey, why } from './data.js';
 
 export const categories = [
@@ -20,9 +22,9 @@ export const assetLabels = {
 };
 export const videoLabels = { makkah:'المسجد الحرام', madinah:'المسجد النبوي', street:'الطريق إلى الحرم', sea:'رحلة بحرية' };
 export const sectionOptions = [
- ['facts','الأرقام والإحصائيات'],['talbiyah','شريط التلبية'],['services','الخدمات'],['programs','الرحلات والعروض'],
+ ['hadith','الحديث الشريف'],['facts','الأرقام والإحصائيات'],['talbiyah','شريط التلبية'],['services','الخدمات'],['programs','الرحلات والعروض'],
  ['transport','النقل والانتقالات'],['journey','خطوات الرحلة'],['tools','أدوات المعتمر'],['stay','الإقامة والفنادق'],
- ['hadith','الحديث الشريف'],['packages','الباقات'],['planner','مخطط الرحلة'],['films','الفيديوهات'],
+ ['packages','الباقات'],['planner','مخطط الرحلة'],['films','الفيديوهات'],
  ['gallery','معرض الصور'],['why','لماذا الدهمة'],['ask','الأسئلة والتواصل']
 ];
 const heroDefaults = {
@@ -82,6 +84,8 @@ const heroDefaults = {
   }
 };
 for (const hero of Object.values(heroDefaults)) hero.image = img[hero.image.slice(1)];
+const sacredHeroImages={'العمرة':{old:img.kaabaArch,next:real('p1-03.jpg')},'الحج':{old:img.arafatDusk,next:real('p2-03.jpg')},'المدينة المنورة':{old:img.madinahSunset,next:real('p2-02.jpg')}};
+for(const [key,v] of Object.entries(sacredHeroImages))heroDefaults[key].image=v.next;
 const originalGallery = [
   { id: 'photo-1', src: img.kaabaArch, title: "الكعبة المشرفة من نافذة المحراب" },
   { id: 'photo-2', src: img.madinah, title: "المسجد النبوي" },
@@ -104,6 +108,7 @@ const originalGallery = [
   { id: 'photo-19', src: img.crowdRoad, title: "الطريق إلى الحرم يوم الجمعة" },
  ];
 export const defaultContent = {
+  realMediaEdition: 1,
   home: {
     title: 'رحلتك إلى بيت الله،',
     subtitle: 'بطمأنينة تبدأ من أول خطوة',
@@ -111,7 +116,7 @@ export const defaultContent = {
     animateStats: true,
     sections: sectionOptions.map(([key])=>({key,visible:true})),
     stats: stats.map((s,i)=>({ ...s, id: 'stat-'+i })),
-    slides: heroSlides.map((s,i)=>({...s,id:'slide-'+i})),
+    slides: heroSlides.map((s,i)=>({...s,id:'slide-'+i})).map(s=>s.id==='slide-3'?{...s,src:real('p2-03.jpg'),place:'المسجد الحرام',line:'من رحلاتنا'}:s),
     hadith: '«العُمْرَةُ إِلَى العُمْرَةِ كَفَّارَةٌ لِمَا بَيْنَهُمَا، وَالحَجُّ المَبْرُورُ لَيْسَ لَهُ جَزَاءٌ إِلَّا الجَنَّةُ»',
     hadithSource: 'متفق عليه'
   },
@@ -127,15 +132,15 @@ export const defaultContent = {
     {id:'madinah-1',title:'المسجد النبوي',summary:'زيارة المسجد النبوي والصلاة فيه.',image:img.madinahDome,enabled:true},
     {id:'madinah-2',title:'الروضة الشريفة',summary:'استفسر من فريق الرحلة عن إجراءات التصريح والزيارة.',image:img.madinahSign,enabled:true},
     {id:'madinah-3',title:'مسجد قباء',summary:'زيارة مسجد قباء ضمن برنامج المزارات المتفق عليه.',image:'',enabled:true},
-    {id:'madinah-4',title:'مسجد القبلتين',summary:'زيارة مسجد القبلتين والتعرف على تاريخه.',image:'',enabled:true},
-    {id:'madinah-5',title:'جبل أحد',summary:'زيارة جبل أحد والتعرف على تاريخه.',image:'',enabled:true}
+    {id:'madinah-5',title:'جبل أحد',summary:'زيارة جبل أحد والتعرف على تاريخه.',image:real('p4-04.jpg'),enabled:true},
+    {id:'madinah-dates',title:'مزارع التمور',summary:'زيارة مزارع التمور والتعرف على تمور المدينة ضمن البرنامج المتفق عليه.',image:'',enabled:true}
   ],
   faqs: faq.map(([title,summary],i)=>({id:'faq-'+i,title,summary})),
   packages: packages.map((s,i)=>({...s,featured: !!s.featured,id:'package-'+i})),
   trips: [],
   offers: [],
-  gallery: originalGallery,
-  films: [ 'makkah','madinah','street' ].map(k=>({id:'film-'+k,title:videoLabels[k],...video[k]})),
+  gallery: [...tripPhotos,...reviewArtwork],
+  films: tripFilms,
   assetOverrides: {},
   textOverrides: {}, imageOverrides: {}, focus: {}, hiddenSections: {}, lists: {}, blocks: [],
   media: []
@@ -150,12 +155,33 @@ export function upgradeContent(value) {
   merged.announcement={...defaultContent.announcement,...old.announcement};
   merged.siteSettings={...defaultContent.siteSettings,...old.siteSettings};
   merged.seo={...defaultContent.seo,...old.seo};
+  // مسجد القبلتين اتشال من المزارات بطلب الإدارة (ديسمبر 2026). لو اتضاف تاني من اللوحة بياخد id جديد ويفضل.
+  if (Array.isArray(merged.madinah)) merged.madinah = merged.madinah.filter(x => !(x.id==='madinah-4' && x.title==='مسجد القبلتين'));
+  if (old.realMediaEdition !== 1) {
+    const untouched = (row, seed, collection) => seed && Object.keys(seed).every(k => row[k] === seed[k])
+      && !old.assetOverrides?.[row.src] && !old.assetOverrides?.[row.poster]
+      && ![old.textOverrides,old.imageOverrides,old.focus].some(map=>Object.keys(map||{}).some(k=>k.includes(collection+'#'+row.id+'.')));
+    const append = (rows, seeds) => [...rows, ...seeds.filter(seed => !rows.some(row => row.id === seed.id)).slice(0,Math.max(0,150-rows.length))];
+    const originalFilms = ['makkah','madinah','street'].map(k=>({id:'film-'+k,title:videoLabels[k],...video[k]}));
+    if (old.gallery) merged.gallery = append(old.gallery.filter(row => !untouched(row,originalGallery.find(seed=>seed.id===row.id),'gallery')),[...tripPhotos,...reviewArtwork]);
+    if (old.films) merged.films = append(old.films.filter(row => !untouched(row,originalFilms.find(seed=>seed.id===row.id),'films')),tripFilms);
+    if (old.madinah) merged.madinah = append(old.madinah,defaultContent.madinah.filter(x=>x.id==='madinah-dates')).map(x=> x.id==='madinah-5'&&!x.image?{...x,image:real('p4-04.jpg')}:x);
+    if (old.home?.slides) merged.home.slides = old.home.slides.map(s=>s.id==='slide-3' && s.src===img.arafatDusk && !old.assetOverrides?.[s.src] && s.place==='جبل عرفة' ? {...s,src:real('p2-03.jpg'),place:'المسجد الحرام',line:'من رحلاتنا'} : s);
+    for(const [key,v] of Object.entries(sacredHeroImages)){
+      const hero=merged.pageHeroes[key];
+      if(hero?.image===v.old&&!old.assetOverrides?.[v.old])merged.pageHeroes[key]={...hero,image:v.next};
+    }
+    const order=['hadith','facts'];
+    const sections=merged.home.sections || defaultContent.home.sections;
+    merged.home.sections=[...order.map(key=>({...sections.find(x=>x.key===key),key,visible:true})),...sections.filter(x=>!order.includes(x.key))];
+    merged.realMediaEdition=1;
+  }
   return merged;
 }
 export const blockTypes = ['split','text','images','cta'];
 export const linkRoutes = ['/trips','/umrah','/hajj','/madinah','/tourism','/services','/guide','/tools','/about','/contact','/request','/hotels','/transport','/blog','/reviews'];
-export const builtinImages = [...new Set([...Object.values(img), ...Object.values(video).map(v=>v.poster)])];
-export const builtinVideos = Object.values(video).map(v=>v.src);
+export const builtinImages = [...new Set([...Object.values(img), ...Object.values(video).map(v=>v.poster),...tripPhotos.map(x=>x.src),...extraOriginalPhotos,...tripFilms.map(x=>x.poster),...reviewArtwork.map(x=>x.src),real('p2-03.jpg'),real('p4-04.jpg'),real('p1-03.jpg'),real('p2-02.jpg'),real('p1-01.jpg')])];
+export const builtinVideos = [...Object.values(video).map(v=>v.src),...tripFilms.map(x=>x.src)];
 export const isMediaPath = (path, type) => typeof path === 'string' && (
   (type==='image' && builtinImages.includes(path)) || (type==='video' && builtinVideos.includes(path)) ||
   (type==='image' ? /^\/uploads\/[a-f0-9-]{36}\.(jpg|png|webp)$/ : /^\/uploads\/[a-f0-9-]{36}\.(mp4|webm)$/).test(path)

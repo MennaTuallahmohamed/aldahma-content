@@ -1,7 +1,10 @@
-import { T, Sec, rowsOf } from '../editable';
+import {SacredHero,TripCare,TripMemories} from './Experience';
+import { T, R, Pic, Sec, Add, rowsOf, at, pathOf } from '../editable';
 import { PublishedSections } from './PublishedContent';
-import React, { useState } from 'react';
-import { Arch, Icon, PageHero, Ticks, waLink } from '../ui';
+import React, { useEffect, useRef, useState } from 'react';
+import { Arch, Icon, PageHero, Ticks, waLink, Counter, Talbiyah, useInView } from '../ui';
+import { real } from '../real-media';
+import { ArafahCountdown } from './Wow';
 import { ScrollTimeline } from './Timeline';
 import { img } from '../data';
 
@@ -14,6 +17,102 @@ const days = [
   { day: '11 إلى 13', t: 'أيام التشريق', d: 'المبيت بمنى ورمي الجمرات الثلاث كل يوم بعد الزوال، ويجوز التعجل في اليوم الثاني عشر.', chips: ['منى', 'رمي الجمرات'], icon: 'compass', img: img.namira },
   { day: 'قبل المغادرة', t: 'طواف الوداع', d: 'آخر عهد للحاج بالبيت قبل مغادرة مكة، ويسقط عن الحائض والنفساء.', chips: ['مكة', 'وداع'], icon: 'check', img: img.kaabaArch },
 ];
+
+/* ---------- الحج بالأرقام ---------- */
+const impact = [
+  { n: 6, suffix: '', label: 'أيام نرافقك فيها، من يوم التروية إلى آخر أيام التشريق' },
+  { n: 4, suffix: '', label: 'محطات ننقلك بينها: مكة ومنى وعرفات ومزدلفة' },
+  { n: 24, suffix: '', label: 'ساعة متابعة يوميًا من مشرفي المجموعة' },
+  { n: 17, suffix: '+', label: 'عامًا في خدمة ضيوف الرحمن' },
+];
+function HajjImpact() {
+  const [ref, seen] = useInView({ threshold: .3 });
+  return (
+    <Sec k="hajj-impact" className={'impact hajj-impact' + (seen ? ' seen' : '')}>
+      <Pic className="impact-bg" k="bg" src={img.arafatDusk} alt="" loading="lazy" />
+      <div className="impact-shade" />
+      <div className="wrap impact-in" ref={ref}>
+        <div className="impact-head">
+          <h2><T>أيام معدودة تختصر العمر، ونحن معك في كل ساعة منها</T></h2>
+          <p><T>الحج رحلة لا تُعاد كثيرًا. لهذا نخطط لها كأنها الوحيدة، ونحسب كل خطوة قبل أن تخطوها.</T></p>
+        </div>
+        <div className="impact-grid">
+          {rowsOf('hajj-impact', impact).map((s) => (
+            <div key={s.id} {...at(s)} className="impact-n"><Counter to={s.n} suffix={s.suffix} /><span><R o={s} f="label" /></span></div>
+          ))}
+        </div>
+        <Add to="lists.hajj-impact" label="رقم" />
+      </div>
+    </Sec>
+  );
+}
+
+/* ---------- جهد لا تراه: محطات التحضير قبل الحج وأثناءه (تمرير أفقي مثبت) ---------- */
+const effort = [
+  { when: 'قبل الموسم بأشهر', t: 'نبدأ بأوراقك', d: 'نجمع المستندات ونراجعها معك مبكرًا، حتى لا يؤخرك نقص ورقة في آخر لحظة.', icon: 'id', img: img.passport },
+  { when: 'مع فتح التسجيل', t: 'التأشيرة والتصاريح', d: 'نتابع إجراءات التأشيرة وتصريح الحج مع الجهات المختصة خطوة بخطوة، ونطمئنك بكل جديد.', icon: 'shield', img: real('p1-04.jpg') },
+  { when: 'قبل السفر بأسابيع', t: 'السكن والمخيمات', d: 'نؤكد فندقك في مكة ومكانك في مخيمات المشاعر بحسب باقتك، وتعرف التفاصيل قبل أن تسافر.', icon: 'hotel', img: img.roomKaaba },
+  { when: 'قبل السفر بأيام', t: 'لقاء التهيئة', d: 'نشرح المناسك يومًا بيوم وما تحمله في حقيبتك، وتتعرف على مشرف مجموعتك قبل الرحلة.', icon: 'users', img: img.quranCourt },
+  { when: 'يوم السفر', t: 'من المطار إلى الفندق', d: 'فريقنا معك في مطار القاهرة، ويستقبلك فريق آخر عند الوصول وينقلك إلى فندقك.', icon: 'plane', img: real('september.jpg') },
+  { when: 'من 8 إلى 13 ذي الحجة', t: 'أيام المشاعر', d: 'تحرك مجدول بين منى وعرفات ومزدلفة، ومشرف لا يغادر المجموعة، ورقم طوارئ يرد في أي ساعة.', icon: 'star', img: img.arafatRock },
+  { when: 'حتى تصل بيتك', t: 'طواف الوداع والعودة', d: 'نرتب طواف الوداع والانتقال إلى المطار، ونتابعك حتى تصل إلى أهلك بالسلامة.', icon: 'kaaba', img: img.wing },
+];
+function HajjEffort() {
+  const sec = useRef(null), track = useRef(null);
+  const [p, setP] = useState(0);
+  const [pin, setPin] = useState(false);
+  const [shift, setShift] = useState(0);
+  useEffect(() => {
+    const mq = matchMedia('(min-width: 900px) and (prefers-reduced-motion: no-preference)');
+    const measure = () => {
+      const t = track.current; if (!t) return;
+      const ok = mq.matches;
+      setPin(ok);
+      setShift(ok ? Math.max(0, t.scrollWidth - t.parentElement.clientWidth) : 0);
+    };
+    const onScroll = () => {
+      const el = sec.current; if (!el) return;
+      const r = el.getBoundingClientRect(), run = el.offsetHeight - innerHeight;
+      setP(run > 0 ? Math.min(1, Math.max(0, -r.top / run)) : 0);
+    };
+    measure(); onScroll();
+    addEventListener('resize', measure); addEventListener('scroll', onScroll, { passive: true }); mq.addEventListener?.('change', measure);
+    return () => { removeEventListener('resize', measure); removeEventListener('scroll', onScroll); mq.removeEventListener?.('change', measure); };
+  }, []);
+  const rows = rowsOf('hajj-effort', effort);
+  const act = Math.min(rows.length - 1, Math.floor(p * rows.length));
+  return (
+    <Sec k="hajj-effort" className={'effort' + (pin ? ' pinned' : '')}>
+      <div ref={sec} className="effort-run" style={pin ? { height: `calc(100vh + ${shift}px)` } : undefined}>
+        <div className="effort-pin">
+          <div className="wrap effort-head">
+            <div>
+              <h2><T>جهد لا تراه، وراحة تشعر بها</T></h2>
+              <p><T>قبل أن تصل إلى منى بشهور يبدأ عملنا. هذه المحطات التي يمر بها فريقنا من أجلك، واحدة بعد الأخرى.</T></p>
+            </div>
+            <div className="effort-meter" aria-hidden="true"><b>{String(pin ? act + 1 : rows.length).padStart(2, '0')}</b><span>/ {String(rows.length).padStart(2, '0')}</span></div>
+          </div>
+          <div className="effort-view">
+            <div className="effort-rail" aria-hidden="true"><i style={{ transform: `scaleX(${pin ? p : 1})` }} /></div>
+            <ol className="effort-track" ref={track} style={pin ? { transform: `translate3d(${p * shift}px,0,0)` } : undefined}>
+              {rows.map((x, k) => (
+                <li key={x.id} {...at(x)} className={'effort-card' + (!pin || k <= act ? ' lit' : '')}>
+                  <div className="effort-img"><Pic src={x.img} p={pathOf(x, 'img')} alt="" loading="lazy" /><span className="effort-k">{k + 1}</span></div>
+                  <div className="effort-body">
+                    <small><Icon name={x.icon || 'star'} size={16} /><R o={x} f="when" /></small>
+                    <h3><R o={x} f="t" /></h3>
+                    <p><R o={x} f="d" /></p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <div className="wrap"><Add to="lists.hajj-effort" label="محطة" /></div>
+        </div>
+      </div>
+    </Sec>
+  );
+}
 
 /* ---------- مخطط المشاعر: كيف ننقلك بين المناسك ---------- */
 const stops = [
@@ -86,8 +185,10 @@ function MashaerMap() {
 export default function Hajj() {
   return (
     <>
-      <PageHero crumb="الحج" title="الحج، رحلة العمر بتنظيم يُطمئنك" lead="من يوم التروية إلى طواف الوداع، فريق يرافقك في كل مشعر ويشرح لك كل خطوة." image={img.arafatDusk} cta="احجز مقعدك في الحج" />
+      <SacredHero kind="hajj"/><Talbiyah/><HajjImpact/><TripCare kind="hajj"/>
       <PublishedSections filter={["hajj"]} />
+      <HajjEffort/>
+      <ArafahCountdown/>
 
       <Sec k="hajj-2" className="sec">
         <div className="wrap">

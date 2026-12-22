@@ -16,6 +16,7 @@ import Guide from './pages/Guide';
 import './styles.css';
 import './theme.css';
 import './blocks.css';
+import './delight.css';
 
 const Admin = lazy(() => import('./admin/Admin'));
 const pages = { '/': Home, '/umrah': Umrah, '/hajj': Hajj, '/tourism': Tourism, '/services': Services, '/guide': Guide, '/tools': Tools, '/about': About, '/contact': Contact, '/trips': Catalog, '/madinah': Madinah, '/request': RequestPage, '/hotels':()=> <Editorial kind="hotels"/>, '/transport':()=> <Editorial kind="transport"/>, '/blog':()=> <Editorial kind="blog"/>, '/reviews':()=> <Editorial kind="reviews"/> };

@@ -1,12 +1,15 @@
+import {TripMemories,CustomerReviews} from './Experience';
 import { T, E, R, Pic, Sec, Add, Slot, Blocks, useMedia, list, rowsOf, at, pathOf } from '../editable';
 import { content, editing, resolveMedia } from '../content';
 import { PublishedSections } from './PublishedContent';
 import {DestinationsStrip} from './Discovery';
 import React, { useEffect, useRef, useState } from 'react';
-import { Path, Arch, Icon, Counter, Faq, Ticks, InquiryForm, Talbiyah, HadithBand, waLink } from '../ui';
+import { Path, Arch, Icon, Counter, Faq, Ticks, InquiryForm, Talbiyah, HadithBand, SocialHub, waLink, useInView } from '../ui';
+import { real } from '../real-media';
 import { Finder } from './Tools';
 import { Planner } from './Planner';
 import { Transport } from './Transport';
+import { Portal } from './Wow';
 import { brand, stats, heroSlides, services, journey, why, packages, faq, img, video } from '../data';
 
 /* ---------- مواقيت الصلاة بمكة (Aladhan API) ---------- */
@@ -86,15 +89,24 @@ function Hero() {
 }
 
 function Facts() {
+  const [ref, seen] = useInView({ threshold: .3 });
   return (
-    <Sec k="home-1" className="facts">
-      <div className="wrap facts-in">
-        {list('home.stats', content.home.stats).map((s) => (
-          <div key={s.id} {...at(s)} className="fact">
-            <Counter to={s.n} suffix={s.suffix} />
-            <span><R o={s} f="label" /></span>
-          </div>
-        ))}
+    <Sec k="home-1" className={'impact home-impact' + (seen ? ' seen' : '')}>
+      <Pic className="impact-bg" k="bg" src={real('p4-10.jpg')} alt="" loading="lazy" />
+      <div className="impact-shade" />
+      <div className="wrap impact-in" ref={ref}>
+        <div className="impact-head">
+          <h2><T>أرقام تحكي رحلتنا</T></h2>
+          <p><T>وراء كل رقم هنا ضيف وصل إلى الحرم مطمئنًا، ثم عاد إلى أهله بالسلامة. هذه مجموعة من ضيوفنا أمام مسجد قباء.</T></p>
+        </div>
+        <div className="impact-grid">
+          {list('home.stats', content.home.stats).map((s) => (
+            <div key={s.id} {...at(s)} className="impact-n">
+              <Counter to={s.n} suffix={s.suffix} />
+              <span><R o={s} f="label" /></span>
+            </div>
+          ))}
+        </div>
       </div>
     </Sec>
   );
@@ -257,7 +269,7 @@ function Packages() {
 }
 
 function Gallery() {
-  const items = content.gallery.map(p=>[p.src,p.title,p.id]);
+  const items = content.gallery.filter(p=>!p.id.startsWith('review-art-')).map(p=>[p.src,p.title,p.id]);
   const shot = (id, f) => 'gallery#' + id + '.' + f;
   const [box, setBox] = useState(null);
   useEffect(() => {
@@ -333,7 +345,12 @@ function ToolsTeaser() {
 }
 
 function AskSection(){return <Sec k="home-10" className="sec sand"><div className="wrap ask-in"><div className="ask-copy"><h2><T>أسئلة يسألها كل معتمر</T></h2><Faq/></div><InquiryForm/></div></Sec>}
-const homeSections={facts:Facts,talbiyah:Talbiyah,services:Services,programs:()=> <><DestinationsStrip/><PublishedSections/></>,transport:Transport,journey:Journey,tools:ToolsTeaser,stay:Stay,hadith:HadithBand,packages:Packages,planner:Planner,films:Films,gallery:Gallery,why:Why,ask:AskSection};
+const homeSections={facts:Facts,talbiyah:Talbiyah,services:Services,programs:()=> <><DestinationsStrip/><PublishedSections/></>,transport:Transport,journey:Journey,tools:ToolsTeaser,stay:Stay,hadith:HadithBand,packages:Packages,planner:Planner,films:TripMemories,gallery:Gallery,why:Why,ask:AskSection};
 export default function Home(){
-  return <><Hero/>{content.home.sections.filter(s=>s.visible).map(s=>{const Component=homeSections[s.key];return Component?<React.Fragment key={s.key}><Slot.Provider value={s.key+'@home'}><Component/></Slot.Provider><Blocks place={s.key+'@home'}/></React.Fragment>:null})}</>;
+  const rows=content.home.sections.filter(s=>s.visible);
+  const top=rows.filter(s=>s.key==='hadith');
+  const facts=rows.find(s=>s.key==='facts');
+  const rest=rows.filter(s=>!['hadith','facts'].includes(s.key));
+  const render=s=>{const Component=homeSections[s.key];return Component?<React.Fragment key={s.key}><Slot.Provider value={s.key+'@home'}><Component/></Slot.Provider><Blocks place={s.key+'@home'}/></React.Fragment>:null};
+  return <div className="dahma-home"><div className="home-opening">{top.map(render)}</div><Hero/><Portal/>{facts&&render(facts)}{rest.map(s=><React.Fragment key={s.key}>{render(s)}{s.key==='films'&&<CustomerReviews/>}</React.Fragment>)}{!rest.some(s=>s.key==='films')&&<CustomerReviews/>}<SocialHub/></div>;
 }
