@@ -7,7 +7,7 @@ import path from 'node:path';
 import { freshContent, upgradeContent } from '../src/content-model.js';
 import { validateContent } from '../server/validation.mjs';
 test('initial content validates and rejects invalid media/empty packages',()=>{
-  assert.equal(validateContent(freshContent()).gallery.length,32);
+  assert.equal(validateContent(freshContent()).gallery.length,41);
   const invalidReview=freshContent();invalidReview.reviews=[{id:'review-1',title:'Test',summary:'Test',image:'',enabled:true,startOn:'',endOn:'',rating:5,consent:false}];assert.throws(()=>validateContent(invalidReview));
   const data=freshContent();data.home.slides[0].src='javascript:alert(1)';assert.throws(()=>validateContent(data));
   const second=freshContent();second.packages=[];assert.throws(()=>validateContent(second));
@@ -16,7 +16,7 @@ test('existing CMS V1 content upgrades without replacing custom data',()=>{
   const old=freshContent();delete old.home.sections;delete old.announcement;delete old.madinah;delete old.faqs;delete old.pageHeroes['المدينة المنورة'];delete old.pageHeroes['الرحلات والعروض'];
   old.home.title='عنوان مريم المحفوظ';old.trips=[{id:'keep-trip',title:'رحلة محفوظة'}];old.assetOverrides={'images/kaaba-arch.jpg':'images/kaaba-night.jpg'};
   const upgraded=upgradeContent(old);
-  assert.equal(upgraded.home.title,old.home.title);assert.deepEqual(upgraded.trips,old.trips);assert.deepEqual(upgraded.assetOverrides,old.assetOverrides);assert.equal(upgraded.home.sections.length,15);assert.equal(upgraded.madinah.length,5);assert.ok(upgraded.pageHeroes['المدينة المنورة']);assert.ok(upgraded.faqs.length);
+  assert.equal(upgraded.home.title,old.home.title);assert.deepEqual(upgraded.trips,old.trips);assert.deepEqual(upgraded.assetOverrides,old.assetOverrides);assert.equal(upgraded.home.sections.length,17);assert.equal(upgraded.madinah.length,5);assert.ok(upgraded.pageHeroes['المدينة المنورة']);assert.ok(upgraded.faqs.length);
 });
 test('auth, upload, save draft, conflict, publish, logout and persistence', async t=>{
   const dir=await fs.mkdtemp(path.join(os.tmpdir(),'dahma-test-'));

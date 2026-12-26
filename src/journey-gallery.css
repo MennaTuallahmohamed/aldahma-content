@@ -1,0 +1,104 @@
+/* ==========================================================
+   الدهمة — صفحة «من رحلاتنا». نفس ألوان الموقع، صور كبيرة وحركة هادئة.
+   ========================================================== */
+.memories-page{--ink:#1d140a;--ink2:#5a4330;--ink3:#8a6f55;--or:#ee9421;--or2:#c26a00;--gl:#efc87d;--cr:#ffe7cc;--paper:#fffaf3;--soft:cubic-bezier(.22,.8,.24,1);background:var(--paper)}
+
+/* ---------- البطل: صورة كبيرة داخل إطار ناعم ---------- */
+.memories-page .mh{position:relative;padding:118px 16px 16px;background:var(--paper)}
+.memories-page .mh-frame{position:absolute;inset:118px 16px 16px;border-radius:34px;overflow:hidden;isolation:isolate;background:#2a1f15}
+.memories-page .mh-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:contrast(1.05) saturate(1.08);animation:mh-kb 28s ease-in-out infinite alternate}
+@keyframes mh-kb{from{transform:scale(1)}to{transform:scale(1.07)}}
+.memories-page .mh-shade{position:absolute;inset:0;background:linear-gradient(180deg,#1a110a40 0%,#1a110a26 35%,#1a110ad9 100%);pointer-events:none}
+.memories-page .mh-shade::after{content:'';position:absolute;inset:0;border-radius:inherit;opacity:.12;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.memories-page .mh-in{position:relative;z-index:1;min-height:calc(100svh - 134px);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:60px 20px clamp(60px,9vh,110px);color:#fff}
+.memories-page .mh-crumb{position:absolute;top:26px;inset-inline-start:30px;font-size:14px;color:#ffe9c4}
+.memories-page .mh-crumb a{color:#fff}
+.memories-page .mh-kicker{display:inline-flex;align-items:center;gap:12px;color:#ffd38b;font-weight:700;font-size:15px;animation:mh-rise 1.1s var(--soft) .15s both}
+.memories-page .mh-kicker span{font-size:11px}
+.memories-page .mh h1{font-size:clamp(42px,6.6vw,94px);line-height:1.2;color:#fff8ec;font-weight:600;margin:14px 0 14px;text-shadow:0 6px 40px #0008;animation:mh-rise 1.2s var(--soft) .3s both}
+.memories-page .mh-lead{max-width:680px;font-size:clamp(16px,1.4vw,20px);line-height:1.9;color:#f6e6cd;animation:mh-rise 1.2s var(--soft) .5s both}
+.memories-page .mh-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:32px;animation:mh-rise 1.2s var(--soft) .7s both}
+.memories-page .mh-nav button{display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:15px;font-weight:600;color:#fff;background:#ffffff1f;border:1px solid #ffffff55;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:999px;padding:10px 20px;cursor:pointer;transition:background .35s,color .35s,transform .4s var(--soft)}
+.memories-page .mh-nav button b{font-family:var(--display);font-size:18px;color:#ffd38b;transition:color .35s}
+.memories-page .mh-nav button:hover{background:#fff;color:var(--ink);transform:translateY(-3px)}
+.memories-page .mh-nav button:hover b{color:var(--or2)}
+@keyframes mh-rise{from{opacity:0;transform:translateY(24px);filter:blur(6px)}}
+.memories-page .mh-scroll{position:absolute;z-index:1;left:50%;bottom:34px;translate:-50% 0;width:1px;height:46px;border:0;padding:0;background:#ffffff55;overflow:hidden;cursor:pointer}
+.memories-page .mh-scroll i{position:absolute;inset:0 0 auto;height:40%;background:#ffd38b;animation:mh-drop 2.4s var(--soft) infinite}
+@keyframes mh-drop{from{transform:translateY(-100%)}to{transform:translateY(260%)}}
+
+/* ---------- الفيديوهات ---------- */
+.memories-page #films .experience-memories{margin-top:16px}
+
+/* ---------- الصور: شبكة متدرجة ---------- */
+.memories-page .mp{background:var(--paper)}
+.memories-page .mp-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:34px}
+.memories-page .mp-kicker{color:var(--or2);font-weight:700;font-size:15px;margin-bottom:6px}
+.memories-page .mp-head h2{font-family:var(--kufi);font-size:clamp(30px,3.6vw,54px);line-height:1.25;color:var(--ink)}
+.memories-page .mp-head p{color:var(--ink2)}
+.memories-page .mp-albums{display:flex;flex-wrap:wrap;gap:8px;padding:5px;border-radius:999px;background:#fff;border:1px solid #efc87d88}
+.memories-page .mp-albums button{font:inherit;font-size:14.5px;font-weight:600;color:var(--ink2);background:none;border:0;border-radius:999px;padding:8px 18px;cursor:pointer;transition:background .35s,color .35s}
+.memories-page .mp-albums button:hover{color:var(--ink)}
+.memories-page .mp-albums button.on{background:var(--or);color:var(--ink)}
+/* شبكة متنوعة الأحجام: صورة كبيرة، ثم طويلة، ثم عريضة… حتى لا تتشابه الصفوف */
+.memories-page .mp-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:clamp(170px,16vw,240px);grid-auto-flow:dense;gap:16px}
+.memories-page .mp-item{position:relative;display:block;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:24px;overflow:hidden;background:var(--cr);cursor:zoom-in;box-shadow:0 22px 44px -32px #8a4a00;animation:mp-in .9s var(--soft) both;animation-delay:calc(var(--i) * .05s)}
+.memories-page .mp-s0{grid-column:span 2;grid-row:span 2}
+.memories-page .mp-s3,.memories-page .mp-s8{grid-row:span 2}
+.memories-page .mp-s5{grid-column:span 2}
+@keyframes mp-in{from{opacity:0;transform:translateY(30px) scale(.97)}}
+@supports (animation-timeline: view()){
+  .memories-page .mp-item{animation:mp-in linear both;animation-timeline:view();animation-range:entry 0% entry 70%}
+}
+.memories-page .mp-item img{display:block;width:100%;height:100%;object-fit:cover;transition:transform 1.4s var(--soft),filter .6s}
+.memories-page .mp-item::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 0 var(--gl);transition:box-shadow .5s var(--soft);pointer-events:none}
+.memories-page .mp-item:hover img,.memories-page .mp-item:focus-visible img{transform:scale(1.07)}
+.memories-page .mp-item:hover::after,.memories-page .mp-item:focus-visible::after{box-shadow:inset 0 0 0 3px var(--gl)}
+.memories-page .mp-item>span{position:absolute;inset:auto 0 0;padding:48px 20px 16px;text-align:start;color:#fff;font-weight:600;font-size:15px;background:linear-gradient(transparent,#1a110acc);opacity:0;transform:translateY(10px);transition:opacity .45s,transform .45s var(--soft)}
+.memories-page .mp-s0>span{font-family:var(--kufi);font-size:22px;opacity:1;transform:none}
+.memories-page .mp-item:hover>span,.memories-page .mp-item:focus-visible>span{opacity:1;transform:none}
+.memories-page .mp-zoom{position:absolute;top:14px;inset-inline-end:14px;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#ffffffe6;color:var(--ink);scale:.6;opacity:0;transition:scale .45s var(--soft),opacity .35s}
+.memories-page .mp-item:hover .mp-zoom,.memories-page .mp-item:focus-visible .mp-zoom{scale:1;opacity:1}
+::view-transition-group(*){animation-duration:.6s;animation-timing-function:cubic-bezier(.22,.8,.24,1)}
+.memories-page .mp-empty{text-align:center;color:var(--ink2);padding:30px}
+
+/* عرض الصورة بملء الشاشة */
+.memories-page .pv{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#140d08f2;color:#fff;overflow:hidden}
+.memories-page .pv::backdrop{background:#140d08cc;backdrop-filter:blur(6px)}
+.memories-page .pv[open]{display:grid;place-items:center;animation:pv-in .45s var(--soft) both}
+@keyframes pv-in{from{opacity:0}}
+.memories-page .pv figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:14px;padding:60px 80px 26px;max-width:100%}
+.memories-page .pv img{max-width:min(92vw,1400px);max-height:80dvh;width:auto;height:auto;object-fit:contain;border-radius:14px;box-shadow:0 40px 80px -30px #000;animation:pv-img .6s var(--soft) both}
+@keyframes pv-img{from{opacity:0;transform:scale(.97)}}
+.memories-page .pv figcaption{display:flex;gap:16px;align-items:center;font-size:16px;color:#f6e6cd}
+.memories-page .pv figcaption small{color:#ffd38b;font-variant-numeric:tabular-nums}
+.memories-page .pv-x,.memories-page .pv-nav{position:absolute;display:grid;place-items:center;border-radius:50%;border:1px solid #ffffff44;background:#ffffff14;color:#fff;cursor:pointer;backdrop-filter:blur(10px);transition:background .3s,color .3s}
+.memories-page .pv-x:hover,.memories-page .pv-nav:hover{background:#fff;color:var(--ink)}
+.memories-page .pv-x{top:18px;inset-inline-end:18px;width:46px;height:46px}
+.memories-page .pv-nav{top:50%;translate:0 -50%;width:54px;height:54px}
+.memories-page .pv-nav.prev{inset-inline-start:20px}
+.memories-page .pv-nav.next{inset-inline-end:20px}
+.memories-page .flip{transform:scaleX(-1)}
+
+/* ---------- الهيدر: رابط إضافي بدون ما تتزحم القائمة ---------- */
+@media(min-width:1081px) and (max-width:1360px){.header .nav{gap:1px}.header .nav a{font-size:14px;padding-inline:6px;white-space:nowrap}.header .header-in{gap:12px}}
+@media(max-width:1080px){.header .nav.open{overflow-y:auto;justify-content:flex-start;padding-block:90px 20px;gap:3px}.header .nav.open a{flex:none}}
+
+@media (max-width: 720px){
+  .memories-page .mh{padding:104px 10px 10px}
+  .memories-page .mh-frame{inset:104px 10px 10px;border-radius:24px}
+  .memories-page .mh-in{min-height:calc(100svh - 190px);padding-bottom:70px}
+  .memories-page .mh-crumb{inset-inline-start:18px;top:18px}
+  .memories-page .mh-nav button{padding:8px 14px;font-size:14px}
+  .memories-page .mp-albums{border-radius:18px}
+  .memories-page .mp-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:150px;gap:10px}
+  .memories-page .mp-s5{grid-column:span 1}
+  .memories-page .mp-item{border-radius:16px}
+  .memories-page .mp-zoom{display:none}
+  .memories-page .mp-item>span{opacity:1;transform:none;font-size:13px;padding:30px 12px 10px}
+  .memories-page .pv figure{padding:64px 10px 20px}
+  .memories-page .pv-nav{top:auto;bottom:18px;translate:none;width:46px;height:46px}
+}
+@media (prefers-reduced-motion: reduce){
+  .memories-page *,.memories-page *::before,.memories-page *::after{animation:none!important}
+}

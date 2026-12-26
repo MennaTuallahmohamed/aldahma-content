@@ -13,13 +13,15 @@ import About from './pages/About';
 import Umrah from './pages/Umrah';
 import Hajj from './pages/Hajj';
 import Guide from './pages/Guide';
+import JourneyGallery from './pages/JourneyGallery';
 import './styles.css';
 import './theme.css';
 import './blocks.css';
 import './delight.css';
+import './elevate.css';
 
 const Admin = lazy(() => import('./admin/Admin'));
-const pages = { '/': Home, '/umrah': Umrah, '/hajj': Hajj, '/tourism': Tourism, '/services': Services, '/guide': Guide, '/tools': Tools, '/about': About, '/contact': Contact, '/trips': Catalog, '/madinah': Madinah, '/request': RequestPage, '/hotels':()=> <Editorial kind="hotels"/>, '/transport':()=> <Editorial kind="transport"/>, '/blog':()=> <Editorial kind="blog"/>, '/reviews':()=> <Editorial kind="reviews"/> };
+const pages = { '/': Home, '/memories': JourneyGallery, '/umrah': Umrah, '/hajj': Hajj, '/tourism': Tourism, '/services': Services, '/guide': Guide, '/tools': Tools, '/about': About, '/contact': Contact, '/trips': Catalog, '/madinah': Madinah, '/request': RequestPage, '/hotels':()=> <Editorial kind="hotels"/>, '/transport':()=> <Editorial kind="transport"/>, '/blog':()=> <Editorial kind="blog"/>, '/reviews':()=> <Editorial kind="reviews"/> };
 
 function Splash() {
   const [gone, setGone] = useState(() => { try { return !!sessionStorage.getItem('dahma_splash') || matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } });

@@ -238,7 +238,7 @@ function Wall({items,open,dir}){
  const row=(copy)=>items.map(({x,k})=><button key={x.id+copy} {...(copy?{}:at(x))} tabIndex={copy?-1:undefined} aria-hidden={copy?'true':undefined} onClick={()=>open(k)} aria-label={'تكبير '+x.title}><Pic loading="lazy" src={x.src} p={pathOf(x,'src')} alt={copy?'':x.title}/></button>);
  return <div className={'wall-row '+dir}><div className="wall-track">{row('')}{row('-b')}</div></div>
 }
-export function CustomerReviews({standalone=false}){
+export function CustomerReviews({standalone=false,more=true}){
  const [chosen,setChosen]=useState(null);
  const [cur,setCur]=useState(0);
  const [active,setActive]=useState(null);
@@ -268,7 +268,7 @@ export function CustomerReviews({standalone=false}){
   <div className="wrap voices-head">
    <span className="voices-quote" aria-hidden="true">”</span>
    <div><p className="rv-kicker"><Icon name="heart" size={16} fill/><T>بكلماتهم هم، مش بكلامنا</T></p><h2><T>ضيوفنا يحكون عن رحلتهم</T></h2><p><T>رسائل وصلتنا بعد العودة، ننشرها بإذن أصحابها كما كتبوها. اضغط على أي شهادة لقراءتها كاملة.</T></p></div>
-   <div className="voices-cta">{!standalone&&<a className="btn btn-dark" href="#/reviews"><T>كل التقييمات</T></a>}<a className="btn btn-gold" href={waLink('السلام عليكم، قرأت تجارب عملائكم وأرغب في حجز رحلة.')} target="_blank" rel="noreferrer"><Icon name="whatsapp" size={18}/><T>احجز رحلتك القادمة</T></a></div>
+   <div className="voices-cta">{!standalone&&more&&<a className="btn btn-dark" href="#/reviews"><T>كل التقييمات</T></a>}<a className="btn btn-gold" href={waLink('السلام عليكم، قرأت تجارب عملائكم وأرغب في حجز رحلة.')} target="_blank" rel="noreferrer"><Icon name="whatsapp" size={18}/><T>احجز رحلتك القادمة</T></a></div>
   </div>
   {words.length>0&&<div className="wrap">
    <div className="rv-themes" role="group" aria-label="أكثر ما تكرر في كلامهم">

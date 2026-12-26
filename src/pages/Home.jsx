@@ -1,89 +1,64 @@
-import {TripMemories,CustomerReviews} from './Experience';
+import {TripMemories} from './Experience';
+import {AboutIntro,MemoriesTeaser} from './CalmHome';
+import {ArchHero,JourneyReel,PhotoRiver,useTilt,useMagnet} from './Showpiece';
+import '../home-motion.css';
 import { T, E, R, Pic, Sec, Add, Slot, Blocks, useMedia, list, rowsOf, at, pathOf } from '../editable';
 import { content, editing, resolveMedia } from '../content';
 import { PublishedSections } from './PublishedContent';
 import {DestinationsStrip} from './Discovery';
 import React, { useEffect, useRef, useState } from 'react';
-import { Path, Arch, Icon, Counter, Faq, Ticks, InquiryForm, Talbiyah, HadithBand, SocialHub, waLink, useInView } from '../ui';
+import { Arch, Icon, Counter, Faq, Ticks, InquiryForm, Talbiyah, HadithBand, waLink, useInView } from '../ui';
 import { real } from '../real-media';
 import { Finder } from './Tools';
 import { Planner } from './Planner';
 import { Transport } from './Transport';
-import { Portal } from './Wow';
 import { brand, stats, heroSlides, services, journey, why, packages, faq, img, video } from '../data';
 
-/* ---------- مواقيت الصلاة بمكة (Aladhan API) ---------- */
-function Prayer() {
-  const [t, setT] = useState(null);
-  useEffect(() => {
-    let alive = true;
-    fetch('https://api.aladhan.com/v1/timingsByCity?city=Makkah&country=Saudi%20Arabia&method=4')
-      .then((r) => r.json()).then((j) => alive && setT(j.data.timings)).catch(() => {});
-    return () => { alive = false; };
-  }, []);
-  if (!t) return null;
-  const list = [['الفجر', 'Fajr'], ['الظهر', 'Dhuhr'], ['العصر', 'Asr'], ['المغرب', 'Maghrib'], ['العشاء', 'Isha']];
+const stayPoints = ['المسافة إلى الحرم مكتوبة بالمتر في عرضك', 'نوع الغرفة والإطلالة قبل أن تدفع', 'فنادق في مكة والمدينة بحسب باقتك'];
+const mark = (path, id) => editing ? { 'data-item': path + '#' + id } : {};
+
+function Services() {
   return (
-    <div className="prayer" aria-label="مواقيت الصلاة في مكة المكرمة">
-      <b><Icon name="clock" size={16} /> <T>مواقيت الصلاة بمكة المكرمة</T></b>
-      <ul>{list.map(([a, k]) => <li key={k}><span>{a}</span><em><T>{t[k]}</T></em></li>)}</ul>
-    </div>
+    <Sec k="home-2" className="sec" id="services">
+      <div className="wrap">
+        <div className="sec-head">
+          <h2><T>كل ما تحتاجه رحلتك، تحت مظلة واحدة</T></h2>
+          <p><T>من التذكرة إلى الغرفة إلى الطواف، نتولى التفاصيل حتى تتفرغ للمعنى.</T></p>
+        </div>
+        <div className="bento">
+          {services.map((s, k) => (
+            <a key={s.id || s.t} {...mark('editorialServices', s.id)} href={'#' + s.to} className={'tile ' + s.size} style={{ '--i': k }}>
+              <Pic src={s.img} p={'editorialServices#' + s.id + '.image'} alt="" loading="lazy" style={{ objectPosition: s.pos || "center" }} />
+              <div className="tile-txt">
+                <h3><E p={'editorialServices#' + s.id + '.title'}>{s.t}</E></h3>
+                <p><E p={'editorialServices#' + s.id + '.summary'}>{s.d}</E></p>
+              </div>
+              <span className="tile-go"><Icon name="arrowUp" size={18} /></span>
+            </a>
+          ))}
+        </div>
+        <Add to="editorialServices" label="خدمة" />
+      </div>
+    </Sec>
   );
 }
 
-const heroPoints = ['فنادق قريبة من الحرم', 'مرشد ومشرف طوال الرحلة', 'باقات مرنة لكل ميزانية'];
-const stayPoints = ['المسافة إلى الحرم مكتوبة بالمتر في عرضك', 'نوع الغرفة والإطلالة قبل أن تدفع', 'فنادق في مكة والمدينة بحسب باقتك'];
-function Hero() {
-  const heroSlides = list('home.slides', content.home.slides);
-  const [i, setI] = useState(0);
-  const [paused, setPaused] = useState(false);
-  useEffect(() => {
-    if (editing || paused || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const id = setInterval(() => setI((x) => (x + 1) % heroSlides.length), 5200);
-    return () => clearInterval(id);
-  }, [paused,heroSlides.length]);
-  const selectedIndex = i % heroSlides.length;
-  const s = heroSlides[selectedIndex] || heroSlides[0];
+function Why() {
   return (
-    <Sec k="home-hero" fixed className="hero">
-      <Path className="hero-path" />
-      <div className="wrap hero-in">
-        <div className="hero-copy">
-          <p className="hero-badge"><Icon name="shield" size={18} /> <T>مرخصة برقم</T> <T force s="company">{brand.license}</T> <T>· الفئة (</T><T s="company">{brand.licenseClass}</T>)</p>
-          <h1>
-            <span><E p="home.title">{content.home.title}</E></span>
-            <span><E p="home.subtitle" view={content.home.subtitle.startsWith('بطمأنينة ') ? <>{'بطمأنينة '}<em>{content.home.subtitle.slice('بطمأنينة '.length)}</em></> : <em>{content.home.subtitle}</em>}>{content.home.subtitle}</E></span>
-          </h1>
-          <p className="hero-lead"><E p="home.lead">{content.home.lead}</E></p>
-          <div className="hero-cta">
-            <a className="btn btn-gold lg" href={waLink('السلام عليكم، أرغب في الاستفسار عن برامج الحج والعمرة.')} target="_blank" rel="noreferrer"><Icon name="whatsapp" /> <T>احجز استشارة مجانية</T></a>
-            <a className="btn btn-ghost lg" href="#/trips"><T>شاهد الرحلات والعروض</T></a>
-          </div>
-          <Ticks k="home-points" className="hero-points" size={18} items={heroPoints} />
+    <Sec k="home-8" className="sec">
+      <div className="wrap why-in">
+        <div className="why-side">
+          <h2><T>لماذا يختارنا الناس لأهم رحلة في عمرهم؟</T></h2>
+          <p><T>لأن هذه الرحلة لا تحتمل التجربة. ولأننا نعرف ما تحتاجه قبل أن تسأل.</T></p>
+          <Arch src={img.namira} ratio="3 / 3.4" className="why-arch" />
         </div>
-
-        <div className="hero-stage" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-          <Arch ratio="3 / 4.5" className="hero-arch">
-            {heroSlides.map((h, k) => (
-              <Pic key={h.id} {...at(h)} src={h.src} p={pathOf(h, 'src')} alt={h.place} className={'layer' + (k === selectedIndex ? ' on' : '')} loading={k === 0 ? 'eager' : 'lazy'} />
-            ))}
-            <div className="hero-cap" key={i} {...at(s)}>
-              <small><R o={s} f="line" /></small>
-              <b><R o={s} f="place" /></b>
-            </div>
-          </Arch>
-          <div className="hero-thumbs" role="tablist" aria-label="اختيار الصورة">
-            {heroSlides.map((h, k) => (
-              <button key={h.id} {...at(h)} role="tab" aria-selected={k === selectedIndex} aria-label={h.place} className={k === selectedIndex ? 'on' : ''} onClick={() => setI(k)}>
-                <Arch src={h.src} p={pathOf(h, 'src')} ratio="3 / 4" line={false} />
-              </button>
-            ))}
-          </div>
-          <Add to="home.slides" label="صورة رئيسية" />
-          <Prayer />
-        </div>
+        <ul className="why-list">
+          {why.map(([t, d, id]) => (
+            <li key={id || t} {...mark('editorialWhy', id)}><Icon name="star" size={20} /><div><h3><E p={'editorialWhy#' + id + '.title'}>{t}</E></h3><p><E p={'editorialWhy#' + id + '.summary'}>{d}</E></p></div></li>
+          ))}
+          <Add to="editorialWhy" label="ميزة" />
+        </ul>
       </div>
-      <div className="hero-edge" />
     </Sec>
   );
 }
@@ -107,33 +82,6 @@ function Facts() {
             </div>
           ))}
         </div>
-      </div>
-    </Sec>
-  );
-}
-
-const mark = (path, id) => editing ? { 'data-item': path + '#' + id } : {};
-function Services() {
-  return (
-    <Sec k="home-2" className="sec" id="services">
-      <div className="wrap">
-        <div className="sec-head">
-          <h2><T>كل ما تحتاجه رحلتك، تحت مظلة واحدة</T></h2>
-          <p><T>من التذكرة إلى الغرفة إلى الطواف، نتولى التفاصيل حتى تتفرغ للمعنى.</T></p>
-        </div>
-        <div className="bento">
-          {services.map((s) => (
-            <a key={s.id || s.t} {...mark('editorialServices', s.id)} href={'#' + s.to} className={'tile ' + s.size}>
-              <Pic src={s.img} p={'editorialServices#' + s.id + '.image'} alt="" loading="lazy" style={{ objectPosition: s.pos || "center" }} />
-              <div className="tile-txt">
-                <h3><E p={'editorialServices#' + s.id + '.title'}>{s.t}</E></h3>
-                <p><E p={'editorialServices#' + s.id + '.summary'}>{s.d}</E></p>
-              </div>
-              <span className="tile-go"><Icon name="arrowUp" size={18} /></span>
-            </a>
-          ))}
-        </div>
-        <Add to="editorialServices" label="خدمة" />
       </div>
     </Sec>
   );
@@ -306,26 +254,6 @@ function Gallery() {
   );
 }
 
-function Why() {
-  return (
-    <Sec k="home-8" className="sec">
-      <div className="wrap why-in">
-        <div className="why-side">
-          <h2><T>لماذا يختارنا الناس لأهم رحلة في عمرهم؟</T></h2>
-          <p><T>لأن هذه الرحلة لا تحتمل التجربة. ولأننا نعرف ما تحتاجه قبل أن تسأل.</T></p>
-          <Arch src={img.namira} ratio="3 / 3.4" className="why-arch" />
-        </div>
-        <ul className="why-list">
-          {why.map(([t, d, id]) => (
-            <li key={id || t} {...mark('editorialWhy', id)}><Icon name="star" size={20} /><div><h3><E p={'editorialWhy#' + id + '.title'}>{t}</E></h3><p><E p={'editorialWhy#' + id + '.summary'}>{d}</E></p></div></li>
-          ))}
-          <Add to="editorialWhy" label="ميزة" />
-        </ul>
-      </div>
-    </Sec>
-  );
-}
-
 
 function ToolsTeaser() {
   const items = [['compass', 'اختر برنامجك', 'ثلاثة أسئلة وترشيح فوري للباقة الأنسب.'], ['moon', 'عدّاد الطواف والسعي', 'سبعة أشواط تعدّها بلمسة.'], ['clock', 'عدّ تنازلي', 'كم يتبقى على رمضان ويوم عرفة.'], ['globe', 'حاسبة الريال', 'ميزانيتك بالجنيه في ثوانٍ.']];
@@ -345,12 +273,15 @@ function ToolsTeaser() {
 }
 
 function AskSection(){return <Sec k="home-10" className="sec sand"><div className="wrap ask-in"><div className="ask-copy"><h2><T>أسئلة يسألها كل معتمر</T></h2><Faq/></div><InquiryForm/></div></Sec>}
-const homeSections={facts:Facts,talbiyah:Talbiyah,services:Services,programs:()=> <><DestinationsStrip/><PublishedSections/></>,transport:Transport,journey:Journey,tools:ToolsTeaser,stay:Stay,hadith:HadithBand,packages:Packages,planner:Planner,films:TripMemories,gallery:Gallery,why:Why,ask:AskSection};
+const riverTop=['p4-06','p1-01','p4-12','p2-02','p4-10','p1-04','p4-03','p2-03','p4-05','p1-10','p4-07','p3-02'];
+const riverBottom=['p1-07','p4-09','p2-01','p4-04','p1-05','p4-13','p1-02','p4-11','p1-06','p4-01','p3-01','p4-08'];
+function AboutHome(){return <AboutIntro stats={!content.home.sections.some(s=>s.key==='facts'&&s.visible)}/>}
+const homeSections={about:AboutHome,memories:MemoriesTeaser,facts:Facts,talbiyah:Talbiyah,services:Services,programs:()=> <><DestinationsStrip/><PublishedSections/></>,transport:Transport,journey:Journey,tools:ToolsTeaser,stay:Stay,hadith:HadithBand,packages:Packages,planner:Planner,films:TripMemories,gallery:Gallery,why:Why,ask:AskSection};
 export default function Home(){
+  const box=useRef(null);
+  useTilt(box,'.tile, .discovery-dest-grid > a, .pk, .g-item .arch');
+  useMagnet(box);
   const rows=content.home.sections.filter(s=>s.visible);
-  const top=rows.filter(s=>s.key==='hadith');
-  const facts=rows.find(s=>s.key==='facts');
-  const rest=rows.filter(s=>!['hadith','facts'].includes(s.key));
-  const render=s=>{const Component=homeSections[s.key];return Component?<React.Fragment key={s.key}><Slot.Provider value={s.key+'@home'}><Component/></Slot.Provider><Blocks place={s.key+'@home'}/></React.Fragment>:null};
-  return <div className="dahma-home"><div className="home-opening">{top.map(render)}</div><Hero/><Portal/>{facts&&render(facts)}{rest.map(s=><React.Fragment key={s.key}>{render(s)}{s.key==='films'&&<CustomerReviews/>}</React.Fragment>)}{!rest.some(s=>s.key==='films')&&<CustomerReviews/>}<SocialHub/></div>;
+  const render=s=>{const Component=homeSections[s.key];return Component?<React.Fragment key={s.key}><Slot.Provider value={s.key+'@home'}><Component/></Slot.Provider><Blocks place={s.key+'@home'}/>{s.key==='services'&&<PhotoRiver k="home-river" line="صدق نرتقي به" top={riverTop} bottom={riverBottom}/>}</React.Fragment>:null};
+  return <div className="dahma-home calm-home wow-home" ref={box}><ArchHero/><JourneyReel/>{rows.map(render)}</div>;
 }

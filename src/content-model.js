@@ -6,7 +6,7 @@ export const categories = [
   { key: 'umrah', label: 'العمرة' }, { key: 'hajj', label: 'الحج' },
   { key: 'madinah', label: 'المدينة المنورة' }, { key: 'tourism', label: 'السياحة' }
 ];
-export const seoRoutes=[['/','الرئيسية'],['/trips','الرحلات والعروض'],['/umrah','العمرة'],['/hajj','الحج'],['/madinah','المدينة'],['/tourism','السياحة'],['/services','الخدمات'],['/hotels','الفنادق'],['/transport','النقل'],['/blog','دليل السفر والمقالات'],['/reviews','آراء العملاء'],['/guide','دليل المعتمر'],['/tools','الأدوات'],['/about','عن الدهمة'],['/contact','التواصل'],['/request','طلب تواصل']];
+export const seoRoutes=[['/','الرئيسية'],['/memories','من رحلاتنا'],['/trips','الرحلات والعروض'],['/umrah','العمرة'],['/hajj','الحج'],['/madinah','المدينة'],['/tourism','السياحة'],['/services','الخدمات'],['/hotels','الفنادق'],['/transport','النقل'],['/blog','دليل السفر والمقالات'],['/reviews','آراء العملاء'],['/guide','دليل المعتمر'],['/tools','الأدوات'],['/about','عن الدهمة'],['/contact','التواصل'],['/request','طلب تواصل']];
 export const pageLabels = ["السياحة", "الخدمات", "تواصل معنا", "العمرة", "الحج", "دليل المعتمر", "أدوات المعتمر"];
 export const assetLabels = {
  kaabaArch:'الكعبة من المحراب', kaabaNight:'الكعبة ليلاً', madinah:'المسجد النبوي', arafatDusk:'عرفات وقت الغروب',
@@ -22,6 +22,7 @@ export const assetLabels = {
 };
 export const videoLabels = { makkah:'المسجد الحرام', madinah:'المسجد النبوي', street:'الطريق إلى الحرم', sea:'رحلة بحرية' };
 export const sectionOptions = [
+ ['about','من نحن'],['memories','دعوة لصفحة من رحلاتنا'],
  ['hadith','الحديث الشريف'],['facts','الأرقام والإحصائيات'],['talbiyah','شريط التلبية'],['services','الخدمات'],['programs','الرحلات والعروض'],
  ['transport','النقل والانتقالات'],['journey','خطوات الرحلة'],['tools','أدوات المعتمر'],['stay','الإقامة والفنادق'],
  ['packages','الباقات'],['planner','مخطط الرحلة'],['films','الفيديوهات'],
@@ -107,14 +108,19 @@ const originalGallery = [
   { id: 'photo-18', src: img.saiCrowd, title: "نحو المسعى" },
   { id: 'photo-19', src: img.crowdRoad, title: "الطريق إلى الحرم يوم الجمعة" },
  ];
+// الرئيسية الكاملة: كل الأقسام ظاهرة بهذا الترتيب، ويقدر المحرر يخفي أي قسم من اللوحة.
+export const fullHome = ['about','facts','hadith','services','programs','talbiyah','transport','journey','tools','stay','packages','planner','films','gallery','why','memories','ask'];
+const fullSections = () => [...fullHome,...sectionOptions.map(([key])=>key).filter(key=>!fullHome.includes(key))].map(key=>({key,visible:true}));
 export const defaultContent = {
   realMediaEdition: 1,
+  calmHomeEdition: 1,
+  fullHomeEdition: 1,
   home: {
     title: 'رحلتك إلى بيت الله،',
     subtitle: 'بطمأنينة تبدأ من أول خطوة',
     lead: 'أكثر من 17 عامًا ونحن نرافق ضيوف الرحمن في الحج والعمرة، بفنادق وطيران ونقل وإشراف ديني وإداري نختاره بأنفسنا.',
     animateStats: true,
-    sections: sectionOptions.map(([key])=>({key,visible:true})),
+    sections: fullSections(),
     stats: stats.map((s,i)=>({ ...s, id: 'stat-'+i })),
     slides: heroSlides.map((s,i)=>({...s,id:'slide-'+i})).map(s=>s.id==='slide-3'?{...s,src:real('p2-03.jpg'),place:'المسجد الحرام',line:'من رحلاتنا'}:s),
     hadith: '«العُمْرَةُ إِلَى العُمْرَةِ كَفَّارَةٌ لِمَا بَيْنَهُمَا، وَالحَجُّ المَبْرُورُ لَيْسَ لَهُ جَزَاءٌ إِلَّا الجَنَّةُ»',
@@ -176,10 +182,22 @@ export function upgradeContent(value) {
     merged.home.sections=[...order.map(key=>({...sections.find(x=>x.key===key),key,visible:true})),...sections.filter(x=>!order.includes(x.key))];
     merged.realMediaEdition=1;
   }
+  // أي قسم جديد يتضاف للقائمة المحفوظة عشان الترتيب يفضل كامل
+  const known=(merged.home.sections||[]).filter(x=>sectionOptions.some(([key])=>key===x.key));
+  merged.home.sections=[...known,...sectionOptions.filter(([key])=>!known.some(x=>x.key===key)).map(([key])=>({key,visible:false}))];
+  if (old.calmHomeEdition !== 1) {
+    if (Array.isArray(merged.gallery)) merged.gallery=[...merged.gallery,...tripPhotos.filter(p=>!merged.gallery.some(x=>x.id===p.id))].slice(0,150);
+    merged.calmHomeEdition=1;
+  }
+  // ديسمبر 2026: الإدارة طلبت رجوع كل أقسام الرئيسية. مرة واحدة فقط، وبعدها اختيارات المحرر تثبت.
+  if (old.fullHomeEdition !== 1) {
+    merged.home={...merged.home,sections:fullSections()};
+    merged.fullHomeEdition=1;
+  }
   return merged;
 }
 export const blockTypes = ['split','text','images','cta'];
-export const linkRoutes = ['/trips','/umrah','/hajj','/madinah','/tourism','/services','/guide','/tools','/about','/contact','/request','/hotels','/transport','/blog','/reviews'];
+export const linkRoutes = ['/memories','/trips','/umrah','/hajj','/madinah','/tourism','/services','/guide','/tools','/about','/contact','/request','/hotels','/transport','/blog','/reviews'];
 export const builtinImages = [...new Set([...Object.values(img), ...Object.values(video).map(v=>v.poster),...tripPhotos.map(x=>x.src),...extraOriginalPhotos,...tripFilms.map(x=>x.poster),...reviewArtwork.map(x=>x.src),real('p2-03.jpg'),real('p4-04.jpg'),real('p1-03.jpg'),real('p2-02.jpg'),real('p1-01.jpg')])];
 export const builtinVideos = [...Object.values(video).map(v=>v.src),...tripFilms.map(x=>x.src)];
 export const isMediaPath = (path, type) => typeof path === 'string' && (

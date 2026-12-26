@@ -51,7 +51,7 @@ export const video = {
 
 export const nav = [
   ['الرئيسية', '/'], ['الرحلات والعروض', '/trips'], ['العمرة', '/umrah'], ['الحج', '/hajj'], ['المدينة', '/madinah'], ['السياحة', '/tourism'],
-  ['الخدمات', '/services'], ['دليل المعتمر', '/guide'], ['الأدوات', '/tools'], ['عن الدهمة', '/about'],
+  ['الخدمات', '/services'], ['دليل المعتمر', '/guide'], ['الأدوات', '/tools'], ['من رحلاتنا', '/memories'], ['عن الدهمة', '/about'],
 ];
 
 export const stats = [

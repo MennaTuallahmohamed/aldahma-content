@@ -1,0 +1,78 @@
+/* ==========================================================
+   الدهمة — حركة أقسام الرئيسية.
+   ١) الصور تنكشف وأنت تنزل، ٢) البطاقات تميل وتلمع مع المؤشر، ٣) خط ذهبي تحت العناوين.
+   كل الحركة المرتبطة بالتمرير تعمل فقط في المتصفحات التي تدعمها، وغيرها يرى الصفحة كاملة بدون حركة.
+   ========================================================== */
+@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+.wow-home{--soft:cubic-bezier(.22,.8,.24,1)}
+
+/* ---------- ميل ولمعة ---------- */
+.wow-home .tile,.wow-home .discovery-dest-grid>a,.wow-home .pk,.wow-home .g-item .arch{--rx:0deg;--ry:0deg;--lift:0px;transform:perspective(1100px) translateY(var(--lift)) rotateX(var(--rx)) rotateY(var(--ry));transition:transform .7s var(--soft),box-shadow .5s;will-change:transform}
+.wow-home .tilting{transition:transform .14s linear,box-shadow .5s}
+.wow-home .tile::before,.wow-home .discovery-dest-grid>a::before,.wow-home .pk::before{content:'';position:absolute;inset:0;z-index:2;border-radius:inherit;pointer-events:none;background:radial-gradient(420px circle at var(--gx,50%) var(--gy,50%),#ffffff55,transparent 45%);opacity:0;transition:opacity .4s;mix-blend-mode:soft-light}
+.wow-home .pk::before{background:radial-gradient(380px circle at var(--gx,50%) var(--gy,50%),#efc87d40,transparent 50%);mix-blend-mode:normal}
+.wow-home .tilting::before{opacity:1}
+.wow-home .discovery-dest-grid>a,.wow-home .pk{position:relative}
+.wow-home .tile:hover,.wow-home .discovery-dest-grid>a:hover{box-shadow:0 40px 60px -34px #5a3000aa}
+.wow-home .pk:hover{--lift:-8px;transform:perspective(1100px) translateY(var(--lift)) rotateX(var(--rx)) rotateY(var(--ry))}
+.wow-home .pk.featured{--lift:-14px;transform:perspective(1100px) translateY(var(--lift)) rotateX(var(--rx)) rotateY(var(--ry))}
+.wow-home .pk.featured:hover{--lift:-20px}
+.wow-home .g-item:hover .arch{--lift:-8px;transform:perspective(1100px) translateY(var(--lift)) rotateX(var(--rx)) rotateY(var(--ry))}
+
+/* الباقة المميزة: إطار ذهبي يدور حولها */
+.wow-home .pk.featured{border:2px solid transparent;background:linear-gradient(#ffe7cc,#ffe7cc) padding-box,conic-gradient(from var(--ang),#ee9421,#efc87d 25%,#fff8ec 40%,#ee9421 60%,#efc87d 80%,#ee9421) border-box;animation:wow-spin 6s linear infinite}
+@keyframes wow-spin{to{--ang:360deg}}
+
+/* ---------- خط ذهبي يُرسم تحت العناوين ---------- */
+.wow-home .sec-head h2::after,.wow-home .why-side h2::after,.wow-home .discovery-heading h2::after,.wow-home .calm-head h2::after{content:'';display:block;width:84px;height:3px;margin-top:16px;border-radius:3px;background:linear-gradient(90deg,#efc87d,#ee9421);transform-origin:right}
+.wow-home .sec-head[style*="center"] h2::after,.wow-home .calm-head h2::after{margin-inline:auto;transform-origin:center}
+
+@supports (animation-timeline: view()){
+  .wow-home .sec-head h2::after,.wow-home .why-side h2::after,.wow-home .discovery-heading h2::after,.wow-home .calm-head h2::after{animation:wow-line linear both;animation-timeline:view();animation-range:entry 20% cover 40%}
+  @keyframes wow-line{from{transform:scaleX(0)}}
+
+  /* بطاقات الخدمات والوجهات: الصورة تنكشف من أسفل وتقترب */
+  .wow-home .tile,.wow-home .discovery-dest-grid>a{animation:wow-wipe linear both;animation-timeline:view();animation-range:entry 0% entry 75%}
+  .wow-home .tile:nth-child(2n),.wow-home .discovery-dest-grid>a:nth-child(2n){animation-range:entry 10% entry 85%}
+  .wow-home .tile:nth-child(3n),.wow-home .discovery-dest-grid>a:nth-child(3n){animation-range:entry 18% entry 95%}
+  @keyframes wow-wipe{from{clip-path:inset(0 0 100% 0 round 22px);opacity:.3}to{clip-path:inset(0 0 0 0 round 0)}}
+  .wow-home .tile img,.wow-home .discovery-dest-grid>a img{animation:wow-zoom linear both;animation-timeline:view();animation-range:entry 0% exit 0%}
+  @keyframes wow-zoom{from{scale:1.3}to{scale:1}}
+
+  /* صورة الأرقام: تتحرك ببطء خلف النص */
+  .wow-home .impact-bg{animation:wow-par linear both;animation-timeline:view();animation-range:cover 0% cover 100%}
+  @keyframes wow-par{from{transform:translateY(-8%) scale(1.2)}to{transform:translateY(8%) scale(1.2)}}
+  .wow-home .impact-n{animation:wow-pop linear both;animation-timeline:view();animation-range:entry 10% cover 35%}
+  .wow-home .impact-n:nth-child(2){animation-range:entry 16% cover 40%}
+  .wow-home .impact-n:nth-child(3){animation-range:entry 22% cover 45%}
+  .wow-home .impact-n:nth-child(4){animation-range:entry 28% cover 50%}
+  @keyframes wow-pop{from{opacity:0;translate:0 50px;scale:.9}}
+
+  /* صور الإقامة: كل صورة بسرعة مختلفة */
+  .wow-home .stay-pair .s1{animation:wow-up1 linear both;animation-timeline:view();animation-range:cover}
+  .wow-home .stay-pair .s2,.wow-home .stay-pair .s3{animation:wow-up2 linear both;animation-timeline:view();animation-range:cover}
+  @keyframes wow-up1{from{translate:0 60px}to{translate:0 -60px}}
+  @keyframes wow-up2{from{translate:0 -30px}to{translate:0 50px}}
+
+  /* معرض اللقطات: الصور تصعد كموجة */
+  .wow-home .g-item{animation:wow-pop linear both;animation-timeline:view();animation-range:entry 0% cover 30%}
+  .wow-home .g-item:nth-child(2n){animation-range:entry 10% cover 38%}
+
+  /* صورة «لماذا الدهمة» تدور قليلًا وهي تظهر */
+  .wow-home .why-arch{animation:wow-tilt linear both;animation-timeline:view();animation-range:entry 0% cover 45%}
+  @keyframes wow-tilt{from{opacity:0;rotate:-6deg;scale:.85}}
+}
+
+/* لمسة على أيقونات «لماذا الدهمة» */
+.wow-home .why-list li .ic{transition:transform .6s var(--soft),color .4s}
+.wow-home .why-list li:hover .ic{transform:rotate(72deg) scale(1.25);color:#ee9421}
+.wow-home .why-list li{transition:background .4s,padding .5s var(--soft)}
+.wow-home .why-list li:hover{background:linear-gradient(90deg,transparent,#fff7ec);padding-inline-start:14px}
+
+@media (max-width: 720px){
+  .wow-home .pk.featured{--lift:0px}
+}
+@media (prefers-reduced-motion: reduce){
+  .wow-home *,.wow-home *::before,.wow-home *::after{animation:none!important}
+  .wow-home .tile,.wow-home .discovery-dest-grid>a,.wow-home .pk,.wow-home .g-item .arch{transform:none!important}
+}

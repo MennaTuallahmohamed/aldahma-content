@@ -1,0 +1,109 @@
+/* ==========================================================
+   الدهمة — طبقة الإبهار للرئيسية وصفحة «من رحلاتنا».
+   فكرة واحدة: «ليل الحرم». البطل والأقسام الداكنة بلون الأسود الدافئ،
+   والنافذة الذهبية تضيء في المنتصف. باقي الأقسام فاتحة، فتتناوب الصفحة بين الليل والنهار.
+   نفس ألوان الهوية: أبيض، كريمي #FFE7CC، برتقالي #EE9421، ذهبي #EFC87D، أسود دافئ #1D140A.
+   ========================================================== */
+.wow-home,.memories-page{--night:#1d140a;--night2:#2b1d10;--cream-t:#f6e6cd;--gold:#efc87d;--orange:#ee9421;--kufi:'Reem Kufi','IBM Plex Sans Arabic',Tahoma,sans-serif}
+
+/* ==================== البطل: نافذة ذهبية في ليل مكة ==================== */
+.wow-home .ah{background:var(--night)}
+.wow-home .ah-sky{background:
+  radial-gradient(ellipse 46% 60% at 50% 44%,#4a3018 0%,#2e1f11 38%,transparent 72%),
+  radial-gradient(ellipse 120% 70% at 50% 120%,#3a2512,transparent 60%),
+  linear-gradient(180deg,#1a1209,#1d140a 55%,#160f07)}
+/* نجوم ذهبية خافتة بدل النقاط */
+.wow-home .ah-sky::after{opacity:.55;background-image:radial-gradient(#efc87d 1px,transparent 1.4px),radial-gradient(#efc87d88 1px,transparent 1.2px);background-size:46px 46px,23px 23px;background-position:0 0,11px 17px;
+  -webkit-mask-image:radial-gradient(ellipse 55% 60% at 50% 45%,transparent 35%,#000 85%);mask-image:radial-gradient(ellipse 55% 60% at 50% 45%,transparent 35%,#000 85%);animation:el-twinkle 6s ease-in-out infinite alternate}
+@keyframes el-twinkle{from{opacity:.25}to{opacity:.6}}
+/* هالة ذهبية تتنفس خلف النافذة */
+.wow-home .ah-halo{position:absolute;z-index:0;left:50%;top:calc(var(--at) + var(--ah) * .48);width:calc(var(--aw) * 2.6);height:calc(var(--ah) * 1.5);translate:-50% -50%;border-radius:50%;
+  background:radial-gradient(closest-side,#ee942166,#efc87d22 55%,transparent);filter:blur(30px);opacity:calc(1 - var(--e) * 1.6);animation:el-breathe 5.5s ease-in-out infinite;pointer-events:none}
+@keyframes el-breathe{50%{scale:1.08;filter:blur(40px)}}
+
+/* الصورة داخل النافذة: بدون تكبير مبالغ فيه حتى تبقى حادة */
+.wow-home .ah-shot{scale:calc(1.06 - .06 * var(--e))}
+.wow-home .ah-shot.on{animation:el-kb 12s linear both}
+@keyframes el-kb{from{transform:scale(1.05)}to{transform:scale(1)}}
+.wow-home .ah-window{background:var(--night2);box-shadow:none}
+.wow-home .ah-outline path{stroke:var(--gold);stroke-width:2;filter:drop-shadow(0 0 10px #ee9421aa)}
+
+/* العنوان: كريمي وذهبي على الليل */
+.wow-home .ah-title{color:#fff8ec;font-size:clamp(48px,6.6vw,122px);text-shadow:0 10px 50px #0008}
+.wow-home .ah-w2{background:linear-gradient(100deg,#ffd38b,#ee9421 55%,#efc87d);-webkit-background-clip:text;background-clip:text;text-shadow:none;filter:drop-shadow(0 8px 30px #ee942155)}
+.wow-home .ah-sub{color:var(--cream-t)}
+.wow-home .ah-soft{color:#fff8ec;background-image:linear-gradient(var(--gold),var(--gold))}
+.wow-home .ah-cta .btn{box-shadow:0 18px 40px -14px #ee9421cc}
+.wow-home .ah-place{color:#fff8ec}
+.wow-home .ah-hint{color:#d9c3a3}
+
+/* مواقيت الصلاة: زجاج داكن هادئ بدل البطاقة المائلة */
+.wow-home .ah-prayer{rotate:0deg;background:#ffffff10;border:1px solid #efc87d40;color:#fff8ec;box-shadow:0 30px 60px -30px #000;backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2)}
+.wow-home .ah-prayer b{border-bottom-color:#efc87d40}
+.wow-home .ah-prayer li{border-bottom-color:#ffffff14}
+.wow-home .ah-prayer li span{color:#d9c3a3}
+.wow-home .ah-prayer em{color:#ffd38b}
+
+/* ==================== عناوين موحّدة: الكوفي في كل الأقسام ==================== */
+.wow-home .sec-head h2,.wow-home .why-side h2,.wow-home .discovery-heading h2,.wow-home .calm-head h2,.wow-home .experience-head h2,.wow-home .voices-head h2,
+.memories-page .mp-head h2,.memories-page .experience-head h2{font-family:var(--kufi);font-weight:700;font-size:clamp(34px,4.2vw,62px);line-height:1.2;letter-spacing:0;text-wrap:balance}
+.wow-home .sec-head h2::after,.wow-home .why-side h2::after,.wow-home .discovery-heading h2::after,.wow-home .calm-head h2::after{display:none}
+.wow-home .sec-head{max-width:820px}
+.wow-home .sec-head p,.wow-home .why-side>p{font-size:clamp(17px,1.3vw,19px);line-height:1.85;max-width:620px}
+
+/* محاذاة عنوان المعرض مع باقي الصفحة */
+.wow-home .gallery>.wrap.sec-head{max-width:none}
+
+/* ==================== إيقاع ليل/نهار ==================== */
+/* «رحلتك معنا»: قسم داكن، والصورة تضيء */
+.wow-home .sec.dark.journey{background:radial-gradient(ellipse 70% 60% at 80% 20%,#3a2614,transparent 70%),var(--night);color:#fff8ec}
+.wow-home .journey .bg-pattern{opacity:.06}
+.wow-home .journey .sec-head h2,.wow-home .journey h3{color:#fff8ec}
+.wow-home .journey .sec-head p{color:#d9c3a3}
+.wow-home .journey .steps h3{color:#fff8ec;font-family:var(--kufi);font-size:clamp(26px,2.4vw,36px)}
+.wow-home .journey .steps p{color:#d9c3a3}
+.wow-home .journey .steps li{min-height:46vh;border-color:#efc87d22!important}
+.wow-home .journey .steps li:last-child{min-height:30vh}
+.wow-home .journey .step-n{background:transparent;border:1px solid #efc87d66;color:var(--gold)}
+.wow-home .journey .steps li.on .step-n{background:var(--orange);border-color:var(--orange);color:var(--night);box-shadow:0 0 0 8px #ee942122}
+.wow-home .journey .j-arch{filter:drop-shadow(0 40px 60px #000a)}
+.wow-home .journey .j-count b,.wow-home .journey .j-count{color:#fff8ec}
+.wow-home .journey .j-count span{color:#d9c3a3}
+@media (max-width:1080px){.wow-home .journey .steps li{min-height:0}}
+
+/* ثلاثة أقسام رملية متتالية: نجعل «الإقامة» بيضاء لتنفصل */
+.wow-home .sec.sand.stay{background:#fff}
+
+/* ==================== «من رحلاتنا»: شبكة صور بلا فراغات ==================== */
+/* أعمدة متدفقة: كل صورة بنسبتها الحقيقية، فلا تبقى خانات فارغة في آخر الشبكة */
+.memories-page .mp-grid{display:block;columns:4 240px;column-gap:16px}
+.memories-page .mp-item,.memories-page .mp-s0,.memories-page .mp-s3,.memories-page .mp-s5,.memories-page .mp-s8{height:auto;margin:0 0 16px;break-inside:avoid;grid-column:auto;grid-row:auto}
+.memories-page .mp-item img{height:auto;min-height:140px}
+.memories-page .mp-s0>span{font-family:inherit;font-size:15px;opacity:0;transform:translateY(10px)}
+.memories-page .mp-item:hover>span,.memories-page .mp-item:focus-visible>span{opacity:1;transform:none}
+@media (max-width:720px){
+  .memories-page .mp-grid{columns:2 140px;column-gap:10px}
+  .memories-page .mp-item{margin-bottom:10px;border-radius:16px}
+  .memories-page .mp-item>span{display:none}
+}
+
+@media (prefers-reduced-motion: reduce){
+  .wow-home .ah-halo,.wow-home .ah-sky::after{animation:none}
+}
+
+/* الهيدر فوق ليل البطل: نص فاتح حتى يبدأ التمرير، ثم يعود أبيض كالمعتاد */
+body:has(.wow-home) .header:not(.solid) .brand-text b{color:#fff8ec}
+body:has(.wow-home) .header:not(.solid) .brand-text small{color:#d9c3a3}
+body:has(.wow-home) .header:not(.solid) .burger{color:#fff8ec;border-color:#fff8ec88}
+@media (min-width:1081px){
+  body:has(.wow-home) .header:not(.solid) .nav a:not(.on){color:#f6e6cd}
+  body:has(.wow-home) .header:not(.solid) .nav a:not(.on):hover{color:var(--night,#1d140a);background:#ffe7cc}
+}
+
+/* خاتمة الصفحة: لوحة ليلية بنافذة ذهبية، تقابل البطل في الأعلى */
+body:has(.wow-home,.memories-page) .footer-cta{position:relative;isolation:isolate;overflow:hidden;margin-top:clamp(40px,6vw,80px);margin-bottom:10px;padding:clamp(40px,5vw,70px) clamp(28px,5vw,72px);border:0;border-radius:32px;
+  background:radial-gradient(ellipse 50% 90% at 12% 50%,#ee942140,transparent 70%),linear-gradient(120deg,#2b1d10,#1d140a 60%);box-shadow:0 40px 80px -50px #5a3000}
+body:has(.wow-home,.memories-page) .footer-cta::before{content:'';position:absolute;z-index:-1;inset-block:18% -30%;inset-inline-end:-40px;width:min(360px,40%);border:1.5px solid #efc87d55;border-radius:999px 999px 0 0;box-shadow:0 0 60px #ee942133 inset}
+body:has(.wow-home,.memories-page) .footer-cta h2{color:#fff8ec;font-family:'Reem Kufi','IBM Plex Sans Arabic',sans-serif;font-size:clamp(30px,3.4vw,50px);line-height:1.25}
+body:has(.wow-home,.memories-page) .footer-cta p{color:#d9c3a3}
+body:has(.wow-home,.memories-page) .footer-cta .btn{box-shadow:0 18px 40px -14px #ee9421cc}

@@ -1,6 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react';
 import './upgrade.css';
-const routes=[['/','الرئيسية'],['/trips','الرحلات والعروض'],['/umrah','العمرة'],['/hajj','الحج'],['/madinah','المدينة المنورة'],['/tourism','السياحة'],['/services','الخدمات'],['/guide','الدليل'],['/tools','الأدوات'],['/about','عن الدهمة'],['/contact','التواصل'],['/request','طلب تواصل'],['/hotels','الفنادق'],['/transport','النقل'],['/blog','المقالات'],['/reviews','الآراء']];
+const routes=[['/','الرئيسية'],['/memories','من رحلاتنا'],['/trips','الرحلات والعروض'],['/umrah','العمرة'],['/hajj','الحج'],['/madinah','المدينة المنورة'],['/tourism','السياحة'],['/services','الخدمات'],['/guide','الدليل'],['/tools','الأدوات'],['/about','عن الدهمة'],['/contact','التواصل'],['/request','طلب تواصل'],['/hotels','الفنادق'],['/transport','النقل'],['/blog','المقالات'],['/reviews','الآراء']];
 const widths={desktop:1280,tablet:768,mobile:390};
 export default function LivePreview({draft,tab,onClose}){
   const frame=useRef(null),container=useRef(null),latest=useRef(draft);

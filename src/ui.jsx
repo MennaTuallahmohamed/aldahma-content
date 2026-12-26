@@ -308,7 +308,7 @@ export function Footer() {
           <SocialBubbles className="f-social" />
           <p><T>شركة سياحة مرخصة برقم</T> <T force s="company">{brand.license}</T> <T>من الفئة (</T><T s="company">{brand.licenseClass}</T><T>)، متخصصة في الحج والعمرة وكل خدمات السفر.</T></p>
         </div>
-        <div><h4><T>البرامج</T></h4><a href="#/umrah"><T>العمرة</T></a><a href="#/hajj"><T>الحج</T></a><a href="#/tourism"><T>السياحة الداخلية</T></a><a href="#/tourism"><T>السياحة الخارجية</T></a></div>
+        <div><h4><T>البرامج</T></h4><a href="#/memories"><T>من رحلاتنا</T></a><a href="#/umrah"><T>العمرة</T></a><a href="#/hajj"><T>الحج</T></a><a href="#/tourism"><T>السياحة الداخلية</T></a><a href="#/tourism"><T>السياحة الخارجية</T></a></div>
         <div><h4><T>الخدمات</T></h4><a href="#/services"><T>حجز الطيران</T></a><a href="#/hotels"><T>الفنادق والإقامة</T></a><a href="#/transport"><T>النقل والانتقالات</T></a><a href="#/blog"><T>دليل السفر والمقالات</T></a><a href="#/reviews"><T>آراء العملاء</T></a><a href="#/services"><T>التأشيرات</T></a></div>
         <div>
           <h4><T>تواصل معنا</T></h4>
@@ -357,7 +357,7 @@ export function Float() {
   useEffect(() => {
     if (editing) return;
     try { if (sessionStorage.getItem('dahma_hi')) return; } catch {}
-    const show = setTimeout(() => setHi(true), 6500), hide = setTimeout(() => setHi(false), 6500 + 9000);
+    const show = setTimeout(() => setHi(true), 14000), hide = setTimeout(() => setHi(false), 14000 + 7000);
     return () => { clearTimeout(show); clearTimeout(hide); };
   }, []);
   const seen = () => { setHi(false); try { sessionStorage.setItem('dahma_hi', '1'); } catch {} };
