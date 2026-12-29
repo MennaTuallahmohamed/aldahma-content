@@ -1,0 +1,123 @@
+/* ==========================================================
+   الدهمة — نظام التصميم الموحد (التحول الشامل، 28 ديسمبر 2026)
+   بيتحمل آخر ملف، فهو المرجع النهائي للألوان والخطوط والأزرار والمسافات وقواعد الحركة.
+   نفس الهوية بالظبط: أبيض، كريمي #FFE7CC، برتقالي #EE9421، ذهبي #EFC87D، أسود، وخط IBM Plex Sans Arabic.
+   الملفات القديمة لسه موجودة (ومفيش حاجة اتمسحت)، والملف ده بيوحّد استخدامها.
+   ========================================================== */
+
+/* ---------- 1) المتغيرات (Tokens) ---------- */
+:root{
+  /* الألوان: نفس ألوان الشركة، ومعاها درجات محسوبة منها للأسطح والنصوص */
+  --c-white:#fff;
+  --c-cream:#FFE7CC;          /* الكريمي الأساسي */
+  --c-cream-soft:#FFF6EA;     /* سطح فاتح جدًا من نفس الكريمي */
+  --c-orange:#EE9421;         /* لون الفعل: الأزرار والروابط المهمة */
+  --c-orange-ink:#A85600;     /* برتقالي غامق للنص الصغير (تباين مقروء على الأبيض) */
+  --c-gold:#EFC87D;           /* زخرفة وخطوط رفيعة، مش للنص على الفاتح */
+  --c-black:#000;
+  --c-ink:#1a1209;            /* نص العناوين الطويلة */
+  --c-body:#4a3f33;           /* نص الفقرات */
+  --c-muted:#6e6253;          /* نص ثانوي */
+  --c-line:#efe0c8;           /* حدود البطاقات */
+  --c-night:#160f08;          /* الأقسام الغامقة */
+
+  /* الخط: عائلة واحدة للموقع كله، وريم كوفي محجوز لشعار «صدق نرتقي به» فقط */
+  --font:'IBM Plex Sans Arabic','IBM Plex Sans',Tahoma,sans-serif;
+  --font-brand:'Reem Kufi','IBM Plex Sans Arabic',Tahoma,sans-serif;
+  --kufi:var(--font);
+  --display:var(--font);
+
+  /* مقياس الخط */
+  --t-h1:clamp(38px,4.4vw,64px);
+  --t-h2:clamp(28px,2.8vw,42px);
+  --t-h3:clamp(20px,1.6vw,24px);
+  --t-lead:clamp(17px,1.35vw,20px);
+  --t-body:17px;
+  --t-small:14.5px;
+
+  /* المسافات والانحناءات والظلال */
+  --sp-sec:clamp(64px,8vw,112px);
+  --r-s:12px; --r-m:18px; --r-l:28px;
+  --sh-card:0 24px 48px -36px rgba(90,50,0,.45);
+  --sh-lift:0 30px 56px -34px rgba(90,50,0,.55);
+  --ease-out:cubic-bezier(.2,.8,.2,1);
+}
+
+/* ---------- 2) الخطوط والعناوين ---------- */
+.wow-home,.memories-page{--kufi:var(--font)}
+html body h1,html body h2,html body h3{font-family:var(--font);letter-spacing:0}
+/* الشعار وحده بخط ريم كوفي */
+html body .pr-line{font-family:var(--font-brand)}
+html body .footer-cta h2{font-family:var(--font)!important;font-size:clamp(26px,2.6vw,38px)!important}
+/* عناوين الأقسام بمقياس واحد في كل الصفحات (من غير عناوين ضخمة) */
+html body :is(.sec-head,.why-side,.stay2-head,.jt-head,.impact-head,.tr-head,.mp-head,.jh-head,.hc-head,.calm-head,.discovery-heading,.experience-head) h2{font-size:var(--t-h2)!important;line-height:1.28!important;text-wrap:balance}
+html body :is(.sec-head,.why-side,.stay2-head,.jt-head,.impact-head,.tr-head,.mp-head,.jh-head,.hc-head) p{font-size:var(--t-lead);line-height:1.85;color:var(--c-body);max-width:62ch}
+html body :is(.sec.dark,.why2,.route-sec,.trw,.impact) :is(.sec-head,.why-side,.impact-head) p{color:rgba(255,231,204,.8)}
+html body .page .phero h1{font-size:var(--t-h1)}
+html body .ab-hero h1{font-size:var(--t-h1)!important}
+p,li{text-wrap:pretty}
+
+/* ---------- 3) الأزرار: شكل ثابت، Hover وضغطة بسيطة، من غير لمعة متكررة ولا اهتزاز ---------- */
+html body .btn{border-radius:var(--r-s);font-weight:700;transition:background-color .25s ease,color .25s ease,border-color .25s ease,box-shadow .25s ease,transform .2s var(--ease-out)!important;translate:none!important}
+html body .btn:hover{transform:translateY(-1px)}
+html body .btn:active{transform:translateY(0) scale(.98)}
+html body .btn:focus-visible{outline:3px solid var(--c-orange);outline-offset:3px}
+html body .btn .ic{transition:transform .25s var(--ease-out)}
+html body .btn:hover .ic:not(.flip){transform:translateX(-3px)}
+/* الذهبي: لون الفعل الأساسي */
+html body .btn-gold{background:linear-gradient(120deg,var(--c-gold),var(--c-orange) 70%)!important;background-size:100% 100%!important;color:#000!important;border:0;box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 14px 28px -16px rgba(238,148,33,.9)!important}
+html body .btn-gold:hover{background:linear-gradient(120deg,#f2cf8c,#f0a035 70%)!important;box-shadow:0 1px 0 rgba(255,255,255,.55) inset,0 18px 32px -16px rgba(238,148,33,1)!important}
+html body .btn-gold::before,html body .btn-gold::after{display:none!important;animation:none!important}
+html body .btn-gold:hover .ic{transform:translateX(-3px)!important}
+/* زرار ثانوي بخط رفيع على الخلفيات الفاتحة */
+.btn-line{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border:1.5px solid #000;background:transparent;color:#000;text-decoration:none}
+.btn-line.lg{min-height:56px;padding:0 26px;font-size:17px}
+html body .btn-line:hover{background:#000;color:var(--c-cream)}
+
+/* ---------- 4) قواعد الحركة: مفيش حركة لا نهائية بدون سبب ---------- */
+/* زرار الواتساب: من غير موجات حواليه */
+.fab::before,html.wv .fab:not(.open)::after{animation:none!important;display:none!important}
+html.wv .fab{translate:none!important}
+/* غبار ونجوم وهالات بتتنفس */
+.hx-dust,.ch-star,.rv-orbs,.sh-float{display:none!important}
+:is(.calm-home .ch-glow,.wow-home .ah-halo,.hx-glow,.ch-scroll i,.mh-scroll i,.ah-hint i::after,.mw-scroll i,.hx-scroll i,.social-hub,.sh-ring,.sh-ring img,.sh-yt .sh-ic,.sh-online i,.sh-chat p.typing i,.ab-live i,.br-state.on i,.route-go,.mmap-bus span,.mq-line.on,.mq-node.on .halo,.trb-live i,.jt-vid,.why2-ring,.leg-n,.card-s .ic-b,.ah-card>*){animation:none!important}
+:is(.social-hub,.jt-vid,.leg-n,.card-s .ic-b,.page .phero-arch,html.wv .hx-arch-line2,body .footer-cta)::before,:is(.leg-n,body .footer-cta)::after{animation:none!important}
+html body .page :is(.prog-team,.prog-camps) .card-s .ic-b::before{animation:none!important}
+/* تكبير مستمر للصور (Ken Burns) */
+:is(.memories-page .mh-bg,.ab-hero-bg,html.wv .phero-bg2,html.wv .hx-bg-img.on){animation:none!important}
+/* عناصر بتطفو أو بتلف أو بتلمع على طول */
+:is(html.wv .hx2 .hx-arch,.page .side-arch,html.wv .page .acc-card,.wow-home .pk.featured){animation:none!important}
+html.wv .page .ab-hero h1{animation:rise 1.1s var(--ease,ease) .1s both!important}
+html.wv .hx-w2,html.wv .impact-n .num{animation:none!important}
+html.wv .hx-cta .btn-gold::before{animation:none!important}
+/* شرائط بتجري (الشهادات والتلبية والصور): بتقف ثابتة */
+:is(.rv-col-track,.mw-col,.vs-track,.talb-track){animation-play-state:paused!important}
+/* شريط أسماء الوجهات في السياحة: متشال (كان بيجري على طول) */
+.trh-marquee{display:none!important}
+/* المؤشر الذهبي والستارة بين الصفحات: متقفلين (كود main.jsx مبيشغلهمش) */
+.cur,.cur-dot,.pc{display:none!important}
+/* ستارة الفنادق: الصور تبان على طول من غير ما تستنى السكرول */
+.stay2-drape{display:none!important}
+/* ميل البطاقات مع المؤشر اتقفل: Hover رفعة خفيفة بس */
+html.wv :is(.tile,.stay2-card,.jt-card,.pk,.discovery-dest-grid>a,.stay2-hotel-grid>article,.teaser,.tool,.dest,.zi,.br,.vals>div,.of-card,.tr-card,.jh-card){transform:none;will-change:auto}
+html.wv .tilting::after{opacity:0!important}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+
+/* ---------- 5) أساسيات تجربة الموبايل ---------- */
+html,body{overflow-x:clip}
+@media (max-width:760px){
+  html body .btn{min-height:50px}
+  html body :is(.sec-head,.why-side,.stay2-head,.jt-head,.impact-head,.tr-head,.mp-head,.jh-head,.hc-head) p{font-size:16.5px}
+}
+
+/* ---------- 6) مسافة واحدة بين أقسام الرئيسية ---------- */
+html body .wow-home>section.sec{padding-block:clamp(64px,7vw,104px)}
+
+/* زرار «للأعلى» على الموبايل: فوق الشريط السفلي ومش فوق الكلام */
+@media (max-width:760px){
+  html body .to-top{inset-block-end:auto;top:calc(100svh - 150px);width:42px;height:42px;opacity:0;pointer-events:none}
+  html body .to-top.show{opacity:.92;pointer-events:auto}
+}

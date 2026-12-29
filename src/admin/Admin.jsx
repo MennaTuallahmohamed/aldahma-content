@@ -4,7 +4,7 @@ import { seoRoutes } from '../content-model';
 import { getPath, setPath } from '../paths';
 import { Icon } from '../ui';
 import './admin.css';
-import {LayoutEditor,AnnouncementEditor,History,Inquiries,Analytics,CalendarEditor,Activity,Accounts} from './Advanced';
+import {LayoutEditor,AnnouncementEditor,History,Inquiries,Analytics,CalendarEditor,Activity,Accounts,ReviewsModeration} from './Advanced';
 import { AdminContext, Button, Field, TextField } from './ui';
 import { Collection, MediaField, ReplaceAssets } from './Collections';
 import { useDraft } from './useDraft';
@@ -18,13 +18,13 @@ import Palette from './Palette';
 
 const groups=[
  ['الأساس',[['overview','الصفحة الأولى','compass'],['site','تعديل الموقع','edit'],['library','مكتبة الصور','image']]],
- ['البرامج',[['trips','الرحلات','plane'],['offers','العروض','star'],['packages','الباقات','kaaba'],['hotels','الفنادق والإقامة','hotel'],['transportOptions','النقل والانتقالات','bus']]],
+ ['البرامج',[['trips','برامج العمرة والحج','kaaba'],['journeys','من رحلاتنا (رحلات منفذة)','calendar'],['offers','العروض','star'],['destinations','وجهات السياحة','globe'],['packages','الباقات','star'],['sheikhs','شيوخ الدهمة','users'],['camps','صور مخيمات الحج','moon'],['hotels','الفنادق والإقامة','hotel'],['transportOptions','النقل والانتقالات','bus']]],
  ['محتوى الموقع',[['home','الواجهة والأرقام','globe'],['pages','عناوين الصفحات','id'],['announcement','شريط الإعلان','star'],['articles','المقالات','id'],['reviews','آراء العملاء','star'],['faqs','الأسئلة الشائعة','id'],['madinah','مزارات المدينة','pin'],['gallery','معرض الصور','image'],['films','الفيديوهات','play'],['editorialServices','خدمات الرئيسية','globe'],['editorialJourney','خطوات الرحلة','compass'],['editorialWhy','لماذا الدهمة','shield'],['layout','ترتيب أقسام الرئيسية','menu'],['replace','تغيير صورة في كل الموقع','image']]],
- ['الزوار',[['inbox','طلبات العملاء','mail'],['analytics','أرقام الموقع','globe']]],
+ ['الزوار',[['inbox','طلبات العملاء','mail'],['moderation','تقييمات للمراجعة','star'],['analytics','أرقام الموقع','globe']]],
  ['النشر والإعدادات',[['calendar','جدولة النشر','calendar'],['history','سجل النسخ','clock'],['activity','سجل النشاط','clock'],['settings','بيانات الشركة','id'],['seo','الظهور في البحث','globe'],['accounts','الحسابات','users']]]
 ];
 const allTabs=groups.flatMap(g=>g[1]),titleOf=tab=>allTabs.find(t=>t[0]===tab)?.[1];
-const lists=['trips','offers','packages','gallery','films','madinah','faqs','hotels','transportOptions','reviews','articles','editorialServices','editorialJourney','editorialWhy'];
+const lists=['sheikhs','camps','journeys','destinations','trips','offers','packages','gallery','films','madinah','faqs','hotels','transportOptions','reviews','articles','editorialServices','editorialJourney','editorialWhy'];
 const saved={get:(k,d)=>{try{return localStorage.getItem(k)??d}catch{return d}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
 const statusText={saved:'كله محفوظ',dirty:'بنحفظ بعد لحظة',saving:'بنحفظ…',offline:'مفيش اتصال. التعديلات محفوظة على جهازك',invalid:'فيه خانة محتاجة مراجعة',conflict:'حد تاني عدّل المحتوى'};
 function Login({onLogin,configured}){
@@ -56,8 +56,13 @@ function Panel({session,onOut}){
   const [tab,show]=useState('overview'),[route,setRouteState]=useState(()=>saved.get('dahma_last_route','/')),[reveal,setReveal]=useState(null),[theme,setTheme]=useState(()=>saved.get('dahma_admin_theme','light')),[error,setError]=useState(''),[menu,setMenu]=useState(false);
   const [picker,setPicker]=useState(null),[studio,setStudio]=useState(null),[reviewing,setReviewing]=useState(false),[searching,setSearching]=useState(false),[toasts,setToasts]=useState([]),[busy,setBusy]=useState(false),[fresh,setFresh]=useState(0);
   useEffect(()=>{d.load().catch(e=>setError(e.message))},[]);
-  useEffect(()=>{const get=()=>api('/admin/inquiries').then(r=>setFresh(r.items.filter(i=>i.status==='new').length),()=>{});get();const t=setInterval(get,60000);return()=>clearInterval(t)},[tab]);
+  useEffect(()=>{const get=()=>api('/admin/inquiries').then(r=>{const n=r.items.filter(i=>i.status==='new');setFresh(n.length);announce(n)},()=>{});get();const t=setInterval(get,30000);return()=>clearInterval(t)},[tab]);
   const toast=useCallback((text,o={})=>{const id=Date.now()+Math.random();setToasts(t=>[...t.slice(-1),{id,text,...o}]);setTimeout(()=>setToasts(t=>t.filter(x=>x.id!==id)),o.undo||o.error?7000:4500)},[]);
+  // إشعار بالطلب الجديد: رسالة داخل اللوحة، وإشعار من المتصفح لو مريم سمحت بيه من شاشة الطلبات
+  const seen=useRef(null);
+  function announce(rows){const ids=rows.map(i=>i.id),added=seen.current?rows.filter(i=>!seen.current.has(i.id)):[];seen.current=new Set([...(seen.current||[]),...ids]);if(!added.length)return;
+    const text=added.length===1?'طلب جديد من '+added[0].name+' ('+(added[0].ref||'')+')':'وصل '+added.length+' طلبات جديدة';toast(text);
+    try{if('Notification' in window&&Notification.permission==='granted')new Notification('الدهمة للسياحة',{body:text,icon:'logo.svg',tag:'dahma-inquiry'})}catch{}}
   const setTab=useCallback(k=>{show(k);setMenu(false);window.scrollTo({top:0,behavior:'instant'})},[]);
   const setRoute=useCallback(r=>{setRouteState(r);saved.set('dahma_last_route',r)},[]);
   const openSite=useCallback((r,to)=>{setRoute(r);setReveal(to?{...to}:null);setTab('site')},[setRoute,setTab]);
@@ -91,6 +96,7 @@ function Panel({session,onOut}){
         {tab==='layout'&&<LayoutEditor sections={draft.home.sections} onChange={sections=>update(d=>({...d,home:{...d.home,sections}}))}/>}
         {tab==='announcement'&&<AnnouncementEditor value={draft.announcement} onChange={announcement=>update(d=>({...d,announcement}),'announcement')}/>}
         {tab==='inbox'&&<Inquiries/>}
+        {tab==='moderation'&&<ReviewsModeration/>}
         {tab==='analytics'&&<Analytics/>}
         {tab==='calendar'&&<CalendarEditor store={store} dirty={d.dirty} onUpdate={d.adopt}/>}
         {tab==='activity'&&<Activity store={store}/>}

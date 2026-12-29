@@ -54,7 +54,7 @@ export function Finder() {
 }
 
 /* ---------- عدّاد الطواف والسعي ---------- */
-function Tally() {
+export function Tally() {
   const [mode, setMode] = useState('الطواف');
   const [n, setN] = useState(() => store.get('dahma_tally', { 'الطواف': 0, 'السعي': 0 }));
   const c = n[mode];
@@ -87,11 +87,11 @@ function Tally() {
 }
 
 /* ---------- عدّ تنازلي ---------- */
-const targets = [
+export const targets = [
   ['رمضان المبارك', '2027-02-08T00:00:00', 'تقريبًا، ويثبت برؤية الهلال'],
   ['يوم عرفة', '2027-05-15T00:00:00', 'تقريبًا، ويثبت برؤية الهلال'],
 ];
-function Countdown() {
+export function Countdown() {
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const id = setInterval(() => setNow(Date.now()), 60000); return () => clearInterval(id); }, []);
   return (
@@ -121,7 +121,7 @@ const duas = [
   { t: 'يوم عرفة', d: 'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.' },
   { t: 'دعاء السفر', d: 'سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ، وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ.' },
 ];
-function Duas() {
+export function Duas() {
   const [i, setI] = useState(0);
   const [ok, setOk] = useState(false);
   const rows = rowsOf('tools-duas', duas, 1), dua = rows[i] || rows[0];
@@ -142,7 +142,7 @@ function Duas() {
 }
 
 /* ---------- حاسبة الريال ---------- */
-function Sar() {
+export function Sar() {
   const [sar, setSar] = useState('1000');
   const [rate, setRate] = useState(() => store.get('dahma_rate', ''));
   const r = parseFloat(rate), s = parseFloat(sar);

@@ -1,14 +1,14 @@
-import {SacredHero,TripCare,TripMemories} from './Experience';
+import {SacredHero,TripMemories} from './Experience';
+import { Planner } from './Planner';
+import { QuickNav, TrainPart, TeamRoles, Jiranah, MadinahLink } from './ProgramParts';
 import { T, E, R, Pic, Sec, Add, rowsOf, at, pathOf } from '../editable';
 import { PublishedSections } from './PublishedContent';
 import React, { useState } from 'react';
 import { Arch, Icon, PageHero, Faq, Ticks, waLink, useInView } from '../ui';
 import { ScrollTimeline } from './Timeline';
-import { Ziyarat } from './Ziyarat';
 import { RitesStory } from './Wow';
 import { img, rites, faq } from '../data';
 
-const ticks1 = ['حجز التذاكر وتنسيق الوصول للمحطة', 'استقبال بعد الوصول وانتقال إلى الفندق', 'خيارات خاصة للعائلات وكبار الزوار'];
 const ticks2 = ['إقامة في مكة والمدينة بحسب الباقة', 'استقبال من المطار وانتقالات بين المدن', 'متابعة التأشيرة وتذاكر الطيران', 'مرشد ديني ومشرف إداري مرافق للمجموعة', 'زيارة المسجد النبوي والمزارات بجدول مريح', 'متابعة من الفريق قبل السفر وأثناءه وبعده'];
 const legs = [
   { t: 'مكة المكرمة', d: 'تحرم، وتطوف بالبيت، وتسعى بين الصفا والمروة، وتتحلل من إحرامك.', img: img.kaabaNight },
@@ -73,15 +73,20 @@ export default function Umrah() {
   const riteRows = rowsOf('umrah-rites', rites, 1);
   return (
     <>
-      <SacredHero kind="umrah"/><TripCare kind="umrah"/><TripMemories kind="umrah"/>
+      <SacredHero kind="umrah"/>
+      <QuickNav items={[['planner', 'صمّم رحلتك', 'edit'], ['umrah-plan', 'البرنامج', 'calendar'], ['train', 'قطار الحرمين', 'train'], ['team', 'المشرف والمطوّف', 'users'], ['jiranah', 'ميقات الجعرانة', 'pin'], ['rites', 'المناسك', 'kaaba'], ['videos', 'فيديوهات الرحلات', 'play'], ['madinah-link', 'مزارات المدينة', 'star']]} />
       <PublishedSections filter={["umrah","madinah"]} />
 
-      <Sec k="umrah-1" className="sec">
+      <Sec k="umrah-1" className="sec route-sec">
+        <div className="route-glow" aria-hidden="true" />
         <div className="wrap">
-          <div className="sec-head"><h2><T>رحلتك على ثلاث محطات</T></h2><p><T>مكة للعمرة، والقطار بين الحرمين، والمدينة للزيارة. نتولى كل محطة ونوصلها بالتي بعدها.</T></p></div>
+          <div className="sec-head light"><h2><T>رحلتك على ثلاث محطات</T></h2><p><T>مكة للعمرة، والقطار بين الحرمين، والمدينة للزيارة. نتولى كل محطة ونوصلها بالتي بعدها.</T></p></div>
           <div className="legs">
+            {/* مسار ذهبي بيترسم مع النزول ويربط المحطات ببعض */}
+            <svg className="legs-route" viewBox="0 0 1200 240" preserveAspectRatio="none" aria-hidden="true"><path className="lr-base" d="M1130 150 C 960 10, 760 250, 600 170 S 250 20, 70 140" pathLength="1" /><path className="lr-draw" d="M1130 150 C 960 10, 760 250, 600 170 S 250 20, 70 140" pathLength="1" /></svg>
             {rowsOf('umrah-legs', legs).map((l, i) => (
               <article key={l.id} {...at(l)} className="leg" style={{ '--i': i }}>
+                <span className="leg-n" aria-hidden="true"><b>{i + 1}</b></span>
                 <Arch src={l.img} p={pathOf(l, 'img')} ratio="3 / 3.8" position={l.pos} />
                 <h3><R o={l} f="t" /></h3>
                 <p><R o={l} f="d" /></p>
@@ -92,42 +97,9 @@ export default function Umrah() {
         </div>
       </Sec>
 
-      <RitesStory rows={riteRows} />
+      <Planner kind="umrah" k="umrah-planner" source="umrah-designer" />
 
-      {/* ===== فصل المدينة المنورة ===== */}
-      <Sec k="umrah-3" className="mad">
-        <Pic className="mad-bg" k="bg" src={img.madinahSunset} alt="" />
-        <div className="mad-shade" />
-        <div className="wrap mad-in">
-          <div className="mad-copy">
-            <small><T>الفصل الثاني من الرحلة</T></small>
-            <h2><T>المدينة المنورة، حيث تهدأ الروح</T></h2>
-            <p><T>بعد مكة تأتي المدينة بسكينتها. نجعل زيارتك للمسجد النبوي بلا عجلة: وقت لصلاة هادئة، وسلام على رسول الله ﷺ، ومواضع مباركة تزورها مع من يشرح لك قصتها.</T></p>
-            <a className="btn btn-gold lg" href={waLink('السلام عليكم، أرغب في برنامج عمرة مع زيارة المدينة المنورة.')} target="_blank" rel="noreferrer"><Icon name="whatsapp" /> <T>احجز عمرة مع المدينة</T></a>
-          </div>
-          <Arch src={img.madinahSunset} ratio="3 / 4.2" className="mad-arch" />
-        </div>
-      </Sec>
-
-      <Ziyarat k="umrah-4" />
-
-      {/* ===== بين الحرمين ===== */}
-      <Sec k="umrah-5" className="sec sand">
-        <div className="wrap two">
-          <div>
-            <h2><T>بين الحرمين في ساعات قليلة</T></h2>
-            <p className="para"><T>القطار السريع يربط مكة المكرمة بالمدينة المنورة، فتختصر عناء الطريق وتصل إلى المسجد النبوي وأنت مرتاح. إن فضلت سيارة خاصة، رتبناها لك بموعد واضح.</T></p>
-            <Ticks k="umrah-ticks1" items={ticks1} />
-            <a className="btn btn-dark lg" href="#/services"><T>تعرف على خدمات النقل</T></a>
-          </div>
-          <div className="duo">
-            <Arch src={img.trainStation} ratio="3 / 4" position="72% center" className="d1" />
-            <Arch src={img.trainInside} ratio="3 / 4" line={false} className="d2" />
-          </div>
-        </div>
-      </Sec>
-
-      <Sec k="umrah-6" className="sec">
+      <Sec k="umrah-6" className="sec" id="umrah-plan" tabIndex={-1}>
         <div className="wrap">
           <div className="sec-head"><h2><T>برنامج عمرة نموذجي</T></h2><p><T>مثال استرشادي لعشرة أيام. تتغير الأيام والمدن بحسب الباقة وموعد الرحلة.</T></p></div>
           <ScrollTimeline items={rowsOf('umrah-plan', plan)} add="lists.umrah-plan" />
@@ -144,6 +116,12 @@ export default function Umrah() {
         </div>
       </Sec>
 
+      <TrainPart kind="umrah" k="umrah-5" />
+      <TeamRoles kind="umrah" />
+      <Jiranah />
+
+      <div id="rites" tabIndex={-1}><RitesStory rows={riteRows} /></div>
+
       <Sec k="umrah-8" className="sec">
         <div className="wrap">
           <div className="sec-head"><h2><T>مواقيت الإحرام</T></h2><p><T>اضغط على أي ميقات لترى من يمرّ به وأين يقع من مكة.</T></p></div>
@@ -151,7 +129,25 @@ export default function Umrah() {
         </div>
       </Sec>
 
-      <Sec k="umrah-9" className="sec sand"><div className="wrap narrow"><div className="sec-head"><h2><T>أسئلة شائعة</T></h2></div><Faq /></div></Sec>
+      <div id="videos" tabIndex={-1}><TripMemories kind="umrah"/></div>
+
+      {/* ===== فصل المدينة المنورة ===== */}
+      <Sec k="umrah-3" className="mad">
+        <Pic className="mad-bg" k="bg" src={img.madinahSunset} alt="" />
+        <div className="mad-shade" />
+        <div className="wrap mad-in">
+          <div className="mad-copy">
+            <small><T>الفصل الثاني من الرحلة</T></small>
+            <h2><T>المدينة المنورة، حيث تهدأ الروح</T></h2>
+            <p><T>بعد مكة تأتي المدينة بسكينتها. نجعل زيارتك للمسجد النبوي بلا عجلة: وقت لصلاة هادئة، وسلام على رسول الله ﷺ، ومواضع مباركة تزورها مع من يشرح لك قصتها.</T></p>
+            <a className="btn btn-gold lg" href={waLink('السلام عليكم، أرغب في برنامج عمرة مع زيارة المدينة المنورة.')} target="_blank" rel="noreferrer"><Icon name="whatsapp" /> <T>احجز عمرة مع المدينة</T></a>
+          </div>
+          <Arch src={img.madinahSunset} ratio="3 / 4.2" className="mad-arch" />
+        </div>
+      </Sec>
+      <MadinahLink k="umrah-madinah-link" />
+
+      <Sec k="umrah-9" className="sec sand"><div className="wrap narrow"><div className="sec-head"><h2><T>أسئلة شائعة</T></h2></div><Faq /><p className="gx-more-line"><a className="gx-more" href="#/guide?tab=faq"><T>كل الأسئلة في دليل الحاج والمعتمر</T> <Icon name="arrow" size={14} /></a></p></div></Sec>
     </>
   );
 }

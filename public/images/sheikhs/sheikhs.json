@@ -1,0 +1,44 @@
+[
+  {
+    "id": "shaban-mahmoud",
+    "name": "الشيخ شعبان محمود",
+    "image": "/images/sheikhs/shaban-mahmoud.jpg",
+    "sourceFileHint": "3.jpg"
+  },
+  {
+    "id": "waheed-baly",
+    "name": "الشيخ وحيد بالي",
+    "image": "/images/sheikhs/waheed-baly.jpg",
+    "sourceFileHint": "WhatsApp Image 2..."
+  },
+  {
+    "id": "samir-shaarawy",
+    "name": "الدكتور سمير شعراوي",
+    "image": "/images/sheikhs/samir-shaarawy.jpg",
+    "sourceFileHint": "5 copy.jpg"
+  },
+  {
+    "id": "mohamed-khairy",
+    "name": "الشيخ محمد خيري",
+    "image": "/images/sheikhs/mohamed-khairy.jpg",
+    "sourceFileHint": "اللقاء الختامي مع الحجاج، حج 1446 هـ"
+  },
+  {
+    "id": "alaa-hamed",
+    "name": "الشيخ علاء حامد",
+    "image": "/images/sheikhs/alaa-hamed.jpg",
+    "sourceFileHint": "8.jpg"
+  },
+  {
+    "id": "salah-al-bagouri",
+    "name": "الشيخ صلاح الباجوري",
+    "image": "/images/sheikhs/salah-al-bagouri.jpg",
+    "sourceFileHint": "8d558f7d-7566-46..."
+  },
+  {
+    "id": "mohamed-hassan-alya",
+    "name": "الشيخ محمد حسن عليا",
+    "image": "/images/sheikhs/mohamed-hassan-alya.jpg",
+    "sourceFileHint": "7.jpeg"
+  }
+]

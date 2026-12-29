@@ -1,6 +1,12 @@
 import {TripMemories} from './Experience';
-import {AboutIntro,MemoriesTeaser} from './CalmHome';
-import {ArchHero,JourneyReel,PhotoRiver,useTilt,useMagnet} from './Showpiece';
+import {MemoriesTeaser} from './CalmHome';
+import {PhotoRiver} from './Showpiece';
+import {HeroArch,JourneyTimeline,AboutBrief,StayShowcase} from './Landing';
+import {Categories} from './HomeNew';
+import {GateHero} from './Gate';
+import {TripsReel,RoomWindows} from './HomeReels';
+import {ServicesBento} from './ServicesBento';
+import {TripPlanner} from './TripPlanner';
 import '../home-motion.css';
 import { T, E, R, Pic, Sec, Add, Slot, Blocks, useMedia, list, rowsOf, at, pathOf } from '../editable';
 import { content, editing, resolveMedia } from '../content';
@@ -43,21 +49,43 @@ function Services() {
   );
 }
 
+// لماذا يختارنا: قسم غامق، كل ميزة بتنور وإنت نازل (أو لما تقف عليها) والصورة اللي جنبها بتتغير
+const whyPics = [real('p4-03.jpg'), real('p4-10.jpg'), img.roomView, real('p4-12.jpg'), real('p2-02.jpg'), real('p1-01.jpg'), real('p2-03.jpg'), real('p4-06.jpg')];
+const whyIcons = ['shield', 'sparkle', 'hotel', 'users', 'heart', 'whatsapp', 'moon', 'check'];
 function Why() {
+  const [act, setAct] = useState(0);
+  const refs = useRef([]);
+  useEffect(() => {
+    if (editing) return;
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) setAct(Number(e.target.dataset.i)); }), { rootMargin: '-42% 0px -42% 0px' });
+    refs.current.forEach((r) => r && io.observe(r));
+    return () => io.disconnect();
+  }, [why.length]);
+  const cur = Math.min(act, Math.max(0, why.length - 1));
   return (
-    <Sec k="home-8" className="sec">
-      <div className="wrap why-in">
-        <div className="why-side">
+    <Sec k="home-8" className="sec why2">
+      <div className="wrap why2-in">
+        <div className="why2-copy">
           <h2><T>لماذا يختارنا الناس لأهم رحلة في عمرهم؟</T></h2>
-          <p><T>لأن هذه الرحلة لا تحتمل التجربة. ولأننا نعرف ما تحتاجه قبل أن تسأل.</T></p>
-          <Arch src={img.namira} ratio="3 / 3.4" className="why-arch" />
+          <p className="why2-lead"><T>لأن هذه الرحلة لا تحتمل التجربة. ولأننا نعرف ما تحتاجه قبل أن تسأل.</T></p>
+          <ul className="why2-list">
+            {why.map(([t, d, id], k) => (
+              <li key={id || t} {...mark('editorialWhy', id)} data-i={k} ref={(el) => (refs.current[k] = el)} className={k === cur ? 'on' : ''} onMouseEnter={() => setAct(k)}>
+                <span className="why2-ic"><Icon name={whyIcons[k % whyIcons.length]} size={22} /></span>
+                <div><h3><E p={'editorialWhy#' + id + '.title'}>{t}</E></h3><p><E p={'editorialWhy#' + id + '.summary'}>{d}</E></p></div>
+              </li>
+            ))}
+            <Add to="editorialWhy" label="ميزة" />
+          </ul>
         </div>
-        <ul className="why-list">
-          {why.map(([t, d, id]) => (
-            <li key={id || t} {...mark('editorialWhy', id)}><Icon name="star" size={20} /><div><h3><E p={'editorialWhy#' + id + '.title'}>{t}</E></h3><p><E p={'editorialWhy#' + id + '.summary'}>{d}</E></p></div></li>
-          ))}
-          <Add to="editorialWhy" label="ميزة" />
-        </ul>
+        <div className="why2-visual" aria-hidden="true">
+          <div className="why2-arch">
+            {why.map(([t, , id], k) => <img key={id || t} src={whyPics[k % whyPics.length]} alt="" loading="lazy" decoding="async" className={k === cur ? 'on' : ''} />)}
+            <div className="why2-cap"><span>✦</span><b key={cur}>{why[cur]?.[0]}</b></div>
+          </div>
+          <i className="why2-ring" />
+          <i className="why2-ring r2" />
+        </div>
       </div>
     </Sec>
   );
@@ -77,7 +105,7 @@ function Facts() {
         <div className="impact-grid">
           {list('home.stats', content.home.stats).map((s) => (
             <div key={s.id} {...at(s)} className="impact-n">
-              <Counter to={s.n} suffix={s.suffix} />
+              <Counter to={s.n} suffix={s.suffix} plain={/ترخيص/.test(s.label)} />
               <span><R o={s} f="label" /></span>
             </div>
           ))}
@@ -275,13 +303,14 @@ function ToolsTeaser() {
 function AskSection(){return <Sec k="home-10" className="sec sand"><div className="wrap ask-in"><div className="ask-copy"><h2><T>أسئلة يسألها كل معتمر</T></h2><Faq/></div><InquiryForm/></div></Sec>}
 const riverTop=['p4-06','p1-01','p4-12','p2-02','p4-10','p1-04','p4-03','p2-03','p4-05','p1-10','p4-07','p3-02'];
 const riverBottom=['p1-07','p4-09','p2-01','p4-04','p1-05','p4-13','p1-02','p4-11','p1-06','p4-01','p3-01','p4-08'];
-function AboutHome(){return <AboutIntro stats={!content.home.sections.some(s=>s.key==='facts'&&s.visible)}/>}
-const homeSections={about:AboutHome,memories:MemoriesTeaser,facts:Facts,talbiyah:Talbiyah,services:Services,programs:()=> <><DestinationsStrip/><PublishedSections/></>,transport:Transport,journey:Journey,tools:ToolsTeaser,stay:Stay,hadith:HadithBand,packages:Packages,planner:Planner,films:TripMemories,gallery:Gallery,why:Why,ask:AskSection};
+function AboutHome(){return <AboutBrief stats={!content.home.sections.some(s=>s.key==='facts'&&s.visible)}/>}
+// الأقسام القديمة (Stay, ToolsTeaser, Packages...) فاضلة في الكود عشان أي قسم مخفي يرجع من اللوحة زي ما كان
+// «services» بقى «اختر رحلتك»، والشبكة القديمة فاضلة كقسم مخفي (servicesGrid) تقدر مريم ترجّعه
+export const homeSections={about:AboutHome,memories:MemoriesTeaser,facts:Facts,talbiyah:Talbiyah,services:ServicesBento,servicesGrid:Services,programs:()=> <><DestinationsStrip/><PublishedSections/></>,transport:Transport,journey:Journey,tools:TripPlanner,stay:RoomWindows,hadith:HadithBand,packages:Packages,planner:Planner,films:TripMemories,gallery:Gallery,why:Why,ask:AskSection};
 export default function Home(){
-  const box=useRef(null);
-  useTilt(box,'.tile, .discovery-dest-grid > a, .pk, .g-item .arch');
-  useMagnet(box);
-  const rows=content.home.sections.filter(s=>s.visible);
-  const render=s=>{const Component=homeSections[s.key];return Component?<React.Fragment key={s.key}><Slot.Provider value={s.key+'@home'}><Component/></Slot.Provider><Blocks place={s.key+'@home'}/>{s.key==='services'&&<PhotoRiver k="home-river" line="صدق نرتقي به" top={riverTop} bottom={riverBottom}/>}</React.Fragment>:null};
-  return <div className="dahma-home calm-home wow-home" ref={box}><ArchHero/><JourneyReel/>{rows.map(render)}</div>;
+  const rows=content.home.sections.filter(s=>s.visible&&homeSections[s.key]);
+  // شريط «صدق نرتقي به» ومحطات الرحلة ييجوا بعد «من نحن» (أو بعد آخر قسم لو اتخفى)
+  const anchor=(rows.find(s=>s.key==='about')||rows.find(s=>s.key==='facts')||rows[rows.length-1])?.key;
+  const render=s=>{const Component=homeSections[s.key];return <React.Fragment key={s.key}><Slot.Provider value={s.key+'@home'}><Component/></Slot.Provider><Blocks place={s.key+'@home'}/>{s.key===anchor&&<><TripsReel k="home-river"/><JourneyTimeline/></>}</React.Fragment>};
+  return <div className="dahma-home calm-home wow-home"><GateHero/>{rows.map(render)}{!anchor&&<JourneyTimeline/>}</div>;
 }

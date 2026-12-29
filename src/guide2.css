@@ -1,0 +1,49 @@
+/* ============ دليل الحاج والمعتمر: تبويبات ============ */
+.gx{padding-top:40px}
+.gx-tabs{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 14px;margin-bottom:22px;border-bottom:1px solid #f1e4d0;scrollbar-width:thin}
+.gx-tabs button{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 18px;border-radius:12px;border:1.5px solid #ead7bb;background:#fff;color:#000;font-weight:600;font-size:16px;transition:background .2s,border-color .2s}
+.gx-tabs button .ic{color:#a85600}
+.gx-tabs button:hover{border-color:var(--orange)}
+.gx-tabs button.on{background:var(--orange);border-color:var(--orange)}
+.gx-tabs button.on .ic{color:#000}
+.gx-panel{display:grid;gap:22px}
+.gx-panel>.seg{justify-self:start;margin:0}
+.gx-steps{list-style:none;padding:0;margin:0;display:grid;gap:16px}
+.gx-steps>li{display:grid;grid-template-columns:auto 1fr 240px;gap:18px 22px;align-items:start;padding:20px;border-radius:16px;border:1px solid #f1e1c9;background:#fff}
+.gx-n{width:44px;height:44px;border-radius:50%;background:var(--cream);display:grid;place-items:center;font-weight:700;font-size:18px;color:#7a4300}
+.gx-steps h3{font-size:21px;margin-bottom:6px}
+.gx-steps p{color:#3d3022;font-size:16.5px;line-height:1.9}
+.gx-day{display:inline-block;margin-bottom:4px;font-weight:700;color:#a85600;font-size:14px}
+.gx-tip{margin-top:10px;display:flex;gap:8px;align-items:flex-start;font-size:15px!important;color:#5a4330!important;background:#fffaf0;padding:10px 12px;border-radius:10px}
+.gx-tip .ic{flex:none;margin-top:4px;color:#a85600}
+.gx-pic{border-radius:12px;overflow:hidden}
+.gx-tool{max-width:820px}
+.gx-tool.two{max-width:none;grid-template-columns:1fr 1fr;align-items:start}
+.gx-date{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:17px;justify-self:start;background:var(--cream);padding:8px 14px;border-radius:10px}
+.gx-loading{color:var(--ink70)}
+.gx-prayer{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.gx-city{border:1px solid #f1e1c9;border-radius:16px;padding:20px;background:#fff}
+.gx-city h3{display:flex;align-items:center;gap:8px;font-size:21px;margin-bottom:12px}
+.gx-city h3 .ic{color:#a85600}
+.gx-city ul{list-style:none;margin:0;padding:0;display:grid}
+.gx-city li{display:flex;justify-content:space-between;align-items:center;min-height:50px;border-bottom:1px dashed #ead7bb;font-size:17px}
+.gx-city li:last-child{border:0}
+.gx-city li b{font-size:20px}
+.gx-src{color:var(--ink55);font-size:14px}
+.gx-docs{align-items:start}
+.gx-list{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:10px}
+.gx-list li{display:flex;gap:10px;align-items:flex-start;font-size:16px;line-height:1.75}
+.gx-list .ic{flex:none;margin-top:5px;color:#a85600}
+.gx-small{color:var(--ink70);font-size:14.5px}
+.gx-more{margin-top:8px;font-weight:700;color:#000;display:inline-flex;gap:6px;align-items:center;border-bottom:2px solid var(--orange);align-self:flex-start;padding-bottom:2px}
+.gx-faq{grid-template-columns:1.6fr 1fr;align-items:start}
+.gx-faq .card-s .btn{align-self:flex-start}
+.gx-sar{margin-top:10px}
+.gx-sar .tool{padding:18px;border-radius:12px}
+.gx .gd-top{margin-bottom:22px}
+@media (max-width:900px){
+  .gx-steps>li{grid-template-columns:auto 1fr}
+  .gx-pic{grid-column:1/-1}
+  .gx-prayer,.gx-tool.two,.gx-faq{grid-template-columns:1fr}
+}
+@media (max-width:560px){.gx-steps>li{padding:16px;gap:12px}.gx-tabs button{min-height:46px;padding:0 14px;font-size:15px}}

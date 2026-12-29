@@ -93,7 +93,7 @@ export function AboutIntro({ stats = true }) {
         <p className="ab-sign"><span><E p="siteSettings.motto">{brand.motto}</E></span><svg viewBox="0 0 220 18" aria-hidden="true"><path d="M2 12 C60 2 150 2 218 10" /></svg></p>
         {stats ? <div className="ab-stats" ref={ref}>
           {list('home.stats', content.home.stats).map(s => (
-            <div key={s.id} {...at(s)}><Counter to={s.n} suffix={s.suffix} /><span><R o={s} f="label" /></span></div>
+            <div key={s.id} {...at(s)}><Counter to={s.n} suffix={s.suffix} plain={/ترخيص/.test(s.label)} /><span><R o={s} f="label" /></span></div>
           ))}
         </div> : <div ref={ref} className="ab-gap" />}
         <a className="calm-link" href="#/about"><T>اعرف قصتنا كاملة</T> <Icon name="arrow" size={16} /></a>

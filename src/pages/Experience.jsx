@@ -9,6 +9,7 @@ import './experience.css';
 import './wow.css';
 import {HeroFilm,calm} from './Wow';
 import {testimonials} from '../testimonials';
+import {features} from '../features';
 
 const sacred = {
   umrah: {crumb:'العمرة', quote:'وَأَتِمُّوا الْحَجَّ وَالْعُمْرَةَ لِلَّهِ', reference:'البقرة · ١٩٦', reciter:'الشيخ ياسر الدوسري', image:real('p1-03.jpg'), old:img.kaabaArch},
@@ -59,7 +60,7 @@ function useRecitation(audio){
   onPause:()=>setState(s=>s==='closed'?s:'paused'),
   onEnded:()=>setState('paused'),
   onTimeUpdate:e=>setTime({at:e.currentTarget.currentTime,len:e.currentTarget.duration}),
-  onLoadedMetadata:e=>setTime(t=>({...t,len:e.currentTarget.duration}))
+  onLoadedMetadata:e=>{const len=e.currentTarget.duration;setTime(t=>({...t,len}))}
  };
  const toggle=()=>{const a=audio.current;if(!a)return;if(a.paused){a.play().catch(()=>{})}else a.pause()};
  const close=()=>{audio.current?.pause();setState('closed');try{sessionStorage.setItem(RECITE_OFF,'1')}catch{}};
@@ -86,7 +87,7 @@ export function SacredHero({kind}){
    <p className="sacred-crumb"><a href="#/"><T>الرئيسية</T></a> / <T>{cfg.crumb}</T></p>
    <div className={'sacred-quote'+(playing?' is-reciting':'')}><span className="sacred-mark" aria-hidden="true">✦</span><p className="ink"><T s={'verse-'+kind}>{cfg.quote}</T></p><small>{cfg.reference}</small></div>
    <div className="sacred-main"><div><h1><E p={base+'title'}>{hero.title}</E></h1><p><E p={base+'lead'}>{hero.lead}</E></p>
-   <a className="btn btn-gold lg" href={waLink('السلام عليكم، أرغب في الاستفسار عن '+cfg.crumb)} target="_blank" rel="noreferrer"><Icon name="whatsapp"/><E p={base+'cta'}>{hero.cta}</E></a></div>
+   <a className="btn btn-gold lg" href={waLink(kind==='madinah'?'السلام عليكم، أرغب في برنامج عمرة يشمل زيارة المدينة المنورة.':'السلام عليكم، أرغب في الاستفسار عن '+cfg.crumb)} target="_blank" rel="noreferrer"><Icon name="whatsapp"/><E p={base+'cta'}>{hero.cta}</E></a></div>
    <div className={'sacred-listen recite-ui'+(playing?' playing':'')} ref={mark}>
     <div className="recite-top">
      <button type="button" className="recite-play" onClick={r.toggle} aria-label={playing?'إيقاف التلاوة مؤقتًا':'تشغيل التلاوة'}><Icon name={playing?'pause':'play'} size={22} fill/></button>
@@ -161,7 +162,7 @@ export function TripMemories({kind=null}){
  const i=Math.min(cur,Math.max(0,rows.length-1)), v=rows[i];
  const pick=k=>{setCur(k);setPlaying(true)};
  return <Sec k={'memories-'+(kind||'home')} className="sec experience-memories cinema-sec"><div className="wrap">
-  <div className="experience-head"><div><h2><T>من رحلاتنا، بالصوت والصورة</T></h2><p><T>لا نصف لك الرحلة، نريك إياها. لقطات صوّرتها مجموعاتنا في مكة والمدينة.</T></p></div>{kind?<a href="#/" className="btn btn-ghost"><T>كل الرحلات المصورة</T></a>:<a href="#/trips" className="btn btn-gold"><T>اكتشف البرامج والعروض</T></a>}</div>
+  <div className="experience-head"><div><h2><T>من رحلاتنا، بالصوت والصورة</T></h2><p><T>لا نصف لك الرحلة، نريك إياها. لقطات صوّرتها مجموعاتنا في مكة والمدينة.</T></p></div>{kind?<a href="#/memories" className="btn btn-ghost"><T>كل الرحلات المصورة</T></a>:features.tripsCatalog?<a href="#/trips" className="btn btn-gold"><T>اكتشف البرامج والعروض</T></a>:<a href="#/umrah" className="btn btn-gold"><T>اكتشف برامج العمرة</T></a>}</div>
   {v&&<div className={'cinema'+(rows.length<2?' solo':'')}>
    <Screen key={v.id} v={v} playing={playing} onPlay={()=>setPlaying(true)}/>
    {rows.length>1&&<ol className="cinema-list" aria-label="قائمة الفيديوهات">{rows.map((x,k)=><Thumb key={x.id} v={x} on={k===i} onPick={()=>pick(k)}/>)}</ol>}

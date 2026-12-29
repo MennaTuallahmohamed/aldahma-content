@@ -1,7 +1,9 @@
 import { T, E, R, Pic, Sec, Add, Scope, useMedia, list, rowsOf, at, pathOf } from './editable';
-import { content, editing } from './content';
+import { content, editing, resolveMedia } from './content';
 import React, { useEffect, useRef, useState } from 'react';
-import { brand, nav, social, waLines, waOf } from './data';
+import { brand, navMenu, social } from './data';
+import { useAccount } from './account';
+import { RequestBox } from './RequestBox';
 
 /* ---------- أيقونات (SVG داخلي بدون مكتبات) ---------- */
 const P = {
@@ -15,6 +17,8 @@ const P = {
   edit: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
   search: 'M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13ZM15.500 15.500 20 20',
   moon: 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z',
+  sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400',
+  ticket: 'M4 6h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4ZM14 6v2.500M14 11v2M14 15.500V18',
   kaaba: 'M4 8l8-4 8 4v10l-8 3-8-3ZM4 8l8 3 8-3M12 11v10M4 13l8 3 8-3',
   globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9S14.500 18.500 12 21c-2.500-2.500-3.500-5.500-3.500-9S9.500 5.500 12 3Z',
   palm: 'M12 21V10M12 10c-1-3-4-4-7-3 2 .5 4 1.500 5 3M12 10c1-3 4-4 7-3-2 .5-4 1.500-5 3M12 10c0-3 1-5 3-6-1 2-1 4-2 6M12 10c0-3-1-5-3-6 1 2 1 4 2 6M8 21h8',
@@ -108,80 +112,107 @@ export function useInView(opts = { threshold: 0.35 }) {
   }, []);
   return [ref, seen];
 }
-export function Counter({ to, suffix = '' }) {
+// plain: أرقام مش إحصائيات (زي رقم الترخيص) بتظهر زي ما هي من غير عدّ ولا فواصل
+export function Counter({ to, suffix = '', plain = false }) {
   const [ref, seen] = useInView();
-  const [v, setV] = useState(content.home.animateStats ? 0 : to);
+  const [v, setV] = useState(content.home.animateStats && !plain ? 0 : to);
   useEffect(() => {
-    if (!content.home.animateStats) { setV(to); return; }
+    if (plain || !content.home.animateStats) { setV(to); return; }
     if (!seen) return;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setV(to); return; }
     let raf, t0;
-    const step = (t) => { t0 ??= t; const p = Math.min((t - t0) / 1600, 1); setV(Math.round(to * (1 - Math.pow(1 - p, 3)))); if (p < 1) raf = requestAnimationFrame(step); };
+    // عدّ هادئ (حوالي 3 ثواني) يبدأ لما القسم يظهر، ومرة واحدة بس في الزيارة
+    const step = (t) => { t0 ??= t; const p = Math.min((t - t0) / 2800, 1); setV(Math.round(to * (1 - Math.pow(1 - p, 4)))); if (p < 1) raf = requestAnimationFrame(step); };
     raf = requestAnimationFrame(step); return () => cancelAnimationFrame(raf);
-  }, [seen, to]);
-  return <span ref={ref} className="num">{v.toLocaleString('en-US')}<T>{suffix}</T></span>;
+  }, [seen, to, plain]);
+  return <span ref={ref} className="num">{plain ? String(to) : v.toLocaleString('en-US')}<T>{suffix}</T></span>;
 }
 
 export const waLink = (text) => `${brand.wa}?text=${encodeURIComponent(text)}`;
 
 
-/* ---------- الشريط العلوي: تاريخ هجري + وقت مكة ---------- */
-function TopBar() {
-  const [now, setNow] = useState(new Date());
-  useEffect(() => { const id = setInterval(() => setNow(new Date()), 30000); return () => clearInterval(id); }, []);
-  let hijri = '', time = '';
-  try {
-    hijri = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' }).format(now);
-    time = new Intl.DateTimeFormat('ar-EG', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Riyadh' }).format(now);
-  } catch {}
-  const days = Math.ceil((new Date('2027-02-08T00:00:00') - now) / 864e5);
-  return (
-    <div className="topbar">
-      <Scope.Provider value="header"><div className="wrap topbar-in">
-        <span><Icon name="calendar" size={15} /> {hijri}</span>
-        <span><Icon name="clock" size={15} /> <T>الآن في مكة المكرمة</T> {time}</span>
-        {days > 0 && days < 400 && <a href="#/tools" className="hide-m"><T>رمضان بعد نحو</T> {days.toLocaleString('ar-EG')} <T>يومًا</T></a>}
-        <a href={"tel:" + brand.hotline} className="topbar-hot"><Icon name="phone" size={15} /> <T>الخط الساخن</T> <bdi dir="ltr"><E p="siteSettings.hotline">{brand.hotline}</E></bdi></a>
-        <a href={"tel:"+brand.phoneIntl.replace(/[^+0-9]/g,"")} className="topbar-tel"><Icon name="phone" size={15} /> <bdi dir="ltr"><E p="siteSettings.phone">{brand.phone}</E></bdi></a>
-      </div></Scope.Provider>
-    </div>
-  );
-}
-
-/* ---------- الهيدر ---------- */
+/* ---------- الهيدر: خمس عناصر، والبرامج في قائمة منسدلة. الشريط العلوي اتشال بطلب الإدارة (ديسمبر 2026) ---------- */
+// صور حقيقية لكل برنامج في القائمة المنسدلة
+const menuPics = { '/umrah': 'images/kaaba-arch.jpg', '/hajj': 'images/arafat-dusk.jpg', '/madinah': 'images/madinah-dome.jpg', '/tourism': 'images/sea-real.jpg', '/services': 'images/wing.jpg' };
+const isOn = (route, u) => u === '/' ? route === '/' : route === u || route.startsWith(u + '/');
 export function Header({ route }) {
   const [open, setOpen] = useState(false);
+  const [drop, setDrop] = useState(false);
   const [solid, setSolid] = useState(false);
-  useEffect(() => { setOpen(false); }, [route]);
+  const dropRef = useRef(null);
+  const hovered = useRef(false);
+  const user = useAccount();
+  useEffect(() => { setOpen(false); setDrop(false); }, [route]);
   useEffect(() => {
     const f = () => setSolid(window.scrollY > 40);
     f(); window.addEventListener('scroll', f, { passive: true });
     return () => window.removeEventListener('scroll', f);
   }, []);
-  useEffect(() => { document.body.style.overflow = open ? 'hidden' : ''; }, [open]);
+  useEffect(() => { document.body.style.overflow = open ? 'hidden' : ''; return () => { document.body.style.overflow = ''; }; }, [open]);
+  useEffect(() => {
+    const key = e => { if (e.key === 'Escape') { setDrop(false); setOpen(false); } };
+    const out = e => { if (dropRef.current && !dropRef.current.contains(e.target)) setDrop(false); };
+    addEventListener('keydown', key); addEventListener('pointerdown', out);
+    return () => { removeEventListener('keydown', key); removeEventListener('pointerdown', out); };
+  }, []);
+  const first = user?.name?.split(/\s+/)[0];
+  const programsOn = navMenu.find(x => x.items).items.some(([, u]) => isOn(route, u));
   return (
-    <header className={'header' + (solid || open ? ' solid' : '')}>
-      <TopBar />
+    <header className={'header hx' + (solid || open ? ' solid' : '') + (open ? ' mopen' : '')}>
       <div className="wrap header-in">
         <a href="#/" className="brand" aria-label="الدهمة للسياحة - الرئيسية">
           <span className="brand-mark"><Pic src={content.siteSettings.logo||"logo.svg"} p="siteSettings.logo" alt="" /></span>
           <span className="brand-text"><b><E p="siteSettings.name">{brand.name}</E></b><small className="en">AL DAHMA TOURS</small></span>
         </a>
-        <Scope.Provider value="header"><nav className={'nav' + (open ? ' open' : '')} aria-label="القائمة الرئيسية">
-          {nav.map(([n, u]) => (
-            <a key={u} href={'#' + u} className={route === u ? 'on' : ''}><T>{n}</T></a>
-          ))}
-          <a className="nav-cta-m" href="#/contact"><T>تواصل معنا</T></a>
+        <Scope.Provider value="header"><nav className="hnav" aria-label="القائمة الرئيسية">
+          {navMenu.map(x => x.items ? (
+            <div key={x.t} className={'hnav-drop' + (drop ? ' open' : '')} ref={dropRef}
+              onMouseEnter={() => { if (matchMedia('(hover: hover)').matches) { hovered.current = true; setDrop(true); } }} onMouseLeave={() => { hovered.current = false; if (matchMedia('(hover: hover)').matches) setDrop(false); }}>
+              {/* بالماوس: المرور يفتح القائمة والضغط يبقيها مفتوحة. بالكيبورد أو اللمس: الضغط يفتح ويقفل */}
+              <button type="button" className={'hnav-link' + (programsOn ? ' on' : '')} aria-expanded={drop} aria-controls="nav-programs" onClick={e => setDrop(d => (e.detail > 0 && hovered.current) ? true : !d)}>
+                <T>{x.t}</T><Icon name="arrow" size={14} className="hnav-caret" />
+              </button>
+              <div className="hnav-panel" id="nav-programs" role="menu">
+                {x.items.map(([t, u, ic, d], k) => (
+                  <a key={u} role="menuitem" href={'#' + u} className={isOn(route, u) ? 'on' : ''} tabIndex={drop ? 0 : -1} style={{ '--k': k }}>
+                    {menuPics[u] && <img className="hnav-pic" src={menuPics[u]} alt="" loading="lazy" decoding="async" />}
+                    <span className="hnav-ic"><Icon name={ic} size={20} /></span>
+                    <span><b><T>{t}</T></b><small><T>{d}</T></small></span>
+                  </a>
+                ))}
+              </div>
+            </div>
+          ) : <a key={x.u} href={'#' + x.u} className={'hnav-link' + (isOn(route, x.u) ? ' on' : '')} aria-current={isOn(route, x.u) ? 'page' : undefined}><T>{x.t}</T></a>)}
         </nav></Scope.Provider>
         <div className="header-act">
-          <a className="btn btn-gold sm hide-m" href={waLink('السلام عليكم، أرغب في الاستفسار عن برامج الحج والعمرة.')} target="_blank" rel="noreferrer">
-            <Icon name="whatsapp" size={18} /> <T>تواصل واتساب</T>
+          <a className={'hx-acc' + (route === '/account' ? ' on' : '')} href="#/account" aria-label={user ? 'حسابي' : 'تسجيل الدخول'}>
+            <Icon name="users" size={19} /><span className="hide-s">{first || <T>حسابي</T>}</span>
           </a>
-          <button className="burger" onClick={() => setOpen(!open)} aria-label={open ? 'إغلاق القائمة' : 'فتح القائمة'} aria-expanded={open}>
+          {/* «تواصل معنا» بيودي لصفحة التواصل (واتساب والخط الساخن والفروع)، وزرار الواتساب العائم فاضل للمحادثة المباشرة */}
+          <a className={'btn btn-gold sm hide-m' + (route === '/contact' ? ' on' : '')} href="#/contact">
+            <Icon name="phone" size={17} /> <T>تواصل معنا</T>
+          </a>
+          <button className="burger" onClick={() => setOpen(!open)} aria-label={open ? 'إغلاق القائمة' : 'فتح القائمة'} aria-expanded={open} aria-controls="mobile-menu">
             <Icon name={open ? 'close' : 'menu'} size={24} />
           </button>
         </div>
       </div>
+      <Scope.Provider value="header"><div className={'msheet' + (open ? ' open' : '')} id="mobile-menu" aria-hidden={!open} inert={!open}>
+        <nav aria-label="قائمة الموبايل">
+          {navMenu.map(x => x.items ? (
+            <div key={x.t} className="msheet-group">
+              <p className="msheet-label"><T>{x.t}</T></p>
+              <div className="msheet-grid">{x.items.map(([t, u, ic]) => <a key={u} href={'#' + u} className={isOn(route, u) ? 'on' : ''}><Icon name={ic} size={22} /><T>{t}</T></a>)}</div>
+            </div>
+          ) : <a key={x.u} className={'msheet-link' + (isOn(route, x.u) ? ' on' : '')} href={'#' + x.u}><T>{x.t}</T><Icon name="arrow" size={18} /></a>)}
+          <a className="msheet-link" href="#/contact"><T>تواصل معنا والفروع</T><Icon name="arrow" size={18} /></a>
+          <a className="msheet-link" href="#/account"><T>{user ? 'حسابي' : 'تسجيل الدخول / إنشاء حساب'}</T><Icon name="users" size={18} /></a>
+        </nav>
+        <div className="msheet-cta">
+          <a className="btn btn-gold lg" href={waLink('السلام عليكم، أرغب في الاستفسار.')} target="_blank" rel="noreferrer"><Icon name="whatsapp" /> <T>واتساب</T></a>
+          <a className="btn btn-ghost lg" href={'tel:' + brand.hotline}><Icon name="phone" /> <T>الخط الساخن</T> <bdi dir="ltr">{brand.hotline}</bdi></a>
+        </div>
+      </div></Scope.Provider>
     </header>
   );
 }
@@ -233,33 +264,18 @@ export function SocialBubbles({ className = '', size = 20 }) {
     </div>
   );
 }
-const hubChat = ['السلام عليكم 👋', 'عايز أعرف مواعيد العمرة الجاية', 'أهلًا بيك! هنبعتلك البرنامج والأسعار حالًا ✨'];
 export function SocialHub() {
-  const [ref, seen] = useInView({ threshold: .25 });
-  const logo = content.siteSettings.logo || 'logo.svg';
   return (
-    <Sec k="social-hub" className={'sec social-hub' + (seen ? ' seen' : '')}>
-      <div className="wrap" ref={ref}>
+    <Sec k="social-hub" className="sec social-hub seen">
+      <div className="wrap">
         <div className="sh-head">
-          <span className="sh-kicker"><Icon name="sparkle" size={14} fill /> <T>خليك قريب مننا</T> <Icon name="sparkle" size={14} fill /></span>
           <h2><T>إحنا على بُعد رسالة واحدة</T></h2>
           <p><T>تابع رحلاتنا لحظة بلحظة من مكة والمدينة، واسألنا على واتساب، نرد عليك بنفسنا.</T></p>
         </div>
         <div className="sh-grid">
           <article className="sh-card sh-wa">
-            <div className="sh-top"><span className="sh-ic wa"><Icon name="whatsapp" size={30} /></span><div><h3><T>واتساب</T></h3><small><T>الأسرع للحجز والاستفسار</T></small></div><span className="sh-online"><i /><T>متاحين</T></span></div>
-            <div className="sh-chat" aria-hidden="true">
-              {hubChat.slice(0, 2).map((c, i) => <p key={i} className="me" style={{ '--i': i }}><T>{c}</T></p>)}
-              <p className="typing" style={{ '--i': 2 }}><i /><i /><i /></p>
-              <p style={{ '--i': 3 }}><T>{hubChat[2]}</T></p>
-            </div>
-            <div className="sh-lines">
-              {waLines.map((n, i) => (
-                <a key={n} href={waOf(n, 'السلام عليكم، أرغب في الاستفسار عن رحلة.')} target="_blank" rel="noreferrer" style={{ '--i': i }}>
-                  <Icon name="whatsapp" size={18} /><bdi dir="ltr">{n}</bdi>{i === 0 && <em><T>الرئيسي</T></em>}
-                </a>
-              ))}
-            </div>
+            <div className="sh-top"><span className="sh-ic wa"><Icon name="whatsapp" size={30} /></span><div><h3><T>واتساب</T></h3><small><T>الأسرع للحجز والاستفسار</T></small></div></div>
+            <a className="btn btn-gold lg" href={waLink('السلام عليكم، أرغب في الاستفسار عن رحلة.')} target="_blank" rel="noreferrer"><Icon name="whatsapp" /> <T>ابدأ المحادثة</T></a>
             <a className="sh-hot" href={'tel:' + brand.hotline}><Icon name="phone" size={18} /> <T>الخط الساخن</T> <b dir="ltr">{brand.hotline}</b></a>
           </article>
           <a className="sh-card sh-fb" href={brand.facebook} target="_blank" rel="noreferrer">
@@ -267,10 +283,9 @@ export function SocialHub() {
             <h3><T>فيسبوك</T></h3>
             <p><T>عروض الرحلات أول بأول، وتعليقات ضيوفنا بعد كل رحلة.</T></p>
             <span className="sh-btn"><T>تابع صفحتنا</T> <Icon name="arrow" size={16} /></span>
-            <span className="sh-float" aria-hidden="true"><i>👍</i><i>❤️</i><i>👍</i><i>❤️</i><i>😍</i></span>
           </a>
           <a className="sh-card sh-ig" href={social.instagram} target="_blank" rel="noreferrer">
-            <span className="sh-ring"><img src={logo} alt="" /></span>
+            <span className="sh-ic ig"><Icon name="instagram" size={30} /></span>
             <h3><T>إنستجرام</T></h3>
             <small dir="ltr">{social.instagramHandle}</small>
             <p><T>صور وستوري من قلب الحرمين.</T></p>
@@ -288,10 +303,11 @@ export function SocialHub() {
   );
 }
 
-/* ---------- الفوتر ---------- */
+/* ---------- الفوتر: أيقونات السوشيال الأربعة فقط، الخط الساخن وزر واتساب، والفروع بتفتح على الخريطة ---------- */
+export const mapOf = (name, address, link) => link || 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('الدهمة للسياحة ' + address + ' ' + name);
 export function Footer() {
   return (
-    <Scope.Provider value="footer"><footer className="footer">
+    <Scope.Provider value="footer"><footer className="footer fx">
       <div className="footer-cta wrap">
         <div>
           <h2><T>جاهز لرحلتك؟ نبدأ بمحادثة واحدة.</T></h2>
@@ -305,26 +321,25 @@ export function Footer() {
         <div className="f-brand">
           <div className="brand"><span className="brand-mark"><Pic src={content.siteSettings.logo||"logo.svg"} p="siteSettings.logo" alt="" /></span><span className="brand-text"><b><E p="siteSettings.name">{brand.name}</E></b><small className="en">AL DAHMA TOURS</small></span></div>
           <p className="f-motto"><E p="siteSettings.motto">{brand.motto}</E>.</p>
-          <SocialBubbles className="f-social" />
           <p><T>شركة سياحة مرخصة برقم</T> <T force s="company">{brand.license}</T> <T>من الفئة (</T><T s="company">{brand.licenseClass}</T><T>)، متخصصة في الحج والعمرة وكل خدمات السفر.</T></p>
+          <SocialBubbles className="f-social" />
         </div>
-        <div><h4><T>البرامج</T></h4><a href="#/memories"><T>من رحلاتنا</T></a><a href="#/umrah"><T>العمرة</T></a><a href="#/hajj"><T>الحج</T></a><a href="#/tourism"><T>السياحة الداخلية</T></a><a href="#/tourism"><T>السياحة الخارجية</T></a></div>
-        <div><h4><T>الخدمات</T></h4><a href="#/services"><T>حجز الطيران</T></a><a href="#/hotels"><T>الفنادق والإقامة</T></a><a href="#/transport"><T>النقل والانتقالات</T></a><a href="#/blog"><T>دليل السفر والمقالات</T></a><a href="#/reviews"><T>آراء العملاء</T></a><a href="#/services"><T>التأشيرات</T></a></div>
-        <div>
+        <div><h4><T>البرامج</T></h4><a href="#/umrah"><T>العمرة</T></a><a href="#/hajj"><T>الحج</T></a><a href="#/madinah"><T>المدينة المنورة</T></a><a href="#/tourism"><T>السياحة</T></a><a href="#/memories"><T>من رحلاتنا</T></a></div>
+        <div><h4><T>روابط مهمة</T></h4><a href="#/services"><T>الخدمات والعروض</T></a><a href="#/guide"><T>دليل الحاج والمعتمر</T></a><a href="#/about"><T>عن الدهمة</T></a><a href="#/contact"><T>تواصل معنا</T></a><a href="#/account"><T>حسابي</T></a></div>
+        <div className="f-contact">
           <h4><T>تواصل معنا</T></h4>
-          <a href={"tel:" + brand.hotline}><Icon name="phone" size={16} /> <T>الخط الساخن</T> <bdi dir="ltr"><E p="siteSettings.hotline">{brand.hotline}</E></bdi></a>
-          <a href={waLink('السلام عليكم')} target="_blank" rel="noreferrer"><Icon name="whatsapp" size={16} /> <T>واتساب</T> <bdi dir="ltr"><E p="siteSettings.phoneIntl">{brand.phoneIntl}</E></bdi></a>
-          <a href={'tel:'+brand.phoneIntl.replace(/[^+0-9]/g,'')}><Icon name="phone" size={16} /> <E p="siteSettings.phone">{brand.phone}</E></a>
-          {waLines.slice(1).map((n) => <a key={n} href={waOf(n, 'السلام عليكم')} target="_blank" rel="noreferrer"><Icon name="whatsapp" size={16} /> <T>واتساب</T> <bdi dir="ltr">{n}</bdi></a>)}
-          <a href={brand.facebook} target="_blank" rel="noreferrer"><Icon name="facebook" size={16} /> <T>صفحة فيسبوك</T></a>
-          <a href={social.instagram} target="_blank" rel="noreferrer"><Icon name="instagram" size={16} /> <T>إنستجرام</T></a>
-          <a href={social.youtube} target="_blank" rel="noreferrer"><Icon name="youtube" size={16} /> <T>يوتيوب</T></a>
-          <a href={brand.website} target="_blank" rel="noreferrer"><Icon name="globe" size={16} /> aldahmatours.com</a>
+          <a className="f-hot" href={"tel:" + brand.hotline}><Icon name="phone" size={18} /> <span><small><T>الخط الساخن</T></small><bdi dir="ltr"><E p="siteSettings.hotline">{brand.hotline}</E></bdi></span></a>
+          <a className="btn btn-gold f-wa" href={waLink('السلام عليكم')} target="_blank" rel="noreferrer"><Icon name="whatsapp" size={18} /> <T>راسلنا على واتساب</T></a>
+          <p className="f-hours"><E p="siteSettings.hours">{brand.hours}</E></p>
         </div>
         <div className="f-branches">
           <h4><T>الفروع</T></h4>
-          {brand.branches.map(([c, a, id]) => <p key={id || c}><b><E p={'siteSettings.branches#' + id + '.name'}>{c}</E></b><E p={'siteSettings.branches#' + id + '.address'}>{a}</E></p>)}
-          <p className="f-hours"><E p="siteSettings.hours">{brand.hours}</E></p>
+          {brand.branches.map(([c, a, id, map]) => (
+            <a key={id || c} className="f-branch" href={mapOf(c, a, map)} target="_blank" rel="noreferrer" aria-label={'فرع ' + c + ' على خرائط Google'}>
+              <Icon name="pin" size={18} />
+              <span><b><E p={'siteSettings.branches#' + id + '.name'}>{c}</E></b><small><E p={'siteSettings.branches#' + id + '.address'}>{a}</E></small></span>
+            </a>
+          ))}
         </div>
       </div>
       <div className="wrap footer-bottom">
@@ -336,33 +351,23 @@ export function Footer() {
   );
 }
 
-/* ---------- عناصر عامة ---------- */
-export function Float() {
+/* ---------- عناصر عامة: زر واتساب ثابت بدون نبض، وشريط سفلي للموبايل ---------- */
+export function Float({ route = '' }) {
+  const book = /^\/(umrah|hajj|madinah|services|tourism)/.test(route), ask = /^\/(madinah|services|tourism)/.test(route);
   const [top, setTop] = useState(false);
   const [pct, setPct] = useState(0);
   const [chat, setChat] = useState(false);
-  const [hi, setHi] = useState(false);
   useEffect(() => {
-    const f = () => {
-      const h = document.documentElement; const max = h.scrollHeight - innerHeight;
-      setPct(max > 0 ? scrollY / max : 0); setTop(scrollY > 700);
-    };
-    f(); addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f);
+    let raf = 0;
+    const f = () => { raf = 0; const h = document.documentElement; const max = h.scrollHeight - innerHeight; setPct(max > 0 ? scrollY / max : 0); setTop(scrollY > 700); };
+    const q = () => { if (!raf) raf = requestAnimationFrame(f); };
+    f(); addEventListener('scroll', q, { passive: true }); return () => { removeEventListener('scroll', q); cancelAnimationFrame(raf); };
   }, []);
   useEffect(() => {
     const k = (e) => e.key === 'Escape' && setChat(false); const c = () => setChat(false);
     addEventListener('keydown', k); addEventListener('hashchange', c); return () => { removeEventListener('keydown', k); removeEventListener('hashchange', c); };
   }, []);
-  // تحية صغيرة بجانب زر واتساب، مرة واحدة في الزيارة
-  useEffect(() => {
-    if (editing) return;
-    try { if (sessionStorage.getItem('dahma_hi')) return; } catch {}
-    const show = setTimeout(() => setHi(true), 14000), hide = setTimeout(() => setHi(false), 14000 + 7000);
-    return () => { clearTimeout(show); clearTimeout(hide); };
-  }, []);
-  const seen = () => { setHi(false); try { sessionStorage.setItem('dahma_hi', '1'); } catch {} };
-  const open = () => { seen(); setChat(!chat); };
-  const q = [['العمرة', 'أرغب في الاستفسار عن برامج العمرة.', 'kaaba'], ['الحج', 'أرغب في الاستفسار عن برامج الحج.', 'moon'], ['السياحة', 'أرغب في الاستفسار عن رحلة سياحية.', 'globe'], ['الطيران والفنادق', 'أرغب في حجز طيران أو فندق.', 'plane']];
+  const q = [['العمرة', 'أرغب في الاستفسار عن برامج العمرة.', 'kaaba'], ['الحج', 'أرغب في الاستفسار عن برامج الحج.', 'moon'], ['السياحة', 'أرغب في الاستفسار عن رحلة سياحية.', 'globe'], ['الطيران والفنادق والليموزين', 'أرغب في حجز طيران أو فندق أو ليموزين.', 'plane']];
   const logo = content.siteSettings.logo || 'logo.svg';
   return (
     <Scope.Provider value="float">
@@ -370,35 +375,25 @@ export function Float() {
       {chat && (
         <div className="chat cute" role="dialog" aria-label="تواصل سريع">
           <div className="chat-h">
-            <span className="chat-face"><img src={logo} alt="" /><i /></span>
-            <div><b><T>أهلًا بيك 👋</T></b><small><T>نرد من 10 صباحًا إلى 9 مساءً، والجمعة إجازة.</T></small></div>
+            <span className="chat-face"><img src={logo} alt="" /></span>
+            <div><b><T>أهلًا بيك</T></b><small><T>نرد من 10 صباحًا إلى 9 مساءً، والجمعة إجازة.</T></small></div>
             <button type="button" className="chat-x" onClick={() => setChat(false)} aria-label="إغلاق"><Icon name="close" size={18} /></button>
           </div>
           <p className="chat-bubble"><T>تحب تسألنا عن إيه؟ اختار وهنكمل معاك على واتساب.</T></p>
           <div className="chat-q">
-            {q.map(([t, m, ic], i) => <a key={t} href={waLink('السلام عليكم، ' + m)} target="_blank" rel="noreferrer" style={{ '--i': i }}><Icon name={ic} size={20} /><T>{t}</T><Icon name="arrow" size={16} className="go" /></a>)}
-          </div>
-          <div className="chat-lines">
-            <small><T>أو كلّمنا على أي رقم واتساب</T></small>
-            <div>{waLines.map((n) => <a key={n} href={waOf(n, 'السلام عليكم')} target="_blank" rel="noreferrer"><Icon name="whatsapp" size={15} /><bdi dir="ltr">{n}</bdi></a>)}</div>
+            {q.map(([t, m, ic]) => <a key={t} href={waLink('السلام عليكم، ' + m)} target="_blank" rel="noreferrer"><Icon name={ic} size={20} /><T>{t}</T><Icon name="arrow" size={16} className="go" /></a>)}
           </div>
           <div className="chat-follow"><small><T>تابعنا</T></small><SocialBubbles size={18} /></div>
           <a className="chat-call" href={'tel:' + brand.hotline}><Icon name="phone" size={18} /> <T>أو اتصل بالخط الساخن</T> <bdi dir="ltr"><E p="siteSettings.hotline">{brand.hotline}</E></bdi></a>
         </div>
       )}
-      {hi && !chat && (
-        <div className="fab-hi" role="status">
-          <button type="button" className="fab-hi-msg" onClick={open}><T>السلام عليكم 👋 تحب نساعدك تختار رحلتك؟</T></button>
-          <button type="button" className="fab-hi-x" onClick={seen} aria-label="إخفاء"><Icon name="close" size={13} /></button>
-        </div>
-      )}
-      <button className={'fab' + (chat ? ' open' : '')} onClick={open} aria-expanded={chat} aria-label={chat ? 'إغلاق' : 'تواصل سريع'}><Icon name={chat ? 'close' : 'whatsapp'} size={28} /></button>
-      <button className={'to-top' + (top ? ' show' : '')} onClick={() => scrollTo({ top: 0, behavior: 'smooth' })} aria-label="للأعلى"><Icon name="up" /></button>
-      <nav className="mbar four" aria-label="تواصل سريع">
+      <button className={'fab' + (chat ? ' open' : '')} onClick={() => setChat(!chat)} aria-expanded={chat} aria-label={chat ? 'إغلاق' : 'تواصل سريع'}><Icon name={chat ? 'close' : 'whatsapp'} size={28} /></button>
+      <button className={'to-top' + (top ? ' show' : '')} onClick={() => scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })} aria-label="للأعلى"><Icon name="up" /></button>
+      <nav className={'mbar four' + (book ? ' booking' : '')} aria-label="تواصل سريع">
         <a href={'tel:' + brand.hotline}><Icon name="phone" size={20} /> <T>اتصل</T></a>
         <a className="main" href={waLink('السلام عليكم، أرغب في الاستفسار.')} target="_blank" rel="noreferrer"><Icon name="whatsapp" size={20} /> <T>واتساب</T></a>
-        <button type="button" onClick={open} aria-expanded={chat}><Icon name="heart" size={20} /> <T>تابعنا</T></button>
-        <a href="#/tools"><Icon name="compass" size={20} /> <T>صمّم رحلتك</T></a>
+        {book ? <button type="button" className="book" onClick={() => dispatchEvent(new CustomEvent('pg-go', { detail: 'start' }))}><Icon name="calendar" size={20} /> {ask ? <T>اطلب الآن</T> : <T>البرامج والحجز</T>}</button>
+          : <a href="#/guide"><Icon name="compass" size={20} /> <T>الدليل</T></a>}
       </nav>
     </Scope.Provider>
   );
@@ -410,6 +405,10 @@ export function PageHero({ title, lead, image, crumb, position, cta = 'اسأل 
   if(custom) ({title,lead,image,cta=cta}=custom);
   return (
     <Sec k="hero" fixed className="phero">
+      {/* واجهة سينمائية: نفس الصورة مكبرة ومغبشة ورا الصفحة، وطبقة غامقة، وغبار ذهبي */}
+      {image && <img className="phero-bg2" src={resolveMedia(image)} alt="" aria-hidden="true" />}
+      <div className="phero-veil" aria-hidden="true" />
+      {!editing && <div className="hx-dust" aria-hidden="true">{Array.from({ length: 14 }, (_, k) => <i key={k} style={{ '--d': k + 2 }} />)}</div>}
       <Path className="phero-path" />
       <div className="wrap phero-in">
         <div className="phero-copy">
@@ -448,30 +447,22 @@ export function Ticks({ k, items, className = 'ticks', size = 20 }) {
   return <><ul className={className}>{rows.map((x) => <li key={x.id} {...at(x)}><Icon name="check" size={size} /><T>{size === 18 || className === 'ab-quick' ? ' ' : ''}</T><R o={x} f="t" /></li>)}</ul><Add to={'lists.' + k} label="نقطة" /></>;
 }
 
-export function InquiryForm({ title = 'أخبرنا عن رحلتك', compact = false }) {
-  const [f, setF] = useState({ name: '', type: 'عمرة', when: '', people: '2', note: '' });
-  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
-  const submit = (e) => {
-    e.preventDefault();
-    const msg = `السلام عليكم، أرغب في الاستفسار عن رحلة.\nالاسم: ${f.name || '-'}\nنوع الرحلة: ${f.type}\nالموعد المتوقع: ${f.when || '-'}\nعدد المسافرين: ${f.people}\n${f.note ? 'ملاحظات: ' + f.note : ''}`;
-    const a = document.createElement('a'); a.href = waLink(msg); a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
-  };
+/* نموذج استفسار عام: نفس مسار الطلبات (حفظ برقم مرجعي ثم واتساب) */
+const inquiryKinds = [['umrah', 'عمرة'], ['hajj', 'حج'], ['tourism', 'رحلة سياحية'], ['other', 'حجز طيران أو فندق أو ليموزين'], ['other', 'استفسار آخر']];
+export function InquiryForm({ title = 'أخبرنا عن رحلتك', compact = false, source = 'contact', defaultKind = 0 }) {
+  const [k, setK] = useState(defaultKind), [people, setPeople] = useState(2), [when, setWhen] = useState('');
+  const build = () => ({ kind: inquiryKinds[k][0], people, when, program: inquiryKinds[k][0] === 'other' ? inquiryKinds[k][1] : '' });
   return (
-    <form className={'form' + (compact ? ' compact' : '')} onSubmit={submit}>
+    <div className={'form rq-card' + (compact ? ' compact' : '')}>
       <h3><T>{title}</T></h3>
-      <label><T>الاسم</T><input value={f.name} onChange={set('name')} placeholder="اسمك الكريم" required /></label>
       <div className="row2">
         <label><T>نوع الرحلة</T>
-          <select value={f.type} onChange={set('type')}>
-            {['عمرة', 'حج', 'زيارة المدينة المنورة', 'سياحة داخلية', 'سياحة خارجية', 'حجز طيران', 'حجز فندق', 'تأشيرة'].map((o) => <option key={o}>{o}</option>)}
-          </select>
+          <select value={k} onChange={e => setK(+e.target.value)}>{inquiryKinds.map(([, l], i) => <option key={i} value={i}>{l}</option>)}</select>
         </label>
-        <label><T>عدد المسافرين</T><input type="number" min="1" max="99" value={f.people} onChange={set('people')} /></label>
+        <label><T>عدد المسافرين</T><input type="number" min="1" max="99" value={people} onChange={e => setPeople(Math.max(1, Math.min(99, +e.target.value || 1)))} /></label>
       </div>
-      <label><T>الموعد المتوقع</T><input value={f.when} onChange={set('when')} placeholder="مثال: رمضان القادم" /></label>
-      {!compact && <label><T>ملاحظات</T><textarea rows="3" value={f.note} onChange={set('note')} placeholder="مستوى الإقامة، عدد الليالي، أي طلب خاص" /></label>}
-      <button className="btn btn-gold lg block" type="submit"><Icon name="whatsapp" /> <T>أرسل الطلب عبر واتساب</T></button>
-      <small className="hint"><T>سيفتح تطبيق واتساب برسالة جاهزة، وليس عليك إلا الإرسال.</T></small>
-    </form>
+      <label><T>الموعد المتوقع</T><input value={when} maxLength={120} onChange={e => setWhen(e.target.value)} placeholder="مثال: رمضان القادم" /></label>
+      <RequestBox build={build} source={source} compact={compact} />
+    </div>
   );
 }

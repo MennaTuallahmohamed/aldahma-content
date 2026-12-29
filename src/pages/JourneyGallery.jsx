@@ -6,7 +6,8 @@ import { Icon } from '../ui';
 import { TripMemories } from './Experience';
 import { real, albumOf } from '../real-media';
 import { testimonials } from '../testimonials';
-import { MemoryWall, Thumb, PhotoRiver, VoicesStage, useMagnet } from './Showpiece';
+import { MemoryWall, Thumb, PhotoRiver, VoicesStage } from './Showpiece';
+import { Journeys, Reviews } from './JourneyHub';
 import '../journey-gallery.css';
 
 /* صفحة «من رحلاتنا»: الفيديوهات والصور وكلام ضيوفنا في مكان واحد هادئ */
@@ -100,15 +101,16 @@ function Photos({ rows }) {
 
 export default function JourneyGallery() {
   const photos = list('gallery', content.gallery.filter(x => !x.id.startsWith('review-art-')));
-  const page = useRef(null);
-  useMagnet(page);
+  const [reviewFor, setReviewFor] = useState(() => new URLSearchParams(location.hash.split('?')[1] || '').get('for') || '');
   return (
-    <div className="memories-page" ref={page}>
+    <div className="memories-page">
       <MemoryWall films={content.films.length} photos={photos.length} reviews={testimonials.length} go={go} />
+      <Journeys onReview={id => setReviewFor(id)} />
       <div id="films"><TripMemories /></div>
       <PhotoRiver k="memories-river" line="ذكريات لا تُنسى" top={['p4-12','p1-03','p4-06','p2-02','p4-09','p1-05','p4-03','p1-10','p4-04','p2-01','p4-13','p1-08']} bottom={['p1-01','p4-10','p3-02','p4-08','p1-02','p4-05','p2-03','p4-11','p1-09','p4-07','p1-06','p4-01']} />
       <Photos rows={photos} />
       <VoicesStage quotes={testimonials} />
+      <Reviews journeyId={reviewFor} setJourneyId={setReviewFor} />
     </div>
   );
 }

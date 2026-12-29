@@ -1,0 +1,52 @@
+/* ==========================================================
+   فصل الليل: لماذا الدهمة ← الحديث الشريف
+   ========================================================== */
+.dn-why{background:
+  radial-gradient(50% 40% at 18% 30%,rgba(239,200,125,.07),rgba(239,200,125,0) 70%),
+  var(--dn-night)}
+.dn-why-in{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,.75fr);gap:clamp(40px,6vw,96px);align-items:center}
+.dn-why-head{margin-bottom:clamp(30px,3.5vw,48px)}
+.dn-why-head .dn-lead{margin-top:14px}
+.dn-why-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(24px,3vw,44px);margin:0;padding:0;list-style:none}
+.dn-why-list li{display:flex;align-items:flex-start;gap:16px;padding:22px 0 20px;border-top:1px solid rgba(239,200,125,.2)}
+.dn-why-ic{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;color:var(--dn-gold);box-shadow:inset 0 0 0 1px rgba(239,200,125,.5);transition:background-color .35s,color .35s}
+.dn-why-list li:hover .dn-why-ic{background:var(--dn-gold);color:#000}
+.dn-why-list h3{margin:2px 0 6px;font-size:19px;line-height:1.4;font-weight:700;color:#FFF6EA}
+.dn-why-list p{margin:0;font-size:15.5px;line-height:1.8;color:rgba(255,231,204,.72)}
+.dn-why-pic{position:relative;margin:0;justify-self:center;width:min(100%,400px)}
+.dn-why-pic img{display:block;width:100%;aspect-ratio:3 / 4.6;object-fit:cover;object-position:50% 30%;border-radius:22px}
+.dn-why-pic::after{content:"";position:absolute;inset:12px 12px 52px;border-radius:13px;box-shadow:inset 0 0 0 1px rgba(239,200,125,.55);pointer-events:none}
+.dn-why-pic figcaption{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:14px;font-size:14px;color:rgba(255,231,204,.66)}
+.dn-why-pic figcaption .ic{color:var(--dn-gold)}
+
+/* الحديث: نص في سما الليل، والمسجد النبوي منوّر تحت زي الأفق */
+.dn-hadith{position:relative;display:flex;align-items:center;min-height:clamp(560px,86vh,820px);overflow:hidden;isolation:isolate;background:var(--dn-deep);text-align:center}
+.dn-hadith-bg{position:absolute;inset:auto 0 0;z-index:-2;width:100%;height:78%;object-fit:cover;object-position:50% 78%}
+.dn-hadith-shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,var(--dn-night) 0%,var(--dn-deep) 22%,rgba(12,8,4,.94) 42%,rgba(12,8,4,.62) 70%,rgba(12,8,4,.35) 100%)}
+.dn-hadith-in{display:flex;flex-direction:column;align-items:center;gap:26px;padding-block:clamp(80px,9vw,130px) clamp(140px,16vw,220px)}
+.dn-crescent{width:46px;height:46px}
+.dn-crescent path{fill:none;stroke:var(--dn-gold);stroke-width:1.6;stroke-linejoin:round}
+.dn-crescent .dn-star{fill:var(--dn-gold);stroke:none}
+.dn-hadith blockquote{margin:0;max-width:880px}
+.dn-hadith blockquote p{margin:0;font-size:clamp(27px,3.1vw,46px);line-height:1.85;font-weight:300;color:#FFF6EA;text-wrap:balance}
+.dn-hadith footer{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:22px;font-size:15.5px;font-weight:600;color:var(--dn-gold)}
+.dn-hadith .dn-link{color:#FFF6EA}
+
+@media (max-width:1000px){
+  .dn-why-in{grid-template-columns:1fr;gap:0}
+  /* العنوان أولًا، ثم الصورة عريضة، ثم الأسباب */
+  .dn-why-copy{display:contents}
+  .dn-why-head{order:1}
+  .dn-why-pic{order:2;width:100%;margin-bottom:clamp(18px,4vw,30px)}
+  .dn-why-pic img{aspect-ratio:16 / 10;object-position:50% 36%}
+  .dn-why-list{order:3}
+}
+@media (max-width:760px){
+  .dn-why-list{grid-template-columns:1fr}
+  .dn-why-list li{padding:18px 0}
+  .dn-why-pic img{aspect-ratio:4 / 3.2}
+  .dn-hadith{min-height:0}
+  .dn-hadith-bg{height:60%}
+  .dn-hadith-in{gap:20px;padding-block:72px 150px}
+  .dn-hadith blockquote p{font-size:clamp(23px,6.6vw,28px);line-height:1.9}
+}

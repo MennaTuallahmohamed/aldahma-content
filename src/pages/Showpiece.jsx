@@ -12,10 +12,11 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 // صورة خفيفة للعرض، والأصلية تبقى للتكبير. لو المحرر غيّر الصورة نستخدم صورته كما هي.
 export const thumb = src => /^real\/[\w-]+\.jpg$/.test(src) ? src.replace('real/', 'real/thumbs/') : src;
-export function Thumb({ src, p, k, ...props }) {
+// show: صورة تظهر بدل src لو مريم ماغيرتش الصورة (src يفضل عنوانها في اللوحة)
+export function Thumb({ src, show, p, k, ...props }) {
   const m = useMedia(src, { p, k });
   if (!m.src || (m.hidden && !editing)) return null;
-  return <img {...props} src={m.changed ? m.src : thumb(m.src)} style={m.pos ? { ...props.style, objectPosition: m.pos } : props.style} {...m.attrs} />;
+  return <img {...props} src={m.changed ? m.src : thumb(show || m.src)} style={m.pos ? { ...props.style, objectPosition: m.pos } : props.style} {...m.attrs} />;
 }
 
 /* ميل ثلاثي الأبعاد ولمعة ضوء تتبع المؤشر فوق البطاقات */
@@ -324,11 +325,7 @@ export function VoicesStage({ quotes }) {
   const pool = quotes.filter(q => q.text.length > 50 && q.text.length < 260);
   const [i, setI] = useState(0);
   const [hold, setHold] = useState(false);
-  useEffect(() => {
-    if (still() || hold || pool.length < 2) return;
-    const id = setTimeout(() => setI(x => (x + 1) % pool.length), 9000);
-    return () => clearTimeout(id);
-  }, [i, hold, pool.length]);
+  // الانتقال بين الشهادات يدوي فقط (بالأسهم أو بالضغط على شهادة)، عشان النص ما يتغيرش والزائر بيقرأ
   if (!pool.length) return null;
   const q = pool[i];
   const strip = [...pool, ...pool];
@@ -341,7 +338,7 @@ export function VoicesStage({ quotes }) {
           <span className="vs-mark" aria-hidden="true">”</span>
           <blockquote key={i} dir="auto" aria-live="polite">{q.text.split(/\s+/).map((w, k) => <span key={k} style={{ '--i': k }}>{w} </span>)}</blockquote>
           <figcaption key={'n' + i}><b dir="auto">{q.name}</b></figcaption>
-          {!still() && <i className="vs-time" key={'t' + i} style={{ animationPlayState: hold ? 'paused' : 'running' }} aria-hidden="true" />}
+          
         </figure>
         <div className="vs-nav">
           <button type="button" onClick={() => setI(x => (x - 1 + pool.length) % pool.length)} aria-label="الشهادة السابقة"><Icon name="arrow" size={20} className="flip" /></button>

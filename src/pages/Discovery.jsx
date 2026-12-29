@@ -8,10 +8,11 @@ import {PublishedSections} from './PublishedContent';
 import Inquiry from './Inquiry';
 import {Ziyarat} from './Ziyarat';
 import './discovery.css';
+import {routeAvailable,features} from '../features';
 export const isPreview=()=>authorizedPreview;
 const navs=[['العمرة','/umrah',img.kaabaNight],['الحج','/hajj',img.arafatDusk],['المدينة المنورة','/madinah',img.madinahDome],['السياحة','/tourism',img.sea]];
 export function DestinationsStrip(){
-  return <Sec k="discovery-1" className="sec discovery-dest"><div className="wrap"><div className="discovery-heading"><div><h2><T>إلى أين تتمنى أن تسافر؟</T></h2><p><T>اختر وجهتك واكتشف البرامج المناسبة لك.</T></p></div><a className="btn btn-dark" href="#/trips"><T>كل الرحلات والعروض ←</T></a></div><div className="discovery-dest-grid">{navs.map(([name,path,src])=><a key={path} href={'#'+path}><Pic loading="lazy" src={src} alt={name}/><span><b><T>{name}</T></b><i>←</i></span></a>)}</div></div></Sec>;
+  return <Sec k="discovery-1" className="sec discovery-dest"><div className="wrap"><div className="discovery-heading"><div><h2><T>إلى أين تتمنى أن تسافر؟</T></h2><p><T>اختر وجهتك واكتشف البرامج المناسبة لك.</T></p></div>{features.tripsCatalog&&<a className="btn btn-dark" href="#/trips"><T>كل الرحلات والعروض ←</T></a>}</div><div className="discovery-dest-grid">{navs.map(([name,path,src])=><a key={path} href={'#'+path}><Pic loading="lazy" src={src} alt={name}/><span><b><T>{name}</T></b><i>←</i></span></a>)}</div></div></Sec>;
 }
 export function Madinah(){
   return <><SacredHero kind="madinah"/><TripCare kind="madinah"/><Ziyarat k="discovery-ziyarat" only="madinah" title="المدينة كما عاشتها مجموعاتنا" lead="الروضة الشريفة، ومسجد قباء، وجبل أحد، ومزارع التمور. شاهد كل مزار بفيديو وصور من رحلاتنا، ثم اختر ما تريده في برنامجك."/><TripMemories kind="madinah"/>
@@ -23,4 +24,4 @@ export function Madinah(){
   </>;
 }
 export function RequestPage(){return <Sec k="discovery-4" className="sec"><div className="wrap"><Inquiry preview={isPreview()}/></div></Sec>}
-export function Announcement(){const a=content.announcement;if(!a?.enabled||!a.text.trim())return null;return <div className="discovery-announcement"><Icon name="star" size={17}/><span><E p="announcement.text">{a.text}</E></span>{a.cta&&<a href={'#'+a.link}><E p="announcement.cta">{a.cta}</E> ←</a>}</div>}
+export function Announcement(){const a=content.announcement;if(!a?.enabled||!a.text.trim())return null;return <div className="discovery-announcement"><Icon name="star" size={17}/><span><E p="announcement.text">{a.text}</E></span>{a.cta&&routeAvailable(a.link)&&<a href={'#'+a.link}><E p="announcement.cta">{a.cta}</E> ←</a>}</div>}

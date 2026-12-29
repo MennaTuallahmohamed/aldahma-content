@@ -6,6 +6,7 @@ import { Arch, Icon, waLink, PageHero } from '../ui';
 import './published-content.css';
 import './discovery.css';
 import Inquiry from './Inquiry';
+import {features} from '../features';
 import {img} from '../data';
 
 const categoryName = key => categories.find(c=>c.key===key)?.label || '';
@@ -42,6 +43,8 @@ function ItemCard({ item,offer,comparison,onCompare }) {
   </article>
 }
 export function PublishedSections({ filter=null }) {
+  // البرامج بتودي لصفحات التفاصيل؛ طول ما صفحة الرحلات مخفية مانعرضهاش (العروض ليها قسم في صفحة الخدمات)
+  if(!features.tripsCatalog&&!authorizedPreview)return null;
   const group=(items,offer)=>items.filter(i=>active(i,offer)&&(!filter||filter.includes(i.category)));
   const trips=list('trips',group(content.trips,false)),offers=list('offers',group(content.offers,true));
   return <>{offers.length>0&&<Sec k="publishedcontent-1" noadd className="sec sand"><div className="wrap"><div className="sec-head"><h2><T>أحدث العروض</T></h2></div><div className="published-grid">{offers.map(i=><ItemCard key={i.id} item={i} offer/>)}</div></div></Sec>}

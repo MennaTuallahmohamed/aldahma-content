@@ -10,7 +10,7 @@ export function applyContent(next) {
  if(!next)return;
  content=upgradeContent(next);
  const b=content.siteSettings;
- Object.assign(brand,{name:b.name,motto:b.motto,phone:b.phone,phoneIntl:b.phoneIntl,hotline:b.hotline,wa:'https://wa.me/'+b.whatsapp,facebook:b.facebook,hours:b.hours,branches:b.branches.map(x=>[x.name,x.address,x.id])});
+ Object.assign(brand,{name:b.name,motto:b.motto,phone:b.phone,phoneIntl:b.phoneIntl,hotline:b.hotline,wa:'https://wa.me/'+b.whatsapp,facebook:b.facebook,hours:b.hours,branches:b.branches.map(x=>[x.name,x.address,x.id,x.map||''])});
  services.splice(0,services.length,...content.editorialServices.map(x=>({id:x.id,t:x.title,d:x.summary,img:x.image,to:x.link,size:x.size,pos:x.pos})));
  journey.splice(0,journey.length,...content.editorialJourney.map(x=>({id:x.id,t:x.title,d:x.summary,img:x.image})));
  why.splice(0,why.length,...content.editorialWhy.map(x=>[x.title,x.summary,x.id]));

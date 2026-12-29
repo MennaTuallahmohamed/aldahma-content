@@ -1,0 +1,183 @@
+/* ============ السياحة ============ */
+.tr-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:20px}
+.tr-head h2{font-size:clamp(28px,3.2vw,42px)}
+.tr-head p{color:var(--ink70);font-size:17px;margin-top:8px;max-width:600px}
+.tr-search{display:flex;align-items:center;gap:8px;min-height:50px;padding:0 14px;border:1.5px solid #e2cca9;border-radius:12px;background:#fff;min-width:260px}
+.tr-search .ic{color:#a85600}
+.tr-search input{border:0;outline:0;font:inherit;font-size:16px;flex:1;background:transparent;min-width:0}
+.tr-search:focus-within{border-color:var(--orange);box-shadow:0 0 0 3px rgba(238,148,33,.2)}
+.tr-filters{display:flex;flex-wrap:wrap;gap:14px 28px;padding:16px 18px;border-radius:16px;background:#fffaf3;border:1px solid #f1e4d0}
+.tr-chips{border:0;margin:0;padding:0}
+.tr-chips legend{font-weight:700;font-size:14.5px;margin-bottom:8px;color:#5a4330}
+.tr-chips>div{display:flex;flex-wrap:wrap;gap:8px}
+.tr-chips button{min-height:42px;padding:0 16px;border-radius:999px;border:1.5px solid #e2cca9;background:#fff;font-weight:600;font-size:15px;color:#000}
+.tr-chips button.on{background:var(--orange);border-color:var(--orange)}
+.tr-count{margin:16px 0;color:var(--ink70);display:flex;gap:14px;align-items:center}
+.tr-count button{font-weight:700;color:#000;text-decoration:underline;text-underline-offset:3px}
+.tr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
+.tr-card{background:#fff;border:1px solid #f1e1c9;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 40px -34px rgba(138,74,0,.55)}
+.tr-pic{position:relative;aspect-ratio:16/10;background:linear-gradient(135deg,#fff1de,#ffe7cc);display:grid;place-items:center}
+.tr-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tr-noimg{width:70px;height:70px;border-radius:50% 50% 12px 12px;background:#fff;display:grid;place-items:center;color:#a85600;box-shadow:0 10px 24px -14px rgba(138,74,0,.6)}
+.tr-scope{position:absolute;top:12px;inset-inline-start:12px;background:#fff;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700}
+.tr-fav{position:absolute;top:10px;inset-inline-end:10px;width:42px;height:42px;border-radius:50%;background:#fff;display:grid;place-items:center;color:#a85600;box-shadow:0 6px 16px -8px rgba(0,0,0,.4)}
+.tr-fav.on{background:var(--orange);color:#000}
+.tr-body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px;flex:1}
+.tr-body h3{font-size:20px}
+.tr-body>p{color:var(--ink70);font-size:15.5px}
+.tr-body dl{margin:0;display:grid;gap:4px;font-size:14.5px}
+.tr-body dl div{display:flex;gap:8px}
+.tr-body dt{color:var(--ink55);min-width:70px}
+.tr-body dd{margin:0;font-weight:600}
+.tr-more summary{cursor:pointer;font-weight:700;font-size:14.5px;min-height:34px}
+.tr-more ul{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:4px;font-size:14.5px}
+.tr-more li{display:flex;gap:6px;align-items:flex-start}
+.tr-body .btn{margin-top:auto}
+.tr-custom .two{align-items:start}
+.tr-form{display:grid;gap:12px;margin-top:18px}
+.tr-form label{display:grid;gap:6px;font-weight:600;font-size:15px}
+.tr-form input,.tr-form select{min-height:48px;border:1.5px solid #e2cca9;border-radius:12px;padding:8px 12px;font:inherit;background:#fff;width:100%}
+.tr-form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:560px){.tr-search{min-width:0;width:100%}.tr-form-row{grid-template-columns:1fr}}
+
+/* ================= السياحة 2027: واجهة فيديو + لوحة رحلات + تذاكر صعود ================= */
+/* الواجهة: فيديو البحر الحقيقي ملء الشاشة */
+.page .phero.trh{min-height:min(100vh,900px);padding:140px 0 190px}
+.trh-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-3}
+.trh-veil{background:radial-gradient(55% 70% at 22% 48%,rgba(238,148,33,.22),transparent 65%),linear-gradient(90deg,rgba(20,12,5,.35) 0%,rgba(20,12,5,.55) 45%,rgba(20,12,5,.82) 100%),linear-gradient(180deg,rgba(20,12,5,.55) 0%,transparent 30%,transparent 62%,rgba(20,12,5,.95) 100%)}
+.trh-in{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;width:min(1240px,100% - 40px)}
+.trh-copy h1{max-width:12ch}
+.trh-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.trh-sound{position:absolute;inset-inline-end:auto;left:24px;bottom:104px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.4);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:2}
+.trh-sound:hover{background:rgba(255,255,255,.26)}
+/* شريط أسماء الوجهات الكبير في أسفل الواجهة */
+.trh-marquee{position:absolute;left:0;right:0;bottom:18px;overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.trh-marquee>div{display:flex;width:max-content;animation:trh-mq 60s linear infinite}
+.trh-marquee span{display:flex}
+.trh-marquee em{font-style:normal;display:inline-flex;align-items:center;gap:34px;padding-inline-end:34px;font-size:clamp(40px,5.4vw,78px);font-weight:700;line-height:1.5;color:transparent;-webkit-text-stroke:1.2px rgba(239,200,125,.55);white-space:nowrap}
+.trh-marquee em .ic{color:#EE9421;-webkit-text-stroke:0;opacity:.85}
+@keyframes trh-mq{to{transform:translateX(50%)}}
+
+/* لوحة الرحلات (زي لوحة المغادرة في المطار) */
+.trb{position:relative;padding:22px 20px 18px;border-radius:24px;background:linear-gradient(180deg,rgba(26,17,8,.82),rgba(15,10,5,.88));border:1px solid rgba(239,200,125,.32);box-shadow:0 40px 80px -30px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,231,204,.12);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#FFE7CC}
+.trb::before{content:'';position:absolute;inset:-1px;border-radius:inherit;padding:1px;background:linear-gradient(140deg,#EFC87D,transparent 35%,transparent 65%,#EE9421);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.trb-head{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700;font-size:16px;color:#EFC87D;padding:0 6px 14px;border-bottom:1px dashed rgba(239,200,125,.3)}
+.trb-head span{display:inline-flex;align-items:center;gap:8px}
+.trb-live{font-size:13.5px;color:#fff1dc;font-weight:600}
+.trb-live i{width:9px;height:9px;border-radius:50%;background:#EE9421;box-shadow:0 0 0 0 rgba(238,148,33,.7);animation:trb-ping 1.8s infinite}
+@keyframes trb-ping{70%{box-shadow:0 0 0 10px rgba(238,148,33,0)}100%{box-shadow:0 0 0 0 rgba(238,148,33,0)}}
+.trb-cols,.trb-rows button{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:10px;align-items:center}
+.trb-cols{padding:12px 16px 6px;font-size:12.5px;color:rgba(255,231,204,.55);font-weight:600}
+.trb-rows{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.trb-rows button{width:100%;min-height:50px;padding:8px 16px;border-radius:12px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.06);color:#fff1dc;font:inherit;font-size:14.5px;text-align:start;cursor:pointer;transition:background .35s,transform .35s,color .35s,box-shadow .35s}
+.trb-rows button:hover{background:rgba(239,200,125,.14)}
+.trb-rows b{font-size:17px;color:#fff}
+.trb-flip{display:block;position:relative;perspective:400px}
+.trb-rows li.on button{background:linear-gradient(100deg,#EFC87D,#EE9421);color:#000;transform:scale(1.025);box-shadow:0 14px 30px -14px rgba(238,148,33,.9)}
+.trb-rows li.on b{color:#000}
+.trb-rows li.on .trb-flip b{display:inline-block;transform-origin:50% 0;animation:trb-flip .6s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes trb-flip{from{transform:rotateX(-95deg);opacity:0}to{transform:none;opacity:1}}
+.trb-foot{display:flex;align-items:center;gap:8px;margin:14px 6px 0;font-size:13.5px;color:rgba(255,231,204,.75)}
+.trb-foot .ic{color:#EFC87D}
+html.wv .trb{animation:trb-in 1.1s .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes trb-in{from{opacity:0;transform:translateY(40px) rotateX(14deg)}to{opacity:1;transform:none}}
+html.door .trb{animation-play-state:paused}
+
+/* تذكرة الصعود */
+.tr .tr-grid{grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:26px}
+.tr-card.bp{border:0;background:none;box-shadow:none;overflow:visible;filter:drop-shadow(0 26px 30px rgba(138,74,0,.2));transition:filter .4s}
+.tr-card.bp:hover{filter:drop-shadow(0 34px 40px rgba(138,74,0,.32))}
+.bp-top{aspect-ratio:auto;min-height:214px;display:flex;flex-direction:column;justify-content:flex-end;place-items:initial;padding:64px 20px 22px;border-radius:22px 22px 0 0;overflow:hidden;isolation:isolate}
+.bp-dark .bp-top{background:radial-gradient(80% 90% at 85% 0%,rgba(238,148,33,.35),transparent 60%),linear-gradient(160deg,#2a1c0e,#120c06);color:#FFE7CC}
+.bp-gold .bp-top{background:radial-gradient(70% 80% at 15% 0%,rgba(255,255,255,.55),transparent 60%),linear-gradient(150deg,#f6d79b,#EFC87D 40%,#EE9421);color:#000}
+.bp-top:has(img){background:#120c06;color:#fff}
+.bp-top:has(img)::before{content:'';position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(15,9,4,.85))}
+.bp-top img{z-index:-1;transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.tr-card.bp:hover .bp-top img{transform:scale(1.07)}
+.bp-top::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.28) 48%,transparent 60%);transform:translateX(120%);transition:transform 1s cubic-bezier(.2,.8,.2,1)}
+.tr-card.bp:hover .bp-top::after{transform:translateX(-120%)}
+.bp-mark{position:absolute;inset-inline-start:-18px;top:30px;opacity:.13;transform:rotate(-14deg);pointer-events:none;transition:transform 1s cubic-bezier(.2,.8,.2,1)}
+.tr-card.bp:hover .bp-mark{transform:rotate(0) scale(1.08)}
+.bp-gold .bp-mark{opacity:.16}
+.bp-top .tr-scope,.bp-top .tr-fav{z-index:2}
+.bp-dark .tr-scope{background:rgba(239,200,125,.16);color:#EFC87D;border:1px solid rgba(239,200,125,.4)}
+.bp-gold .tr-scope{background:rgba(0,0,0,.85);color:#FFE7CC}
+.bp-route{position:relative;z-index:2;display:grid;grid-template-columns:auto 1fr auto;align-items:end;gap:12px}
+.bp-route small{display:block;font-size:12.5px;opacity:.72;font-weight:600}
+.bp-from b{font-size:15px;font-weight:700}
+.bp-to{text-align:end}
+.bp-to b{display:block;font-size:clamp(24px,2.2vw,30px);line-height:1.25;font-weight:700}
+.bp-dark .bp-to b{background:linear-gradient(90deg,#fff,#EFC87D);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.12em}
+.bp-line{position:relative;height:22px;margin-bottom:8px;display:block}
+.bp-line i{position:absolute;inset:50% 0 auto;border-top:2px dashed currentColor;opacity:.45}
+.bp-line .ic{position:absolute;top:50%;right:0;translate:0 -50%;transform:scaleX(-1);transition:right 1.4s cubic-bezier(.5,0,.2,1)}
+.tr-card.bp:hover .bp-line .ic,.lt .bp-line .ic{right:calc(100% - 18px)}
+.bp-cut{position:relative;height:0;margin:0 18px;border-top:2px dashed #e7d2b2;z-index:2}
+.bp-cut::before,.bp-cut::after{content:'';position:absolute;top:-14px;width:28px;height:28px;border-radius:50%;background:var(--bp-bg,#fff)}
+.bp-cut::before{right:-32px}
+.bp-cut::after{left:-32px}
+.bp-body{background:#fff;border-radius:0 0 22px 22px;padding:18px 20px 20px;gap:14px}
+.bp-body>p{min-height:1.6em}
+.bp-fields{display:grid!important;margin:0;grid-template-columns:repeat(3,1fr)!important;gap:10px!important;padding:12px 0;border-block:1px solid #f3e6d3}
+.bp-fields div{display:grid!important;gap:2px!important}
+.bp-fields dt{min-width:0!important;font-size:12.5px;color:var(--ink55)}
+.bp-fields dd{font-size:14.5px;font-weight:700}
+.bp-foot{display:flex;align-items:center;gap:14px;margin-top:auto}
+.bp-foot .btn{flex:1;margin:0!important}
+.bp-code{display:flex;align-items:stretch;gap:2px;height:40px;opacity:.85}
+.bp-code i{display:block;width:calc(var(--w) * 1px);background:#1a120b;border-radius:1px}
+html.wv .tr-card.bp{animation:bp-in .9s calc(var(--i) * 90ms) cubic-bezier(.2,.8,.2,1) both}
+@keyframes bp-in{from{opacity:0;translate:0 36px;rotate:-1.5deg}to{opacity:1;translate:none;rotate:none}}
+
+/* رحلتك في أربع خطوات */
+.sec.trw{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(50% 60% at 80% 0%,rgba(238,148,33,.18),transparent 70%),radial-gradient(40% 60% at 10% 100%,rgba(239,200,125,.12),transparent 70%),#160f08;color:#FFE7CC}
+.trw .sec-head h2{color:#fff}
+.trw .sec-head p{color:rgba(255,231,204,.78)}
+.trw-steps{list-style:none;margin:46px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:26px;position:relative}
+.trw-steps::before{content:'';position:absolute;top:44px;right:12.5%;left:12.5%;height:2px;background:linear-gradient(90deg,#EE9421,#EFC87D);transform-origin:right;opacity:.9}
+.trw-steps li{position:relative;text-align:center;padding:0 6px}
+.trw-ic{position:relative;z-index:1;width:90px;height:90px;margin:0 auto 22px;border-radius:50%;display:grid;place-items:center;color:#EFC87D;background:radial-gradient(circle at 50% 30%,#3a2612,#160f08 70%);border:1.5px solid rgba(239,200,125,.55);box-shadow:0 0 0 8px rgba(22,15,8,1),0 0 40px -6px rgba(238,148,33,.55);transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s}
+.trw-ic b{position:absolute;top:-4px;inset-inline-end:-4px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#EFC87D,#EE9421);color:#000;font-size:15px}
+.trw-steps li:hover .trw-ic{transform:translateY(-6px) rotate(-6deg);box-shadow:0 0 0 8px rgba(22,15,8,1),0 0 60px -2px rgba(238,148,33,.85)}
+.trw-steps h3{color:#fff;font-size:21px;margin-bottom:8px}
+.trw-steps p{color:rgba(255,231,204,.75);font-size:15.5px;line-height:1.8;max-width:260px;margin-inline:auto}
+@supports (animation-timeline:view()){
+  html.wv .trw-steps::before{animation:trw-line linear both;animation-timeline:view();animation-range:entry 40% cover 50%}
+  html.wv .trw-steps li{animation:trw-li linear both;animation-timeline:view();animation-range:entry calc(20% + var(--k) * 8%) cover calc(36% + var(--k) * 6%)}
+  @keyframes trw-line{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  @keyframes trw-li{from{opacity:0;transform:translateY(40px) scale(.92)}to{opacity:1;transform:none}}
+}
+
+/* التذكرة الحية جنب النموذج */
+.tr-custom{--bp-bg:#FFE7CC}
+.tr-side{display:grid;gap:22px}
+.lt{filter:drop-shadow(0 26px 34px rgba(138,74,0,.25))}
+.lt-top{position:relative;overflow:hidden;padding:20px 22px 24px;border-radius:22px 22px 0 0;background:radial-gradient(70% 90% at 85% 0%,rgba(238,148,33,.38),transparent 60%),linear-gradient(160deg,#2a1c0e,#120c06);color:#FFE7CC}
+.lt-brand{display:flex;align-items:center;gap:10px;font-weight:700;color:#EFC87D;font-size:15px;margin-bottom:26px}
+.lt-brand img{width:34px;height:34px;border-radius:50%;background:#fff;padding:3px;object-fit:contain}
+.lt-route .bp-to b{background:linear-gradient(90deg,#fff,#EFC87D);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.12em}
+.lt-fields{margin:0;padding:16px 22px!important;background:#fff;border-radius:0 0 22px 22px;border:0!important;grid-template-columns:repeat(4,1fr)!important}
+.lt-pop{animation:lt-pop .5s cubic-bezier(.3,1.5,.5,1)}
+@keyframes lt-pop{from{transform:translateY(8px) scale(.9);opacity:.2}to{transform:none;opacity:1}}
+
+@media (max-width:980px){
+  .trh-in{grid-template-columns:1fr;gap:36px}
+  .trw-steps{grid-template-columns:1fr 1fr;row-gap:40px}
+  .trw-steps::before{display:none}
+}
+@media (max-width:560px){
+  .page .phero.trh{padding:120px 0 150px}
+  .trb{padding:16px 12px 14px}
+  .trb-cols,.trb-rows button{grid-template-columns:1.4fr 1fr;}
+  .trb-cols span:last-child,.trb-rows button span:last-child{display:none}
+  .trw-steps{grid-template-columns:1fr}
+  .lt-fields{grid-template-columns:1fr 1fr!important}
+  .trh-sound{bottom:84px}
+}
+@media (prefers-reduced-motion:reduce){
+  .trh-marquee>div,.trb-live i,.trb-rows li.on .trb-flip b,html.wv .trb,html.wv .tr-card.bp,.lt-pop{animation:none!important}
+}
+.bp-gold .bp-route b{color:#000}
+.bp-dark .bp-from b,.lt .bp-from b{color:#FFE7CC}
+.bp-foot .btn{font-size:15px;padding-inline:12px;gap:6px;white-space:nowrap;min-width:0}
+.bp-code{flex:none}

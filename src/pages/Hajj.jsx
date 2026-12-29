@@ -1,8 +1,10 @@
-import {SacredHero,TripCare,TripMemories} from './Experience';
+import {SacredHero,TripMemories} from './Experience';
+import { Planner } from './Planner';
+import { QuickNav, TrainPart, TeamRoles, MadinahLink } from './ProgramParts';
 import { T, R, Pic, Sec, Add, rowsOf, at, pathOf } from '../editable';
 import { PublishedSections } from './PublishedContent';
 import React, { useEffect, useRef, useState } from 'react';
-import { Arch, Icon, PageHero, Ticks, waLink, Counter, Talbiyah, useInView } from '../ui';
+import { Arch, Icon, PageHero, Ticks, waLink, Counter, useInView } from '../ui';
 import { real } from '../real-media';
 import { ArafahCountdown } from './Wow';
 import { ScrollTimeline } from './Timeline';
@@ -38,7 +40,7 @@ function HajjImpact() {
         </div>
         <div className="impact-grid">
           {rowsOf('hajj-impact', impact).map((s) => (
-            <div key={s.id} {...at(s)} className="impact-n"><Counter to={s.n} suffix={s.suffix} /><span><R o={s} f="label" /></span></div>
+            <div key={s.id} {...at(s)} className="impact-n"><Counter to={s.n} suffix={s.suffix} plain={/ترخيص/.test(s.label)} /><span><R o={s} f="label" /></span></div>
           ))}
         </div>
         <Add to="lists.hajj-impact" label="رقم" />
@@ -51,64 +53,48 @@ function HajjImpact() {
 const effort = [
   { when: 'قبل الموسم بأشهر', t: 'نبدأ بأوراقك', d: 'نجمع المستندات ونراجعها معك مبكرًا، حتى لا يؤخرك نقص ورقة في آخر لحظة.', icon: 'id', img: img.passport },
   { when: 'مع فتح التسجيل', t: 'التأشيرة والتصاريح', d: 'نتابع إجراءات التأشيرة وتصريح الحج مع الجهات المختصة خطوة بخطوة، ونطمئنك بكل جديد.', icon: 'shield', img: real('p1-04.jpg') },
-  { when: 'قبل السفر بأسابيع', t: 'السكن والمخيمات', d: 'نؤكد فندقك في مكة ومكانك في مخيمات المشاعر بحسب باقتك، وتعرف التفاصيل قبل أن تسافر.', icon: 'hotel', img: img.roomKaaba },
+  { when: 'قبل السفر بأسابيع', t: 'السكن والمخيمات', d: 'نؤكد فندقك في مكة ومكانك في مخيمات المشاعر بحسب باقتك، وتعرف التفاصيل قبل أن تسافر.', icon: 'hotel', img: img.roomView },
   { when: 'قبل السفر بأيام', t: 'لقاء التهيئة', d: 'نشرح المناسك يومًا بيوم وما تحمله في حقيبتك، وتتعرف على مشرف مجموعتك قبل الرحلة.', icon: 'users', img: img.quranCourt },
   { when: 'يوم السفر', t: 'من المطار إلى الفندق', d: 'فريقنا معك في مطار القاهرة، ويستقبلك فريق آخر عند الوصول وينقلك إلى فندقك.', icon: 'plane', img: real('september.jpg') },
   { when: 'من 8 إلى 13 ذي الحجة', t: 'أيام المشاعر', d: 'تحرك مجدول بين منى وعرفات ومزدلفة، ومشرف لا يغادر المجموعة، ورقم طوارئ يرد في أي ساعة.', icon: 'star', img: img.arafatRock },
   { when: 'حتى تصل بيتك', t: 'طواف الوداع والعودة', d: 'نرتب طواف الوداع والانتقال إلى المطار، ونتابعك حتى تصل إلى أهلك بالسلامة.', icon: 'kaaba', img: img.wing },
 ];
+// كان تمرير أفقي مثبت يمسك السكرول؛ بقى شريط عادي بالسحب أو بالأسهم، والصفحة تنزل طبيعي
 function HajjEffort() {
-  const sec = useRef(null), track = useRef(null);
-  const [p, setP] = useState(0);
-  const [pin, setPin] = useState(false);
-  const [shift, setShift] = useState(0);
-  useEffect(() => {
-    const mq = matchMedia('(min-width: 900px) and (prefers-reduced-motion: no-preference)');
-    const measure = () => {
-      const t = track.current; if (!t) return;
-      const ok = mq.matches;
-      setPin(ok);
-      setShift(ok ? Math.max(0, t.scrollWidth - t.parentElement.clientWidth) : 0);
-    };
-    const onScroll = () => {
-      const el = sec.current; if (!el) return;
-      const r = el.getBoundingClientRect(), run = el.offsetHeight - innerHeight;
-      setP(run > 0 ? Math.min(1, Math.max(0, -r.top / run)) : 0);
-    };
-    measure(); onScroll();
-    addEventListener('resize', measure); addEventListener('scroll', onScroll, { passive: true }); mq.addEventListener?.('change', measure);
-    return () => { removeEventListener('resize', measure); removeEventListener('scroll', onScroll); mq.removeEventListener?.('change', measure); };
-  }, []);
+  const track = useRef(null);
+  const [edge, setEdge] = useState({ start: true, end: false });
   const rows = rowsOf('hajj-effort', effort);
-  const act = Math.min(rows.length - 1, Math.floor(p * rows.length));
+  const check = () => { const t = track.current; if (!t) return; const x = Math.abs(t.scrollLeft), max = t.scrollWidth - t.clientWidth - 2; setEdge({ start: x < 2, end: x >= max }); };
+  useEffect(() => { check(); addEventListener('resize', check); return () => removeEventListener('resize', check); }, []);
+  const move = dir => { const t = track.current; if (!t) return; const card = t.querySelector('.effort-card'); const step = (card?.offsetWidth || 300) + 20; t.scrollBy({ left: dir * -step, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
   return (
-    <Sec k="hajj-effort" className={'effort' + (pin ? ' pinned' : '')}>
-      <div ref={sec} className="effort-run" style={pin ? { height: `calc(100vh + ${shift}px)` } : undefined}>
-        <div className="effort-pin">
-          <div className="wrap effort-head">
-            <div>
-              <h2><T>جهد لا تراه، وراحة تشعر بها</T></h2>
-              <p><T>قبل أن تصل إلى منى بشهور يبدأ عملنا. هذه المحطات التي يمر بها فريقنا من أجلك، واحدة بعد الأخرى.</T></p>
-            </div>
-            <div className="effort-meter" aria-hidden="true"><b>{String(pin ? act + 1 : rows.length).padStart(2, '0')}</b><span>/ {String(rows.length).padStart(2, '0')}</span></div>
+    <Sec k="hajj-effort" className="effort" id="prep" tabIndex={-1}>
+      <div className="effort-pin">
+        <div className="wrap effort-head">
+          <div>
+            <h2><T>جهد لا تراه، وراحة تشعر بها</T></h2>
+            <p><T>قبل أن تصل إلى منى بشهور يبدأ عملنا. هذه المحطات التي يمر بها فريقنا من أجلك، واحدة بعد الأخرى.</T></p>
           </div>
-          <div className="effort-view">
-            <div className="effort-rail" aria-hidden="true"><i style={{ transform: `scaleX(${pin ? p : 1})` }} /></div>
-            <ol className="effort-track" ref={track} style={pin ? { transform: `translate3d(${p * shift}px,0,0)` } : undefined}>
-              {rows.map((x, k) => (
-                <li key={x.id} {...at(x)} className={'effort-card' + (!pin || k <= act ? ' lit' : '')}>
-                  <div className="effort-img"><Pic src={x.img} p={pathOf(x, 'img')} alt="" loading="lazy" /><span className="effort-k">{k + 1}</span></div>
-                  <div className="effort-body">
-                    <small><Icon name={x.icon || 'star'} size={16} /><R o={x} f="when" /></small>
-                    <h3><R o={x} f="t" /></h3>
-                    <p><R o={x} f="d" /></p>
-                  </div>
-                </li>
-              ))}
-            </ol>
+          <div className="jt-arrows effort-arrows">
+            <button type="button" onClick={() => move(-1)} disabled={edge.start} aria-label="المحطة السابقة"><Icon name="arrow" size={20} className="flip" /></button>
+            <button type="button" onClick={() => move(1)} disabled={edge.end} aria-label="المحطة التالية"><Icon name="arrow" size={20} /></button>
           </div>
-          <div className="wrap"><Add to="lists.hajj-effort" label="محطة" /></div>
         </div>
+        <div className="effort-view">
+          <ol className="effort-track" ref={track} onScroll={check}>
+            {rows.map((x, k) => (
+              <li key={x.id} {...at(x)} className="effort-card lit">
+                <div className="effort-img"><Pic src={x.img} p={pathOf(x, 'img')} alt="" loading="lazy" /><span className="effort-k">{k + 1}</span></div>
+                <div className="effort-body">
+                  <small><Icon name={x.icon || 'star'} size={16} /><R o={x} f="when" /></small>
+                  <h3><R o={x} f="t" /></h3>
+                  <p><R o={x} f="d" /></p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div className="wrap"><Add to="lists.hajj-effort" label="محطة" /></div>
       </div>
     </Sec>
   );
@@ -182,21 +168,48 @@ function MashaerMap() {
   );
 }
 
+/* ---------- مخيمات منى وعرفات: بدون تفاصيل غير مؤكدة ---------- */
+const camps = [
+  { t: 'مخيمات منى', d: 'تقيم في منى أيام التروية والتشريق داخل المخيم المخصص لمجموعتك. موقع المخيم وفئته يحددهما تنظيم الجهات الرسمية للحج حسب الباقة.', ic: 'moon' },
+  { t: 'مخيم عرفات', d: 'يوم عرفة في المخيم المخصص للمجموعة، مع المرشد الديني والمشرف، حتى الانصراف إلى مزدلفة بعد الغروب.', ic: 'star' },
+  { t: 'ما نؤكده لك قبل السفر', d: 'فئة المخيم ونوع الإقامة والخدمات المشمولة تُكتب في عرض البرنامج، فتعرفها قبل الدفع ولا تُفاجأ بشيء هناك.', ic: 'check' },
+];
+function HajjCamps() {
+  return (
+    <Sec k="hajj-camps" className="sec prog-camps" id="camps" tabIndex={-1}>
+      <div className="wrap">
+        <div className="sec-head"><span className="kicker"><T>المشاعر المقدسة</T></span><h2><T>مخيمات منى وعرفات</T></h2><p><T>نوضح لك ما يخص المخيمات كما هو مؤكد في برنامجك، دون وعود لا نملك تأكيدها قبل توزيع الجهات الرسمية.</T></p></div>
+        <div className="cards3">
+          {rowsOf('hajj-camps', camps).map(x => <article key={x.id} {...at(x)} className="card-s"><span className="ic-b"><Icon name={x.ic || 'star'} size={22} /></span><h3><R o={x} f="t" /></h3><p><R o={x} f="d" /></p></article>)}
+        </div>
+        <Add to="lists.hajj-camps" label="بطاقة" />
+      </div>
+    </Sec>
+  );
+}
+
 export default function Hajj() {
   return (
     <>
-      <SacredHero kind="hajj"/><Talbiyah/><HajjImpact/><TripCare kind="hajj"/>
+      <SacredHero kind="hajj"/>
+      <QuickNav items={[['planner', 'صمّم رحلة حجك', 'edit'], ['prep', 'التحضير', 'id'], ['days', 'مراحل الحج', 'calendar'], ['mashaer', 'التنقل بين المشاعر', 'bus'], ['camps', 'مخيمات منى وعرفات', 'moon'], ['team', 'المشرف والمرشد', 'users'], ['stay', 'الإقامة والخدمات', 'hotel'], ['videos', 'فيديوهات', 'play'], ['madinah-link', 'مزارات المدينة', 'star']]} />
+      <HajjImpact/>
       <PublishedSections filter={["hajj"]} />
+      <Planner kind="hajj" k="hajj-planner" source="hajj-designer" />
       <HajjEffort/>
       <ArafahCountdown/>
 
-      <Sec k="hajj-2" className="sec">
+      <Sec k="hajj-2" className="sec" id="days" tabIndex={-1}>
         <div className="wrap">
-          <div className="sec-head"><h2><T>أيام الحج، يومًا بيوم</T></h2><p><T>انزل بالصفحة لتتبع مسار الحاج من منى إلى طواف الوداع.</T></p></div>
+          <div className="sec-head"><h2><T>أيام الحج، يومًا بيوم</T></h2><p><T>مسار الحاج من منى إلى طواف الوداع.</T></p></div>
           <ScrollTimeline items={rowsOf('hajj-days', days)} add="lists.hajj-days" />
           <small className="note c"><T>المحتوى للتعريف العام، وليس فتوى. يُرجع لأهل العلم والجهة المنظمة في التفاصيل.</T></small>
         </div>
       </Sec>
+
+      <div id="mashaer" tabIndex={-1}><MashaerMap /></div>
+      <HajjCamps />
+      <TeamRoles kind="hajj" />
 
       <Sec k="hajj-3" className="sec sand crowd">
         <div className="wrap">
@@ -209,9 +222,7 @@ export default function Hajj() {
         </div>
       </Sec>
 
-      <MashaerMap />
-
-      <Sec k="hajj-4" className="sec sand">
+      <Sec k="hajj-4" className="sec" id="stay" tabIndex={-1}>
         <div className="wrap two">
           <Arch src={img.namira} ratio="3 / 3.6" className="side-arch" />
           <div>
@@ -219,11 +230,15 @@ export default function Hajj() {
             <Ticks k="hajj-ticks1" items={ticks1} />
             <div className="hero-cta">
               <a className="btn btn-gold lg" href={waLink('السلام عليكم، أرغب في الاستفسار عن برامج الحج.')} target="_blank" rel="noreferrer"><Icon name="whatsapp" /> <T>اسأل عن مقاعد الحج</T></a>
-              <a className="btn btn-dark lg" href="#/guide"><T>قائمة التجهيز</T></a>
+              <a className="btn btn-dark lg" href="#/guide?tab=checklist"><T>قائمة التجهيز</T></a>
             </div>
           </div>
         </div>
       </Sec>
+
+      <TrainPart kind="hajj" />
+      <div id="videos" tabIndex={-1}><TripMemories kind="hajj"/></div>
+      <MadinahLink k="hajj-madinah-link" />
     </>
   );
 }

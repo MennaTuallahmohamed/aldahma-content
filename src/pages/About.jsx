@@ -1,8 +1,12 @@
-import { T, E, R, Pic, Sec, Add, useMedia, list, rowsOf, at, pathOf } from '../editable';
+import { T, TCount, E, R, Pic, Sec, Add, useMedia, list, rowsOf, at, pathOf } from '../editable';
+import { pilgrimCount } from '../day/model.js';
 import { content, resolveMedia } from '../content';
 import React, { useEffect, useRef, useState } from 'react';
 import { Arch, Icon, Counter, Ticks, InquiryForm, Talbiyah, HadithBand, waLink, useInView } from '../ui';
 import { brand, img, video, stats } from '../data';
+import { Branches } from './Inner';
+import { real } from '../real-media';
+import '../about-crew.css';
 
 /* ---------- 1) الهيرو: نافذة حية على الحرم ---------- */
 function Hero() {
@@ -20,7 +24,7 @@ function Hero() {
           <p className="ab-sub"><E p={base + 'lead'}>{hero.lead}</E></p>
           <div className="hero-cta">
             <a className="btn btn-gold lg" href={waLink('السلام عليكم، أرغب في حجز مقعد في رحلة عمرة أو حج.')} target="_blank" rel="noreferrer"><Icon name="whatsapp" /> <E p={base + 'cta'}>{hero.cta}</E></a>
-            <a className="btn btn-ghost lg" href="#ab-scenes" onClick={(e) => { e.preventDefault(); document.getElementById('ab-scenes').scrollIntoView({ behavior: 'smooth' }); }}><T>عِش الرحلة معنا</T></a>
+            <a className="btn btn-ghost lg" href="#ab-story" onClick={(e) => { e.preventDefault(); document.getElementById('ab-story')?.scrollIntoView({ behavior: 'smooth' }); }}><T>تعرّف علينا</T></a>
           </div>
         </div>
         <div className="ab-hero-win">
@@ -39,10 +43,11 @@ const quick = ['نوضح لك ما يشمله البرنامج قبل أن تح�
 const early = ['فنادق أقرب إلى الحرم قبل أن تمتلئ', 'مواعيد طيران أنسب وأسعار أهدأ', 'وقت كافٍ لتجهيز التأشيرة والأوراق', 'راحة بال قبل السفر بأسابيع'];
 function Story() {
   return (
-    <Sec k="about-2" className="sec">
+    <Sec k="about-2" className="sec" id="ab-story">
       <div className="wrap ab-story">
         <div>
           <h2><T>شرف نحمله، وأمانة نؤديها</T></h2>
+          <p className="para ab-brief"><TCount n={pilgrimCount(content.home.stats)}>الدهمة للسياحة: أكثر من 17 عامًا من الخبرة في تنظيم رحلات الحج والعمرة والسياحة الدينية، وخدمة أكثر من 50,000 حاج ومعتمر.</TCount></p>
           <p className="para"><T>الدهمة للسياحة شركة مرخصة برقم</T> <T force s="company">{brand.license}</T> <T>من الفئة (</T><T s="company">{brand.licenseClass}</T><T>)، تخصصت في رحلات الحج والعمرة، وتقدم إلى جانبها السياحة الداخلية والخارجية وحجز الطيران والفنادق والنقل.</T></p>
           <p className="para"><T>نؤمن أن خدمة ضيف الرحمن شرف قبل أن تكون عملًا. لذلك نختار الفندق والرحلة والنقل بأنفسنا، ونُرفق بكل مجموعة مرشدًا دينيًا ومشرفًا إداريًا، ونبقى على الهاتف قبل السفر وأثناءه وبعده.</T></p>
           <Ticks k="about-quick" className="ab-quick" items={quick} />
@@ -166,8 +171,6 @@ function Promises() {
 
 /* ---------- 5) الحجز المبكر + النموذج ---------- */
 function Book() {
-  const [now] = useState(Date.now());
-  const days = Math.max(0, Math.ceil((new Date('2027-02-08T00:00:00').getTime() - now) / 864e5));
   return (
     <Sec k="about-6" className="ab-book">
       <Pic className="ab-book-bg" src={img.roomView} alt="" />
@@ -175,7 +178,6 @@ function Book() {
       <div className="wrap ab-book-in">
         <div className="ab-book-copy">
           <h2><T>مقعدك في الرحلة القادمة ينتظرك</T></h2>
-          {days > 0 && <p className="ab-days"><Counter to={days} /> <span><T>يوم تقريبًا على رمضان</T></span></p>}
           <p className="lead"><T>كلما حجزت مبكرًا اتسعت اختياراتك. هذا ما يمنحك الحجز المبكر:</T></p>
           <Ticks k="about-early" className="ticks light" items={early} />
           <a className="btn btn-gold lg" href={waLink('السلام عليكم، أرغب في حجز مقعد مبكر.')} target="_blank" rel="noreferrer"><Icon name="whatsapp" /> <T>احجز مقعدًا مبكرًا</T></a>
@@ -186,22 +188,38 @@ function Book() {
   );
 }
 
+/* ---------- الرؤية والرسالة (نص مبدئي قابل للتعديل من لوحة مريم، ويحتاج اعتماد الإدارة) ---------- */
+const vision = [
+  { icon: 'star', t: 'رؤيتنا', d: 'أن نكون الاختيار الأول للأسرة المصرية في رحلات الحج والعمرة، بخدمة صادقة تليق بضيوف الرحمن.' },
+  { icon: 'compass', t: 'رسالتنا', d: 'نرتب رحلة العبادة بكل تفاصيلها: برنامج واضح قبل الحجز، وإقامة مختارة، ومرافقة دينية وإدارية، ومتابعة حتى العودة.' },
+  { icon: 'heart', t: 'شعارنا', d: '«صدق نرتقي به»: نقول لك ما نستطيع تنفيذه فعلًا، ونلتزم به.' },
+];
+function Vision() {
+  return (
+    <Sec k="about-vision" className="sec ab-vision">
+      <div className="wrap">
+        <div className="cards3">{rowsOf('about-vision', vision).map(x => <article key={x.id} {...at(x)} className="card-s"><span className="ic-b"><Icon name={x.icon || 'star'} size={22} /></span><h3><R o={x} f="t" /></h3><p><R o={x} f="d" /></p></article>)}</div>
+      </div>
+    </Sec>
+  );
+}
+
 export default function About() {
   return (
     <>
       <Hero />
-      <Talbiyah />
       <Story />
-      <Bridge />
-      <Scenes />
-      <HadithBand />
-      <Sec k="about-7" className="sec dark">
-        <div className="pattern bg-pattern" />
-        <div className="wrap facts-in on-dark">
-          {list('home.stats', content.home.stats).map((s) => <div key={s.id} {...at(s)} className="fact"><Counter to={s.n} suffix={s.suffix} /><span><R o={s} f="label" /></span></div>)}
+      {/* نفس أرقام اللوحة، بس كسطور جنب صورة حقيقية للفريق، مش نفس شكل الرئيسية */}
+      <Sec k="about-7" className="ab-crew">
+        <Pic src={real('p4-08.jpg')} alt="مشرف الدهمة يرافق أحد ضيوف الرحلة" loading="lazy" decoding="async" />
+        <div>
+          <h2><T>معك على الأرض، لا على الهاتف فقط</T></h2>
+          <ul>{list('home.stats', content.home.stats).map((s) => <li key={s.id} {...at(s)}><b dir="ltr">{/ترخيص/.test(s.label) ? s.n : Number(s.n).toLocaleString('en-US')}{s.suffix}</b><span><R o={s} f="label" /></span></li>)}</ul>
         </div>
       </Sec>
+      <Vision />
       <Promises />
+      <Branches />
       <Book />
     </>
   );

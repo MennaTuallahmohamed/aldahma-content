@@ -1,0 +1,76 @@
+/* خدمات الرحلة وهي شغالة: مصمم للموبايل الأول، وعلى الكمبيوتر الفيديو جنب الخطوات */
+html body .lv{padding-block:clamp(48px,5vw,76px);background:#000;color:#fff;scroll-margin-top:0}.lv:focus{outline:none}
+.lv :is(button,a):focus-visible{outline:3px solid var(--c-orange);outline-offset:3px}
+html body .lv .lv-head h2{font-size:var(--t-h2);line-height:1.3;color:#fff;text-wrap:balance}
+html body .lv .lv-head p{margin-top:8px;font-size:17px;line-height:1.75;color:var(--c-cream)}
+.lv-tabs{display:flex;gap:8px;margin:22px calc(50% - 50vw) 0;padding:6px max(18px,calc((100vw - 1240px)/2));overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;scroll-margin-top:72px}.lv-tabs::-webkit-scrollbar{display:none}
+.lv-tabs button{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 18px;border-radius:var(--r-s);background:#1c150d;color:#fff;font:inherit;font-size:16px;font-weight:600;transition:background-color .3s,color .3s}
+.lv-tabs .ic{color:var(--c-orange);transition:color .3s}
+.lv-tabs [aria-selected=true]{background:var(--c-orange);color:#000}.lv-tabs [aria-selected=true] .ic{color:#000}
+
+.lv-stage{--p:0;--b:0}
+.lv-media{position:relative;margin:12px calc(50% - 50vw) 0;height:clamp(220px,38svh,340px);overflow:hidden;background:#1c150d;touch-action:pan-y pinch-zoom}
+.lv-pic,.lv-pic :is(img,video){position:absolute;inset:0;width:100%;height:100%}
+.lv-pic{animation:lv-open .9s var(--ease-out)}
+.lv-pic :is(img,video){object-fit:cover;object-position:var(--x,50%) 50%}
+.lv-pic video{opacity:0}.lv-pic video.on{opacity:1}
+.lv-media::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(0,0,0,.42),transparent 22%,transparent 58%,rgba(0,0,0,.72))}
+.lv-segs{position:absolute;z-index:1;top:14px;inset-inline:18px;display:flex;gap:6px}
+.lv-segs i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.38);overflow:hidden}
+.lv-segs i::after{content:'';display:block;height:100%;background:var(--c-orange);transform:scaleX(0);transform-origin:right}
+.lv-segs .past::after{transform:none}.lv-segs .on::after{transform:scaleX(var(--b))}
+.lv-top{position:absolute;z-index:2;top:28px;inset-inline-end:14px;display:flex;align-items:center;gap:10px}
+.lv-note{order:-1;display:flex;align-items:center;gap:6px;font-size:15px;font-weight:600;line-height:1.5;text-shadow:0 1px 8px rgba(0,0,0,.7)}.lv-note .ic{color:var(--c-orange)}
+.lv-play{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.6);color:#fff}
+
+.lv-way{position:absolute;z-index:1;bottom:18px;inset-inline:44px;height:58px}
+.lv-way i{position:absolute;inset:18px 0 auto;height:4px;border-radius:4px;background:linear-gradient(to left,var(--c-orange) calc(var(--p)*100%),rgba(255,255,255,.45) 0)}
+.lv-way b{position:absolute;z-index:1;top:0;right:calc(var(--p)*100%);width:40px;height:40px;margin-right:-20px;border-radius:50%;display:grid;place-items:center;background:var(--c-orange);color:#000;box-shadow:0 0 0 5px rgba(238,148,33,.3)}
+.lv-way ol{position:absolute;inset:0;margin:0;padding:0;list-style:none}
+.lv-way li{position:absolute;bottom:-6px;right:calc(var(--at)*100%);transform:translateX(50%);white-space:nowrap;font-size:15px;font-weight:700;text-shadow:0 1px 8px #000}
+
+.lv-copy{padding-top:20px;animation:lv-up .7s var(--ease-out)}
+html body .lv-copy h3{font-size:clamp(25px,2.5vw,34px);line-height:1.35;color:#fff;text-wrap:balance}
+html body .lv-copy>p{margin-top:4px;font-size:17px;line-height:1.7;color:var(--c-cream)}
+.lv-steps{list-style:none;margin:14px 0 0;padding:0}
+.lv-steps li>:is(button,div){position:relative;display:flex;gap:14px;width:100%;padding:8px 0;text-align:start;font:inherit;color:inherit;background:none;border-radius:var(--r-s)}
+.lv-steps li:not(:last-child)>:is(button,div)::before{content:'';position:absolute;inset-inline-start:18px;top:50px;bottom:-6px;width:2px;background:#3a2c1b}
+.lv-steps .past>::before{background:var(--c-orange)!important}
+.lv-steps li i{position:relative;flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:16px;background:#1c150d;color:var(--c-cream);transition:background-color .3s,color .3s}
+.lv-steps .past i{background:var(--c-orange);color:#000}
+.lv-steps .on i{color:#fff;background:radial-gradient(closest-side,#000 82%,transparent 84%),conic-gradient(var(--c-orange) calc(var(--b)*360deg),#4a3820 0)}
+.lv-steps span{display:block;padding-top:4px}
+.lv-steps b{display:block;font-size:18px;line-height:1.55;font-weight:600;color:var(--c-cream);transition:color .3s}
+.lv-steps small{display:block;font-size:16px;line-height:1.6;color:#d3bfa6;transition:color .3s}
+.lv-steps .on b{color:var(--c-orange)}.lv-steps .on small{color:#fff}
+/* العرض المكتوب: ورقة بتتعلّم بند بند */
+.lv-steps.paper{padding:16px 18px;border-radius:var(--r-m);background:#fff;color:#000}
+.lv-paper{display:flex;align-items:center;gap:8px;padding-bottom:10px;margin-bottom:4px;border-bottom:1px solid var(--c-line);font-weight:700;font-size:17px}.lv-paper .ic{color:var(--c-orange)}
+.paper li>:is(button,div)::before{display:none}
+.lv-steps.paper li i{width:32px;height:32px;margin-top:2px;border-radius:9px;background:#fff;box-shadow:inset 0 0 0 2px var(--c-line);color:transparent}
+.lv-steps.paper li:is(.on,.past) i{background:var(--c-orange);box-shadow:none;color:#000}
+.lv-steps.paper .on i path{stroke-dasharray:24;animation:lv-tick .7s var(--ease-out)}
+.paper span{padding-top:0}.lv-steps.paper :is(b,.on b){color:#000}.lv-steps.paper .on b{color:var(--c-orange-ink)}.lv-steps.paper :is(small,.on small){color:var(--c-body)}
+.lv-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+html body .lv-acts .btn{min-height:54px;padding-inline:10px;font-size:16px;justify-content:center;text-align:center}
+html body .lv-acts .lv-alt{background:transparent;color:#fff;border:1.5px solid rgba(255,231,204,.55)}html body .lv-acts .lv-alt:hover{background:var(--c-cream);color:#000}
+.lv :is(.lv-next,.lv-more){display:inline-flex;align-items:center;gap:8px;min-height:48px;margin-top:10px;font:inherit;font-size:16px;color:var(--c-cream);background:none}.lv-next b{color:#fff}.lv :is(.lv-next,.lv-more) .ic{color:var(--c-orange);transition:transform .3s}.lv :is(.lv-next,.lv-more):hover .ic{transform:translateX(-5px)}
+.lv-edit+.lv-edit{margin-top:56px;border-top:1px solid #3a2c1b;padding-top:32px}
+
+@media(min-width:900px){
+  .lv-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 28px}html body .lv .lv-head h2{font-size:clamp(28px,2.6vw,40px)}html body .lv .lv-head p{margin-top:0}
+  .lv-tabs{flex-wrap:wrap;margin:0;padding:6px 0;overflow:visible}.lv-next{display:none!important}
+  .lv-stage{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(28px,3.4vw,52px);align-items:center;margin-top:14px}
+  .lv-media{margin:0;height:auto;aspect-ratio:16/9;width:100%;border-radius:var(--r-l)}
+  .lv-copy{padding:0}.lv-steps li>:is(button,div){padding-block:5px}.lv-steps li>button:hover b{color:var(--c-orange)}.lv-steps.paper li>button:hover b{color:var(--c-orange-ink)}
+  .lv-steps li:not(:last-child)>:is(button,div)::before{top:46px}
+  .lv-segs{top:20px;inset-inline:26px}.lv-top{top:36px;inset-inline-end:24px}.lv-way{inset-inline:84px 150px;bottom:26px}
+}
+@media(min-width:900px) and (max-height:720px){html body .lv{padding-block:34px}.lv-bar{gap:8px 28px}.lv-stage{margin-top:8px}html body .lv-copy h3{font-size:28px}html body .lv-copy>p{font-size:16px;margin-top:0}.lv-steps li>:is(button,div){padding-block:2px}.lv-steps.paper{padding-block:10px}.lv-steps small{font-size:15px;line-height:1.5}.lv-steps b{font-size:17px;line-height:1.45}.lv-steps{margin-top:8px}.lv-acts{margin-top:10px}html body .lv-acts .btn{min-height:48px}.lv :is(.lv-next,.lv-more){margin-top:2px}}
+@keyframes lv-open{from{transform:scale(1.12);opacity:0}}
+@keyframes lv-up{from{transform:translateY(22px);opacity:0}}
+@keyframes lv-tick{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.lv *{animation:none!important;transition:none!important}}
+/* الموبايل: الفيديو ثابت فوق والخطوات بتتحرك تحته، فاللي بيقراه قدامه دايمًا */
+@media(max-width:899px) and (min-height:600px){.lv-media{position:sticky;top:62px;z-index:3}}
+.in-live :is(.to-top,.fab-hi,.fab){display:none}

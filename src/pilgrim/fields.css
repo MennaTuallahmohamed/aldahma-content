@@ -1,0 +1,31 @@
+/* خانات الطلب الكبيرة، في الخدمات والسياحة والمدينة */
+.fd-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.fd{position:relative;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:0 10px;min-width:0;min-height:76px;padding:10px 14px;border-radius:var(--r-s);background:#fff;box-shadow:inset 0 0 0 1.5px #e2cca9;color:#000;transition:box-shadow .2s,background-color .2s}
+.fd>span{grid-column:1/-1;font-size:15px;line-height:1.4;color:var(--c-body)}
+.fd>b{min-width:0;font-size:18px;line-height:1.5;font-weight:700;overflow-wrap:anywhere}
+.fd>.ic{color:var(--c-orange-ink)}.fd>i{display:grid;transform:rotate(-90deg);color:var(--c-body)}
+.fd.empty>b{color:var(--c-orange-ink)}
+.fd:is(label):hover{background:var(--c-cream-soft);box-shadow:inset 0 0 0 1.5px var(--c-orange)}
+.fd:focus-within{box-shadow:inset 0 0 0 3px #000}
+.fd>select,.fd:not(.own)>input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;font-size:17px;color:#000;background:#fff}
+.fd>input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.fd.own>input{width:100%;min-width:0;height:34px;border:0;padding:0;background:none;font:inherit;font-size:18px;font-weight:700;color:#000;outline:none}
+.fd.own>button{width:44px;height:44px;margin:-10px -8px -6px;display:grid;place-items:center}
+.fd.count{grid-template-columns:auto 1fr auto auto;padding-inline-end:8px}
+.fd.count>button{width:44px;height:44px;margin-top:-14px;border-radius:50%;display:grid;place-items:center;background:var(--c-cream);color:#000}
+.fd.count>button+button{background:var(--c-orange)}.fd.count>button:hover:not(:disabled){background:var(--c-gold)}.fd.count>button:disabled{opacity:.4;cursor:default}
+.fd-t{margin-top:18px;font-size:17px;font-weight:700}
+.ch{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ch button{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:6px 18px;border-radius:var(--r-s);background:#fff;box-shadow:inset 0 0 0 1.5px #e2cca9;color:#000;font:inherit;font-size:17px;font-weight:600;transition:background-color .2s,color .2s}
+.ch button:hover{background:var(--c-cream)}.ch [aria-pressed=true],.ch [aria-pressed=true]:hover{background:#000;color:#fff;box-shadow:none}.ch [aria-pressed=true] .ic{color:var(--c-orange)}
+.ch.big{display:grid;grid-template-columns:1fr 1fr}.ch.big button{min-height:72px;font-size:18px;font-weight:700}
+@media(max-width:599px){
+  .fd-row>.count{grid-column:1/-1}.fd:not(.count,.own)>.ic{display:none}.fd:not(.count,.own){grid-template-columns:1fr auto}
+  .fd{padding:10px 12px;gap:0 8px}.fd>b{font-size:17px}.ch button{padding-inline:14px;font-size:16.5px}
+}
+/* أسئلة */
+.sq{padding-block:var(--sp-sec);background:#fff;color:#000}.sq .wrap>div{margin-top:22px;border-top:1px solid var(--c-line)}
+.sq details{border-bottom:1px solid var(--c-line)}.sq summary{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:72px;cursor:pointer;list-style:none;font-size:clamp(19px,1.6vw,23px);font-weight:700}.sq summary::-webkit-details-marker{display:none}
+.sq summary .ic{flex:none;color:var(--c-orange-ink);transition:transform .25s}.sq [open] summary .ic{transform:rotate(45deg)}.sq h2{font-size:clamp(30px,3.4vw,50px);line-height:1.28}.sq details p{padding-bottom:22px;font-size:18px;line-height:1.85;color:var(--c-body);max-width:68ch}
+
+@media(min-width:900px){.fd-row.four{grid-template-columns:repeat(4,1fr);margin-block:26px}}@media(max-width:899px){.fd-row.four{margin-block:20px}}

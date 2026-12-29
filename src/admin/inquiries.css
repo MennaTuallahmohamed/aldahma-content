@@ -1,0 +1,21 @@
+/* طلبات الموقع: الحالات والفلاتر والأرقام. الألوان من متغيرات اللوحة فتشتغل في الوضع الليلي كمان */
+.cms-status-row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.cms-shell .cms-status-btn{min-height:44px;padding:8px 14px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.cms-shell .cms-status-btn:hover{border-color:var(--or)}
+.cms-shell .cms-status-btn.on{background:var(--or);border-color:var(--or);color:#000}
+.cms-shell .cms-status-btn.confirmed.on{background:#1f6b3d;border-color:#1f6b3d;color:#fff}
+.cms-shell .cms-status-btn:is(.cancelled,.closed).on{background:#5c5650;border-color:#5c5650;color:#fff}
+.cms-status-btn:disabled{opacity:.6;cursor:progress}
+.cms-inbox-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 16px}
+.cms-inbox-filters label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.cms-shell .cms-inbox-filters :is(select,input){min-height:44px;width:100%;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:inherit;background:var(--field);color:var(--ink)}
+.cms-shell .cms-inbox-status:is(.reviewing,.awaiting,.contacted){background:var(--tint);color:var(--ink)}
+.cms-shell .cms-inbox-status.confirmed{background:var(--good-bg);color:var(--good)}
+.cms-shell .cms-inbox-status.cancelled{background:var(--soft);color:var(--muted)}
+.cms-log{margin:10px 0}.cms-log ul{margin:8px 0 0;padding-inline-start:18px}.cms-log small{color:var(--muted)}
+.cms-booking-stats{border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:18px;background:var(--soft)}
+.cms-booking-stats h3{margin:0 0 12px}
+.cms-booking-stats .cms-inbox-metrics>div{background:var(--card);border-radius:8px;padding:14px}
+.cms-booking-stats .cms-inbox-metrics b{display:block;font-size:26px}
+.cms-table{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
+.cms-table :is(th,td){text-align:start;padding:10px 8px;border-bottom:1px solid var(--line)}

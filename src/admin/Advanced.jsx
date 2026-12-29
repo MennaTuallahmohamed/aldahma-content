@@ -1,7 +1,6 @@
 import React,{useEffect,useState} from 'react';
 import {api} from '../content';
 import {categories,sectionOptions} from '../content-model';
-const statusMap={new:'جديد',contacted:'تم التواصل',closed:'مغلق'};
 const dateTime=value=>value?new Intl.DateTimeFormat('ar-EG',{dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Cairo'}).format(new Date(value)):'النسخة الأصلية';
 export function LayoutEditor({sections,onChange}){
   function move(key,delta){const arr=[...sections],i=arr.findIndex(x=>x.key===key),j=i+delta;if(j<0||j>=arr.length)return;[arr[i],arr[j]]=[arr[j],arr[i]];onChange(arr)}
@@ -16,7 +15,7 @@ export function AnnouncementEditor({value,onChange}){
     <label className="cms-check"><input type="checkbox" checked={value.enabled} onChange={e=>change('enabled',e.target.checked)}/> إظهار الإعلان</label>
     <label className="cms-field">تاريخ بداية الظهور<input type="date" value={value.startOn} onChange={e=>change("startOn",e.target.value)}/></label><label className="cms-field">تاريخ نهاية الظهور<input type="date" value={value.endOn} onChange={e=>change("endOn",e.target.value)}/></label><label className="cms-field">نص الإعلان<input maxLength={220} value={value.text} onChange={e=>change('text',e.target.value)} placeholder="مثلاً: برامج عمرة رمضان متاحة الآن"/></label>
     <label className="cms-field">نص الزر<input maxLength={60} value={value.cta} onChange={e=>change('cta',e.target.value)}/></label>
-    <label className="cms-field">توجيه الزر<select value={value.link} onChange={e=>change('link',e.target.value)}>{[['/trips','الرحلات والعروض'],['/umrah','العمرة'],['/hajj','الحج'],['/madinah','المدينة'],['/tourism','السياحة'],['/contact','التواصل']].map(([k,l])=><option key={k} value={k}>{l}</option>)}</select></label>
+    <label className="cms-field">توجيه الزر<select value={value.link} onChange={e=>change('link',e.target.value)}>{[['/services','الخدمات والعروض'],['/trips','الرحلات والعروض (مخفية حاليًا)'],['/umrah','العمرة'],['/hajj','الحج'],['/madinah','المدينة'],['/tourism','السياحة'],['/contact','التواصل']].map(([k,l])=><option key={k} value={k}>{l}</option>)}</select></label>
   </div></section>
 }
 export function History({store,onRestore,dirty,busy}){
@@ -25,23 +24,33 @@ export function History({store,onRestore,dirty,busy}){
     {(store.history||[]).length?<div className="cms-history-list">{store.history.map(h=><article key={h.id}><div><b>النسخة {h.revision}</b><small>{dateTime(h.at)}</small></div><span>{h.by}</span><button className="cms-btn cms-secondary" disabled={dirty||busy} onClick={()=>onRestore(h.id)}>استعادة كمسودة</button></article>)}</div>:<div className="cms-empty"><h3>لا يوجد سجل إصدارات بعد</h3><p>سيظهر سجل بعد أول نشر للتغييرات.</p></div>}
   </section>
 }
-export function Inquiries(){
-  const [items,setItems]=useState([]),[loading,setLoading]=useState(true),[error,setError]=useState(''),[q,setQ]=useState(''),[status,setStatus]=useState('all'),[selected,setSelected]=useState(null),[busy,setBusy]=useState(false);
-  async function load(){setLoading(true);setError('');try{const response=await api('/admin/inquiries');setItems(response.items)}catch(e){setError(e.message)}finally{setLoading(false)}}
+export {Inquiries,BookingStats} from './Inquiries';
+import {BookingStats} from './Inquiries';
+/* ---------- مراجعة تقييمات العملاء ---------- */
+const reviewStatus={pending:'قيد المراجعة',approved:'منشور',hidden:'مخفي',rejected:'مرفوض'};
+export function ReviewsModeration(){
+  const [items,setItems]=useState([]),[loading,setLoading]=useState(true),[error,setError]=useState(''),[status,setStatus]=useState('pending'),[busy,setBusy]=useState('');
+  async function load(){setLoading(true);setError('');try{setItems((await api('/admin/reviews')).items)}catch(e){setError(e.message)}finally{setLoading(false)}}
   useEffect(()=>{load()},[]);
-  const visible=items.filter(i=>(status==='all'||i.status===status)&&(i.name+' '+i.phone+' '+i.referenceTitle).toLowerCase().includes(q.toLowerCase()));
-  const current=items.find(i=>i.id===selected);
-  async function changeStatus(id,status){setBusy(true);setError('');try{const {item}=await api('/admin/inquiries',{method:'PATCH',body:JSON.stringify({id,status})});setItems(old=>old.map(x=>x.id===item.id?item:x))}catch(e){setError(e.message)}finally{setBusy(false)}}
-  const category=key=>categories.find(x=>x.key===key)?.label||'استفسار آخر';
+  async function change(id,next){setBusy(id);setError('');try{const {item}=await api('/admin/reviews',{method:'PATCH',body:JSON.stringify({id,status:next})});setItems(old=>old.map(x=>x.id===item.id?item:x))}catch(e){setError(e.message)}finally{setBusy('')}}
+  async function remove(id){if(!confirm('حذف التقييم المرفوض نهائيًا مع صوره؟'))return;setBusy(id);try{await api('/admin/reviews?id='+encodeURIComponent(id),{method:'DELETE'});setItems(old=>old.filter(x=>x.id!==id))}catch(e){setError(e.message)}finally{setBusy('')}}
+  const visible=items.filter(i=>status==='all'||i.status===status);
   return <div className="cms-inbox">
-    <div className="cms-inbox-metrics">{[['all','إجمالي الطلبات'],['new','طلبات جديدة'],['contacted','تم التواصل'],['closed','طلبات مغلقة']].map(([k,l])=><button key={k} className={status===k?'selected':''} onClick={()=>setStatus(k)}><small>{l}</small><b>{items.filter(i=>k==='all'||i.status===k).length}</b></button>)}</div>
-    <section className="cms-panel"><div className="cms-collection-head"><div className="cms-search"><input aria-label="البحث في الطلبات" placeholder="الاسم، الهاتف أو الرحلة" value={q} onChange={e=>setQ(e.target.value)}/></div><button className="cms-btn cms-secondary" onClick={load} disabled={loading}>تحديث الطلبات</button></div>
+    <div className="cms-inbox-metrics">{[['pending','قيد المراجعة'],['approved','منشورة'],['hidden','مخفية'],['rejected','مرفوضة'],['all','الكل']].map(([k,l])=><button key={k} className={status===k?'selected':''} onClick={()=>setStatus(k)}><small>{l}</small><b>{items.filter(i=>k==='all'||i.status===k).length}</b></button>)}</div>
+    <section className="cms-panel"><div className="cms-collection-head"><p className="cms-note">لا يظهر أي تقييم على الموقع قبل اعتمادك. رقم الهاتف لا يُنشر أبدًا، والصور تُنشر فقط مع التقييم المعتمد.</p><button className="cms-btn cms-secondary" onClick={load} disabled={loading}>تحديث</button></div>
     {error&&<p className="cms-error" role="alert">{error}</p>}
-    {current&&<div className="cms-inquiry-details"><div className="cms-panel-head"><h2>{current.name}</h2><button className="cms-btn" onClick={()=>setSelected(null)}>إغلاق</button></div>
-      <dl><div><dt>الهاتف</dt><dd dir="ltr">{current.phone}</dd></div><div><dt>البريد</dt><dd>{current.email||'—'}</dd></div><div><dt>البرنامج</dt><dd>{current.referenceTitle||category(current.category)}</dd></div><div><dt>المسافرون</dt><dd>{current.people}</dd></div><div><dt>تاريخ الطلب</dt><dd>{dateTime(current.createdAt)}</dd></div><div><dt>ملاحظات</dt><dd>{current.message||'—'}</dd></div></dl>
-      <div className="cms-inquiry-actions"><a className="cms-btn cms-secondary" href={'tel:'+current.phone.replace(/[^+0-9]/g,'')}>اتصال هاتفي</a><a className="cms-btn cms-primary" target="_blank" rel="noreferrer" href={'https://wa.me/'+current.phone.replace(/\D/g,'').replace(/^00/,'').replace(/^0(?=1\d{9}$)/,'20')}>واتساب</a><label>حالة الطلب <select disabled={busy} value={current.status} onChange={e=>changeStatus(current.id,e.target.value)}>{Object.entries(statusMap).map(([k,l])=><option key={k} value={k}>{l}</option>)}</select></label></div>
-    </div>}
-    {loading?<p>جاري التحميل…</p>:visible.length?<div className="cms-history-list">{visible.map(i=><article key={i.id}><div><b>{i.name}</b><small>{i.referenceTitle||category(i.category)} · {dateTime(i.createdAt)}</small></div><span className={'cms-inbox-status '+i.status}>{statusMap[i.status]}</span><button className="cms-btn cms-secondary" onClick={()=>{setSelected(i.id);window.scrollTo({top:0,behavior:'smooth'})}}>التفاصيل</button></article>)}</div>:<div className="cms-empty"><h3>لا توجد طلبات بهذه الاختيارات</h3><p>طلبات التواصل المرسلة من الموقع تظهر هنا.</p></div>}
+    {loading?<p>جاري التحميل…</p>:visible.length?<div className="cms-review-list">{visible.map(r=><article key={r.id} className="cms-review">
+      <header><b>{r.name}</b><span className="cms-stars" aria-label={r.rating+' من 5'}>{'★'.repeat(r.rating)}{'☆'.repeat(5-r.rating)}</span><span className={'cms-inbox-status '+r.status}>{reviewStatus[r.status]}</span></header>
+      <small>{r.tripTitle} · {dateTime(r.createdAt)}{r.phone?' · '+r.phone:''}{r.email?' · '+r.email:''}</small>
+      <p>{r.comment}</p>
+      {r.photos?.length>0&&<div className="cms-review-photos">{r.photos.map(n=><a key={n} href={'/api/admin/reviews/photo?name='+encodeURIComponent(n)} target="_blank" rel="noreferrer"><img src={'/api/admin/reviews/photo?name='+encodeURIComponent(n)} alt="صورة مرفقة"/></a>)}</div>}
+      <div className="cms-inquiry-actions">
+        {r.status!=='approved'&&<button className="cms-btn cms-primary" disabled={busy===r.id} onClick={()=>change(r.id,'approved')}>اعتماد ونشر</button>}
+        {r.status==='approved'&&<button className="cms-btn cms-secondary" disabled={busy===r.id} onClick={()=>change(r.id,'hidden')}>إخفاء</button>}
+        {r.status!=='rejected'&&<button className="cms-btn" disabled={busy===r.id} onClick={()=>change(r.id,'rejected')}>رفض</button>}
+        {r.status==='rejected'&&<button className="cms-btn" disabled={busy===r.id} onClick={()=>remove(r.id)}>حذف نهائي</button>}
+      </div>
+    </article>)}</div>:<div className="cms-empty"><h3>لا توجد تقييمات هنا</h3><p>التقييمات التي يرسلها العملاء من صفحة «من رحلاتنا» تظهر هنا للمراجعة.</p></div>}
     </section></div>;
 }
 
@@ -54,8 +63,9 @@ export function Analytics(){
  const views=daily.reduce((s,d)=>s+d.n,0),clicks=Object.entries(totals).filter(([k])=>k.startsWith('whatsapp:')).reduce((s,[,v])=>s+v,0);
  const pages=Object.entries(totals).filter(([k])=>k.startsWith('view:')).sort((a,b)=>b[1]-a[1]).slice(0,10);
  return <section className="cms-panel"><div className="cms-panel-head"><div><h2>أداء الموقع</h2><p className="cms-note">إحصائيات مجمعة فعلية؛ عدد المشاهدات وليس عدد الزوار الفريدين. لا نسجل أسماء أو عناوين IP في التحليلات.</p></div><button className="cms-btn" disabled={loading} onClick={load}>تحديث</button></div>
- <label className="cms-field">الفترة<select value={period} onChange={e=>setPeriod(Number(e.target.value))}><option value={7}>آخر 7 أيام</option><option value={30}>آخر 30 يومًا</option></select></label>
- {error&&<p className="cms-error">{error}</p>}{loading?<p>جاري التحميل…</p>:<><div className="cms-inbox-metrics"><div className="cms-analytic-stat"><small>مشاهدات الصفحات</small><b>{views}</b></div><div className="cms-analytic-stat"><small>نقرات واتساب</small><b>{clicks}</b></div></div>
+ <BookingStats days={days} dates={dates} period={period}/>
+ <label className="cms-field">الفترة<select value={period} onChange={e=>setPeriod(Number(e.target.value))}><option value={7}>آخر 7 أيام</option><option value={30}>آخر 30 يومًا</option><option value={90}>آخر 90 يومًا</option></select></label>
+ {error&&<p className="cms-error">{error}</p>}{loading?<p>جاري التحميل…</p>:<><div className="cms-inbox-metrics"><div className="cms-analytic-stat"><small>مشاهدات الصفحات</small><b>{views}</b></div><div className="cms-analytic-stat"><small>ضغطات على أزرار واتساب</small><b>{clicks}</b></div></div>
  <h3>المشاهدات اليومية</h3><div className="cms-chart">{daily.map(d=><div key={d.date} title={d.date+': '+d.n}><small>{d.n}</small><i style={{height:Math.max(2,120*d.n/Math.max(1,...daily.map(x=>x.n)))}}/><small>{d.date.slice(5)}</small></div>)}</div>
  <h3>الصفحات الأكثر مشاهدة</h3>{pages.length?pages.map(([key,n])=><div className="cms-analytics-row" key={key}><span dir="ltr">{key.slice(5)}</span><b>{n}</b></div>):<p className="cms-note">لا توجد مشاهدات مسجلة حتى الآن.</p>}</>}
  </section>

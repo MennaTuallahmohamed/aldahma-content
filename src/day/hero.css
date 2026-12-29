@@ -1,0 +1,133 @@
+/* ==========================================================
+   الواجهة «الفجر» — الطبقات من تحت لفوق:
+   الصورة (cam) ← تظليل خفيف للقراءة ← زرقة ما قبل الفجر ← نور الشروق ← نور النهار (bloom)
+   ← ستارة النهار الكريمي (veil) اللي بتطلع من تحت مع التمرير ← الكلام.
+   --p من 0 لـ 1 مع التمرير (من الـ JS)، وبيفضل 0 مع «تقليل الحركة».
+   ========================================================== */
+.dn-hero{position:relative;background:var(--dn-soft)}
+.dn-hero-frame{--p:0;position:relative;min-height:max(660px,100svh);display:grid;grid-template-rows:1fr auto;overflow:clip;color:#fff;background:#120c06}
+
+/* ---------- الصورة ---------- */
+.dn-hero-media{position:absolute;inset:0;overflow:hidden;transform:translate3d(0,calc(var(--p) * 16vh),0)}
+.dn-hero-cam{position:absolute;inset:0;transform:scale(calc(1.015 + var(--p) * .07));transform-origin:50% 72%}
+.dn-shot{position:absolute;inset:0;opacity:0;transition:opacity 1.8s ease}
+.dn-shot.on{opacity:1}
+.dn-shot img{display:block;width:100%;height:100%;object-fit:cover}
+.moving .dn-hero-media,.moving .dn-hero-cam,.moving .dn-hero-in{will-change:transform}
+
+/* تظليل للقراءة بس، مش غمامة على الصورة: أعلى (للهيدر)، ناحية الكلام، وتحت */
+.dn-hero-shade{position:absolute;inset:0;background:
+  linear-gradient(180deg,rgba(14,9,4,.46) 0%,rgba(14,9,4,0) 22%),
+  radial-gradient(64% 60% at 84% 46%,rgba(14,9,4,.5) 0%,rgba(14,9,4,0) 72%),
+  linear-gradient(0deg,rgba(14,9,4,.6) 0%,rgba(14,9,4,0) 28%)}
+
+/* زرقة ما قبل الفجر ونور الشروق: لحظة واحدة */
+.dn-hero-predawn{position:absolute;inset:0;background:linear-gradient(180deg,#07102a 0%,#18203d 55%,#2a2131 100%);mix-blend-mode:multiply;opacity:0;pointer-events:none}
+.dn-hero-sun{position:absolute;inset:0;background:radial-gradient(95% 58% at 50% 104%,rgba(238,148,33,.6) 0%,rgba(239,200,125,.24) 44%,rgba(239,200,125,0) 76%);mix-blend-mode:screen;opacity:.26;pointer-events:none}
+.dn-hero-bloom{position:absolute;inset:0;background:#FFF6EA;opacity:max(0,calc((var(--p) - .3) * .9));pointer-events:none}
+
+/* ستارة النهار: بتطلع من تحت مع التمرير وتذوب فيها الصورة لحد خلفية القسم اللي بعده */
+.dn-hero-veil{position:absolute;inset:auto 0 0;z-index:1;height:88%;pointer-events:none;background:linear-gradient(0deg,#FFF6EA 0%,#FFF6EA 24%,rgba(255,246,234,.86) 46%,rgba(255,246,234,.4) 70%,rgba(255,246,234,0) 100%);transform:translate3d(0,max(0%,calc((1 - var(--p) * 1.75) * 101%)),0)}
+
+/* ---------- الكلام ---------- */
+.dn-hero-in{position:relative;z-index:2;align-self:center;padding-block:clamp(120px,17vh,180px) 36px;transform:translate3d(0,calc(var(--p) * -96px),0);opacity:calc(1 - var(--p) * 1.55)}
+.dn-hero-copy{max-width:680px}
+.dn-hero-title{margin:0 0 32px;font-weight:700;color:#fff}
+.dn-l1{display:block;font-size:clamp(44px,5.1vw,78px);line-height:1.14;text-shadow:0 2px 34px rgba(0,0,0,.28)}
+.dn-l2{display:block;margin-top:16px;font-size:clamp(22px,2.05vw,31px);line-height:1.5;font-weight:300;color:#FFE7CC;text-shadow:0 1px 18px rgba(0,0,0,.35)}
+.dn-hero-cta{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.dn-hero-cta .btn{min-height:58px}
+.dn-down{transform:rotate(-90deg)}
+.dn-hero-trust{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:24px 0 0;font-size:15px;line-height:1.6;color:rgba(255,246,234,.9)}
+.dn-hero-trust>span{display:inline-flex;align-items:center;gap:6px}
+.dn-hero-trust b{color:#fff;font-weight:700}
+.dn-hero-trust .ic{color:var(--dn-gold)}
+.dn-hero-trust a{display:inline-flex;align-items:center;gap:7px;min-height:40px;color:inherit;text-decoration:none;transition:color .25s}
+.dn-hero-trust a:hover{color:var(--dn-gold)}
+.dn-dot{width:4px;height:4px;border-radius:50%;background:var(--dn-gold);margin-inline:4px}
+
+/* ---------- تحت: مكان الصورة واختيار المشهد ---------- */
+.dn-hero-foot{position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding-bottom:30px;opacity:calc(1 - var(--p) * 3)}
+.dn-hero-place{display:inline-flex;align-items:center;gap:8px;margin:0 0 6px;font-size:14.5px;color:rgba(255,246,234,.92);animation:dn-fade .9s ease both}
+.dn-hero-place .ic{color:var(--dn-gold)}
+.dn-hero-place em{font-style:normal;font-size:12.5px;line-height:1;padding:5px 10px;border:1px solid rgba(239,200,125,.55);border-radius:99px;color:var(--dn-gold)}
+.dn-hero-scenes{display:flex;gap:26px}
+.dn-hero-scenes button{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px 10px;min-width:160px;min-height:54px;padding:8px 0 4px;color:rgba(255,246,234,.68);font-size:15.5px;font-weight:600;text-align:start;transition:color .3s}
+.dn-hero-scenes button:hover,.dn-hero-scenes button.on{color:#fff}
+.dn-hero-scenes button:focus-visible{outline:3px solid var(--dn-gold);outline-offset:4px;border-radius:6px}
+.dn-bar{grid-column:1 / -1;height:2px;border-radius:2px;background:rgba(255,255,255,.26);overflow:hidden}
+.dn-bar i{display:block;width:100%;height:100%;background:linear-gradient(270deg,var(--dn-gold),var(--dn-orange));transform:scaleX(0);transform-origin:100% 50%}
+.dn-hero.still .dn-hero-scenes button.on .dn-bar i{transform:none}
+.dn-scene-n{font-size:12.5px;font-weight:600;color:var(--dn-gold)}
+
+@keyframes dn-fade{from{opacity:0}to{opacity:1}}
+
+/* ---------- الحركة (مش بتشتغل مع «تقليل الحركة») ---------- */
+@media (prefers-reduced-motion:no-preference){
+  /* حياة خفيفة جوه كل مشهد: 4% على 7 ثواني، وبتقف مع الإيقاف */
+  .dn-hero.moving .dn-shot.on img{animation:dn-drift calc(var(--dur) + 1800ms) linear both}
+  .dn-hero.moving .dn-shot:nth-child(2n).on img{animation-name:dn-drift2}
+  @keyframes dn-drift{from{transform:scale(1)}to{transform:scale(1.045) translate3d(-.8%,0,0)}}
+  @keyframes dn-drift2{from{transform:scale(1.045) translate3d(.8%,0,0)}to{transform:scale(1)}}
+  .dn-hero.moving .dn-hero-scenes button.on .dn-bar i{animation:dn-bar var(--dur) linear both}
+  @keyframes dn-bar{to{transform:scaleX(1)}}
+  .dn-hero.hold :is(.dn-bar i,.dn-shot.on img){animation-play-state:paused!important}
+
+  /* قبل الفجر */
+  .dn-hero.pre .dn-hero-predawn{opacity:.9}
+  .dn-hero.pre .dn-hero-sun{opacity:0}
+  .dn-hero.pre .dn-hero-cam{filter:saturate(.55) brightness(.82)}
+  .dn-hero.pre :is(.dn-l1,.dn-l2,.dn-hero-cta,.dn-hero-trust,.dn-hero-foot){opacity:0}
+  /* الفجر */
+  .dn-hero.dawn .dn-hero-predawn{animation:dn-predawn 2.8s cubic-bezier(.5,0,.25,1) both}
+  .dn-hero.dawn .dn-hero-sun{animation:dn-sun 3.4s ease-out both}
+  .dn-hero.dawn .dn-hero-cam{animation:dn-light 2.8s cubic-bezier(.5,0,.25,1) both}
+  .dn-hero.dawn .dn-l1{animation:dn-line 1.3s var(--dn-ease) .3s both}
+  .dn-hero.dawn .dn-l2{animation:dn-line 1.3s var(--dn-ease) .55s both}
+  .dn-hero.dawn .dn-hero-cta{animation:dn-up 1s var(--dn-ease) .85s both}
+  .dn-hero.dawn .dn-hero-trust{animation:dn-up 1s var(--dn-ease) 1.05s both}
+  .dn-hero.dawn .dn-hero-foot>*{animation:dn-fade 1.2s ease 1.3s both}
+  @keyframes dn-predawn{from{opacity:.9}to{opacity:0}}
+  @keyframes dn-sun{0%{opacity:0}46%{opacity:.92}100%{opacity:.26}}
+  @keyframes dn-light{from{filter:saturate(.55) brightness(.82)}to{filter:saturate(1) brightness(1)}}
+  @keyframes dn-line{from{opacity:0;transform:translate3d(0,.45em,0);clip-path:inset(0 0 100% 0)}to{opacity:1;transform:none;clip-path:inset(-20% -5% -30% -5%)}}
+  @keyframes dn-up{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}
+}
+
+/* ---------- الموبايل: الكلام تحت (في متناول الإبهام)، والصور طولية ---------- */
+@media (max-width:760px){
+  .dn-hero-frame{min-height:max(600px,100svh)}
+  .dn-shot img{object-position:var(--mpos,50% 50%)!important}
+  .dn-hero-shade{background:
+    linear-gradient(180deg,rgba(14,9,4,.5) 0%,rgba(14,9,4,0) 20%),
+    linear-gradient(0deg,rgba(14,9,4,.82) 0%,rgba(14,9,4,.55) 34%,rgba(14,9,4,0) 62%)}
+  .dn-hero-in{align-self:end;padding-block:110px 14px;transform:translate3d(0,calc(var(--p) * -60px),0)}
+  .dn-hero-title{margin-bottom:22px}
+  .dn-l1{font-size:clamp(36px,10.6vw,46px);line-height:1.2}
+  .dn-l2{margin-top:10px;font-size:clamp(19px,5.3vw,22px)}
+  .dn-hero-cta{flex-direction:column;align-items:stretch;gap:10px}
+  .dn-hero-cta>*{width:100%}
+  .dn-hero-trust{margin-top:16px;font-size:14px;gap:4px 8px}
+  .dn-dot{display:none}
+  .dn-hero-foot{flex-direction:column-reverse;align-items:stretch;gap:6px;padding-bottom:16px}
+  .dn-hero-place{font-size:13px;margin:0}
+  .dn-hero-scenes{gap:12px}
+  .dn-hero-scenes button{flex:1;min-width:0;min-height:48px;gap:6px 6px;font-size:13.5px}
+  .dn-scene-n{display:none}
+}
+
+/* The two main destinations are direct links; scene controls only control photos. */
+.dn-direct{display:flex;gap:9px;flex-wrap:wrap}
+.dn-direct a{display:flex;min-height:56px;align-items:center;justify-content:center;gap:12px;min-width:105px;padding:10px 17px;border:1px solid #fff0d495;border-radius:9px;color:#fff8eb;background:#1d140f59;font-size:17px;font-weight:700;backdrop-filter:blur(8px);transition:background .2s,border-color .2s}
+.dn-direct a:hover{background:#fff3dc;color:#2d1a0c;border-color:#fff3dc}
+.dn-direct a:focus-visible{outline:3px solid #f6d18d;outline-offset:3px}
+.dn-hero-scenes button:not(.dn-pause){grid-template-columns:1fr;min-width:120px}
+.dn-hero-scenes .dn-pause{align-self:center;display:grid;place-items:center;grid-template-columns:1fr;min-width:44px;width:44px;min-height:44px;height:44px;border:1px solid #fff0d47d;border-radius:50%;padding:0;color:#fff8eb;background:#15110d70}
+.dn-hero-scenes .dn-pause:hover,.dn-hero-scenes .dn-pause[aria-pressed=true]{background:#fff2df;color:#21170d}
+.dn-hero :is(.dn-hero-in,.dn-hero-foot):focus-within{opacity:1}
+@media(max-width:760px){.dn-direct{gap:8px}.dn-direct a{min-height:45px;font-size:15px;min-width:80px;padding:8px 11px}.dn-hero-scenes{gap:8px}.dn-hero-scenes button:not(.dn-pause){min-width:0}.dn-hero-scenes .dn-pause{flex:0 0 38px;width:38px;min-width:38px;min-height:38px;height:38px}}
+/* التظليل ورا الكلام بس: الكعبة والحرم يفضلوا بنورهم الطبيعي */
+@media(min-width:761px){.dn-hero-shade{background:linear-gradient(180deg,rgba(14,9,4,.42),transparent 20%),radial-gradient(56% 74% at 90% 47%,rgba(17,10,4,.74) 0%,rgba(17,10,4,.52) 42%,rgba(17,10,4,0) 100%),linear-gradient(0deg,rgba(14,9,4,.46),transparent 22%)}}
+@media(max-width:760px){.dn-direct a{flex:1}.dn-hero-shade{background:linear-gradient(180deg,rgba(14,9,4,.46),transparent 25%),linear-gradient(0deg,rgba(14,9,4,.86),rgba(14,9,4,.55) 43%,transparent 76%)}}
+/* The existing sticky mobile contact bar must not cover the scene controls. */
+@media(max-width:760px){.dn-hero-foot{padding-bottom:82px}}

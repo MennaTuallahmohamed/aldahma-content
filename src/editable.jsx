@@ -1,5 +1,7 @@
 import React, { createContext, useContext } from 'react';
 import { content, editing, pageSlug, resolveMedia } from './content';
+import { routeAvailable } from './features';
+import { syncCount } from './day/model.js';
 
 /* عناصر الموقع القابلة للتعديل. للزوار بتطلع نص وصورة عاديين؛ العناوين تظهر جوه معاينة اللوحة بس. */
 export const Scope = createContext('site');
@@ -35,6 +37,15 @@ export function T({ children, k, s, force }) {
   const addr = 't|' + (s || scope) + ':' + hash(children) + (k ? '.' + k : ''), value = content.textOverrides[addr] ?? children;
   return editing ? <Mark addr={addr} value={value} original={children} /> : value || null;
 }
+// نص ثابت فيه عدد الحجاج: نفس عنوان T (فتعديل مريم بيفضل)، والرقم بيتظبط على إحصائية اللوحة وقت العرض
+export function TCount({ children, n, k, s, render }) {
+  const scope = useContext(Scope);
+  if (editing) return <T k={k} s={s}>{children}</T>;
+  const value = content.textOverrides['t|' + (s || scope) + ':' + hash(children) + (k ? '.' + k : '')] ?? children;
+  if (!value) return null;
+  const text = syncCount(value, n);
+  return render ? render(text) : text;
+}
 // نص متخزن في المحتوى
 export function E({ p, children, view }) {
   const addr = 'p|' + p, hidden = content.textOverrides[addr] === '';
@@ -68,7 +79,7 @@ export function Sec({ k, as: Tag = 'section', children, noadd, fixed, ...props }
 }
 const Title = ({ b, tag: Tag = 'h2' }) => b.title || editing ? <Tag><R o={b} f="title" /></Tag> : null;
 const Body = ({ b }) => b.text || editing ? <p className="para blk-text"><R o={b} f="text" /></p> : null;
-const Cta = ({ b }) => b.cta && b.link ? <a className="btn btn-gold lg" href={'#' + b.link}><R o={b} f="cta" /></a> : null;
+const Cta = ({ b }) => b.cta && b.link && routeAvailable(b.link) ? <a className="btn btn-gold lg" href={'#' + b.link}><R o={b} f="cta" /></a> : null;
 function BlockImage({ b }) { const m = useMedia(b.image, { p: 'blocks#' + b.id + '.image' }); if (!m.src || (m.hidden && !editing)) return null; return <div className="arch blk-arch"><i className="arch-dot" aria-hidden="true" /><div className="arch-clip"><img src={m.src} alt={b.title} loading="lazy" style={{ objectPosition: m.pos || 'center' }} {...m.attrs} /></div></div>; }
 function Block({ b }) {
   const marks = editing ? { 'data-sec': 'blocks#' + b.id, 'data-place': b.place } : {};

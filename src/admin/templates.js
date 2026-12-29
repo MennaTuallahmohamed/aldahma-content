@@ -1,11 +1,12 @@
 import { img, video } from '../data.js';
 export const newId = () => globalThis.crypto.randomUUID?.() || Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+import { programDefaults } from '../programs.js';
 const timed = { startOn: '', endOn: '' };
 const text = 'اكتبي الوصف هنا';
 const make = {
-  trips: () => ({ title: 'رحلة جديدة', category: 'umrah', summary: text, details: '', price: '', duration: '', startDate: '', image: '', video: '', includes: [], enabled: false }),
-  offers: () => ({ ...make.trips(), title: 'عرض جديد', badge: '', endDate: '', previousPrice: '' }),
-  hotels: () => ({ title: 'فندق جديد', summary: text, image: '', enabled: false, ...timed, location: '', rating: 0, price: '' }),
+  trips: () => ({ title: 'رحلة جديدة', category: 'umrah', summary: text, details: '', price: '', duration: '', startDate: '', image: '', video: '', includes: [], enabled: false, ...structuredClone(programDefaults) }),
+  offers: () => ({ title: 'عرض جديد', category: 'umrah', summary: text, details: '', price: '', duration: '', startDate: '', image: '', video: '', includes: [], enabled: false, badge: '', endDate: '', previousPrice: '' }),
+  hotels: () => ({ title: 'فندق جديد', summary: text, image: '', enabled: false, ...timed, location: '', rating: 0, price: '', distance: '', photos: [] }),
   transportOptions: () => ({ title: 'وسيلة نقل جديدة', summary: text, image: '', enabled: false, ...timed, location: '', capacity: '', price: '' }),
   reviews: () => ({ title: 'اسم العميل', summary: 'اكتبي رأي العميل الحقيقي هنا', image: '', enabled: false, ...timed, rating: 5, consent: false }),
   articles: () => ({ title: 'مقال جديد', summary: 'اكتبي نص المقال هنا', image: '', enabled: false, ...timed, author: '', video: '' }),
@@ -19,7 +20,11 @@ const make = {
   films: () => ({ src: video.makkah.src, title: 'عنوان الفيديو', poster: video.makkah.poster }),
   'home.slides': () => ({ src: img.kaabaArch, place: 'اسم المكان', line: 'وصف قصير' }),
   'home.stats': () => ({ n: 1, suffix: '', label: 'وصف الرقم' }),
-  'siteSettings.branches': () => ({ name: 'فرع جديد', address: 'اكتبي عنوان الفرع' })
+  'siteSettings.branches': () => ({ name: 'فرع جديد', address: 'اكتبي عنوان الفرع', map: '' }),
+  journeys: () => ({ title: 'رحلة جديدة', category: 'umrah', date: '', summary: '', program: '', highlights: [], image: '', photos: [], videos: [], enabled: false }),
+  sheikhs: () => ({ title: 'اسم الشيخ', summary: '', image: '', video: '', confirmed: false, enabled: false }),
+  camps: () => ({ title: 'وصف الصورة', place: 'mina', view: 'inside', season: '', image: '', enabled: false }),
+  destinations: () => ({ title: 'وجهة جديدة', scope: 'domestic', summary: text, image: '', durationDays: 0, budget: '', tripType: '', hotels: '', activities: [], price: '', enabled: false })
 };
 export const lists = Object.keys(make);
 export const limits = { packages: [3, 12], editorialServices: [1, 50], editorialJourney: [1, 50], editorialWhy: [1, 50], 'home.slides': [1, 8], 'home.stats': [1, 4], 'siteSettings.branches': [1, 30] };

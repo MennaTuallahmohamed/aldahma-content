@@ -1,45 +1,92 @@
-import {Editorial,Article,EditorialLinks} from './pages/Editorial';
+import './all-css';
+import {Editorial,Article} from './pages/Editorial';
 import { api, applyContent, markPreview, markEditing, pageSlug, content } from './content';
 import { Blocks } from './editable';
 import { PublishedDetail, Catalog } from './pages/PublishedContent';
-import { Madinah, RequestPage, Announcement } from './pages/Discovery';
+import { RequestPage, Announcement } from './pages/Discovery';
 import { createRoot } from 'react-dom/client';
 import React, { lazy, Suspense, useEffect, useState } from 'react';
 import { ArchDefs, Header, Footer, Float, Path, useRoute } from './ui';
-import Home from './pages/Home';
-import { Tourism, Services, Contact } from './pages/Inner';
-import { Tools } from './pages/Tools';
-import About from './pages/About';
-import Umrah from './pages/Umrah';
-import Hajj from './pages/Hajj';
-import Guide from './pages/Guide';
-import JourneyGallery from './pages/JourneyGallery';
-import './styles.css';
-import './theme.css';
-import './blocks.css';
-import './delight.css';
-import './elevate.css';
+// الرئيسية «من النهار لليل». الرئيسية القديمة (pages/Home.jsx) فاضلة في الكود كما هي
+import Home from './day/HomeDay';
+import { Contact } from './pages/Inner';
+import { hiddenRoute } from './features';
+import { startWow, scanWow } from './wow2';
+// المؤشر الذهبي اتقفل في التحول الشامل (ملف world.js لسه موجود)
+import { KaabaDoor, DoorIntro } from './KaabaDoor';
 
 const Admin = lazy(() => import('./admin/Admin'));
-const pages = { '/': Home, '/memories': JourneyGallery, '/umrah': Umrah, '/hajj': Hajj, '/tourism': Tourism, '/services': Services, '/guide': Guide, '/tools': Tools, '/about': About, '/contact': Contact, '/trips': Catalog, '/madinah': Madinah, '/request': RequestPage, '/hotels':()=> <Editorial kind="hotels"/>, '/transport':()=> <Editorial kind="transport"/>, '/blog':()=> <Editorial kind="blog"/>, '/reviews':()=> <Editorial kind="reviews"/> };
+// الرئيسية الجديدة «من النهار لليل»: نسخة تجريبية على رابط منفصل لحد موافقة الإدارة. الرئيسية الحالية «/» زي ما هي.
+/* كل صفحة كبيرة ملف لوحدها وبتتحمل عند الحاجة، فأول زيارة أخف. التنسيقات كلها في all-css.js بترتيبها الأصلي.
+   الصفحة القديمة بتفضل ظاهرة لحد ما الجديدة تجهز، فمفيش شاشة بيضا في النص */
+// النسخ القديمة فاضلة في الكود كما هي: pages/Tourism.jsx و pages/Umrah.jsx و pages/Hajj.jsx و Madinah في pages/Discovery.jsx و Services في pages/Inner.jsx
+const guide = () => import('./pages/PilgrimGuide');
+const loaders = {
+  '/umrah': () => import('./pilgrim/Umrah'), '/hajj': () => import('./pilgrim/Hajj'), '/tourism': () => import('./pilgrim/Tourism'), '/madinah': () => import('./pilgrim/Madinah'), '/services': () => import('./pilgrim/Services'),
+  '/memories': () => import('./pages/JourneyGallery'), '/about': () => import('./pages/About'), '/guide': guide, '/tools': guide, '/account': () => import('./pages/Account'),
+};
+const waiting = route => loaders[route] && !pages[route];
+const load = route => waiting(route) ? loaders[route]().then(m => { pages[route] = m.default; }) : Promise.resolve();
+const loadAll = () => Promise.all(Object.keys(loaders).map(load));
+// لو نسخة جديدة اتنشرت والزائر فاتح القديمة، ملف الصفحة القديم مايبقاش موجود: تحديث واحد بيجيب الجديد
+const refresh = () => { try { if (sessionStorage.getItem('dahma_reload')) return; sessionStorage.setItem('dahma_reload', '1'); location.reload(); } catch { /* التصفح الخاص */ } };
+function usePage() {
+  const target = useRoute(), [route, setRoute] = useState(target);
+  useEffect(() => {
+    if (!waiting(target)) { setRoute(target); return; }
+    let on = true; load(target).then(() => { if (!on) return; setRoute(target); scrollTo({ top: 0, behavior: 'instant' }); }, refresh); return () => { on = false; };
+  }, [target]);
+  return waiting(target) ? route : target;
+}
+const pages = { '/': Home, '/contact': Contact, '/trips': Catalog, '/request': RequestPage, '/hotels':()=> <Editorial kind="hotels"/>, '/transport':()=> <Editorial kind="transport"/>, '/blog':()=> <Editorial kind="blog"/>, '/reviews':()=> <Editorial kind="reviews"/> };
 
 function Splash() {
-  const [gone, setGone] = useState(() => { try { return !!sessionStorage.getItem('dahma_splash') || matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } });
+  const [gone, setGone] = useState(() =>
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+
   useEffect(() => {
     if (gone) return;
-    const t = setTimeout(() => { setGone(true); try { sessionStorage.setItem('dahma_splash', '1'); } catch {} }, 2300);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setGone(true), 1500);
+    return () => clearTimeout(timer);
   }, [gone]);
+
   if (gone) return null;
+
   return (
-    <div className="splash" aria-hidden="true">
-      <img src="logo.svg" alt="" />
-      <b>الدهمة للسياحة</b>
+    <div
+      className="splash"
+      aria-hidden="true"
+      style={{
+        animationDelay: '1100ms',
+        animationDuration: '400ms'
+      }}
+    >
+      <img
+        src={content.siteSettings.logo || 'logo.svg'}
+        alt=""
+      />
+      <b>{content.siteSettings.name || 'الدهمة للسياحة'}</b>
       <small className="en">AL DAHMA TOURS</small>
       <em>صدق نرتقي به</em>
       <Path className="splash-path" />
     </div>
   );
+}
+// ستارة ذهبية بين الصفحات: بتتعمل في نفس لحظة ظهور الصفحة الجديدة وبتترفع لفوق
+function Curtain({ route }) {
+  const [prev, setPrev] = useState(route);
+  const [n, setN] = useState(0);
+  const [done, setDone] = useState(0);
+  if (route !== prev) { setPrev(route); setN(n + 1); }
+  if (!n || done === n) return null;
+  // صفحة الحساب نفسها بقت باب الكعبة اللي بيتفتح، فمفيش ستارة قبلها (عشان الباب مايتكررش)
+  if (route.startsWith('/account')) return null;
+  return <div key={n} className="pc" aria-hidden="true"><div className="pc-in"><img src={content.siteSettings.logo || 'logo.svg'} alt="" /><b>{content.siteSettings.name}</b><i /></div></div>;
+}
+// صفحة مخفية مؤقتًا (الرحلات والعروض): رسالة واضحة بدل صفحة فاضية
+function Unavailable() {
+  return <section className="sec wrap nf"><h1>هذه الصفحة غير متاحة حاليًا</h1><p className="para">يمكنك تصفح برامجنا أو مراسلتنا مباشرة على واتساب.</p><div className="hero-cta"><a className="btn btn-gold" href="#/umrah">برامج العمرة</a><a className="btn btn-ghost" href="#/hajj">برامج الحج</a><a className="btn btn-ghost" href="#/services">الخدمات والعروض</a></div></section>;
 }
 function useReveal(route, off) {
   useEffect(() => {
@@ -59,8 +106,10 @@ function App({preview=false,live=false,edit=false,quiet=false,offline=false}) {
     window.parent.postMessage({type:'dahma:ready'},location.origin);
     return ()=>window.removeEventListener('message',listener);
   },[live]);
-  const route = useRoute();
+  const route = usePage();
   useReveal(route+'|'+version, edit);
+  // طبقة الإبهار: مرة واحدة للموقع، وبعد كل صفحة نعلّم العناصر الجديدة (مش في وضع التعديل)
+  useEffect(()=>{if(edit)return;startWow();const id=setTimeout(scanWow,80);return ()=>clearTimeout(id)},[route,version,edit]);
   useEffect(()=>{if(edit)window.dispatchEvent(new Event('dahma:rendered'))});
   useEffect(()=>{
    const info=content.seo[route];
@@ -77,7 +126,9 @@ function App({preview=false,live=false,edit=false,quiet=false,offline=false}) {
    const click=e=>{const a=e.target.closest?.('a');if(a&&a.href.startsWith('https://wa.me/'))submit('whatsapp')};
    document.addEventListener('click',click);return ()=>document.removeEventListener('click',click);
   },[route,preview]);
-  const Page = pages[route];
+  // مريم تقدر تعاين الصفحات المخفية من اللوحة؛ الزائر لا
+  const hidden = !preview && hiddenRoute(route);
+  const Page = hidden ? null : pages[route];
   const detail = /^\/(trip|offer)\/([-a-zA-Z0-9]+)$/.exec(route);
   const article=/^\/article\/([-a-zA-Z0-9]+)$/.exec(route);
   if(route==='/admin') return live?<section className="sec wrap">اختار صفحة الموقع من لوحة المعاينة.</section>:<Suspense fallback={<div className="cms-loading">جاري فتح اللوحة…</div>}><Admin /></Suspense>;
@@ -85,11 +136,12 @@ function App({preview=false,live=false,edit=false,quiet=false,offline=false}) {
     <>
       {preview && !live && !quiet && <div className="cms-preview-banner">معاينة المسودة المحفوظة · غير منشورة <a href="./#/admin">العودة للوحة</a></div>}
       {!preview&&!quiet&&<Splash />}
+      {/* ستارة الانتقال بين الصفحات اتقفلت: كانت بتأخر الزائر. الكود فاضل في Curtain */}
       <ArchDefs />
       <Header route={route} />
-      <main key={route} className="page">{offline&&<div className="discovery-announcement" role="status">تعذّر تحديث البيانات من الخادم. يرجى تحديث الصفحة أو التواصل مع الشركة للتأكد من تفاصيل الرحلات.</div>}<Announcement/>{Page ? <Page /> : article ? <Article id={article[1]}/> : detail ? <PublishedDetail id={detail[2]} offer={detail[1]==='offer'} /> : <section className="sec wrap"><h1>الصفحة غير موجودة</h1><a className="btn btn-dark" href="#/">العودة للرئيسية</a></section>}{['/','/services'].includes(route)&&<EditorialLinks/>}{!/^\/(trip|offer|article)\//.test(route)&&<Blocks place={'end@'+pageSlug()}/>}</main>
+      <main key={route} className="page">{offline&&<div className="discovery-announcement" role="status">تعذّر تحديث البيانات من الخادم. يرجى تحديث الصفحة أو التواصل مع الشركة للتأكد من تفاصيل الرحلات.</div>}<Announcement/>{hidden ? <Unavailable/> : Page ? <Page /> : article ? <Article id={article[1]}/> : detail ? <PublishedDetail id={detail[2]} offer={detail[1]==='offer'} /> : <section className="sec wrap nf"><h1>الصفحة غير موجودة</h1><a className="btn btn-dark" href="#/">العودة للرئيسية</a></section>}{!/^\/(trip|offer|article)\//.test(route)&&<Blocks place={'end@'+pageSlug()}/>}</main>
       <Footer />
-      <Float />
+      <Float route={route} />
     </>
   );
 }
@@ -97,11 +149,25 @@ const root = createRoot(document.getElementById('root'));
 async function boot(){
   let preview=false,offline=false,edit=false;
   const search=new URLSearchParams(location.search);
+  // رابط استعادة كلمة المرور من Supabase بيرجع التوكن في الـ hash؛ ننقله لصفحة الحساب ونمسحه من شريط العنوان
+  if(/access_token=|error_description=/.test(location.hash)){
+    const h=new URLSearchParams(location.hash.slice(1));
+    try{if(h.get('type')==='recovery'&&h.get('access_token'))sessionStorage.setItem('dahma_reset',h.get('access_token'))}catch{}
+    history.replaceState(null,'',location.pathname+'#/account?'+(h.get('type')==='recovery'?'reset=1':h.get('error_description')?'error=link':'confirmed=1'));
+  }
   if(search.get('preview')==='1'){
     try{const data=await api('/admin/content');applyContent(data.draft);preview=true;markPreview(true);
      if(search.get('edit')==='1'&&window.parent!==window){edit=true;markEditing(true);(await import('./edit-bridge')).startBridge()}}catch{}
   }
   if(!preview){try{const data=await api('/content');applyContent(data.content)}catch{offline=true}}
+  // الصفحة المطلوبة بتجهز قبل أول ظهور. وفي معاينة اللوحة كل الصفحات بتتحمل عشان التنقل والتعديل يبقوا فوريين
+  const first=decodeURIComponent((location.hash||'#/').slice(1).split('?')[0]||'/');
+  try{await (preview?loadAll():load(first))}catch{refresh()}
   root.render(<App edit={edit} quiet={search.get('quiet')==='1'} offline={offline} preview={preview} live={preview&&search.get('live')==='1'&&window.parent!==window}/>);
 }
-boot();
+boot().then(()=>{
+  // باقي الصفحات بتتحمل بهدوء بعد ما الأولى تخلص، إلا مع توفير البيانات
+  if(navigator.connection?.saveData||location.hash.startsWith('#/admin'))return;
+  const idle=window.requestIdleCallback||(f=>setTimeout(f,1500));
+  setTimeout(()=>idle(()=>{try{sessionStorage.removeItem('dahma_reload')}catch{}loadAll().catch(()=>{})}),3500);
+});

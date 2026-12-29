@@ -1,0 +1,12 @@
+/* عن الدهمة: الفريق وأرقام الشركة، والرؤية والرسالة كسطور من غير بطاقات */
+.ab-crew{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);background:var(--c-night);color:#fff}
+.ab-crew>img{order:2;width:100%;height:min(88svh,780px);min-height:460px;object-fit:cover;object-position:50% 38%}
+.ab-crew>div{align-self:center;padding:clamp(28px,4.4vw,72px) max(20px,calc((100vw - 1240px)/2)) clamp(28px,4.4vw,72px) clamp(24px,5vw,80px)}
+.ab-crew h2{font-size:clamp(30px,3.6vw,54px);line-height:1.28;color:#fff;text-wrap:balance}
+.ab-crew ul{list-style:none;margin:clamp(14px,2vw,28px) 0 0;padding:0}
+.ab-crew li{display:grid;grid-template-columns:minmax(120px,auto) 1fr;align-items:baseline;gap:20px;padding:12px 0;border-bottom:1px solid rgba(239,200,125,.26)}
+.ab-crew b{font-size:clamp(26px,2.4vw,36px);line-height:1.4;text-align:right;color:var(--c-gold);font-variant-numeric:tabular-nums}.ab-crew span{font-size:clamp(17px,1.35vw,20px);line-height:1.7;color:var(--c-cream)}
+.ab-vision .cards3{display:block;border-top:3px solid #000}
+html body .ab-vision .card-s{display:grid;grid-template-columns:minmax(0,.5fr) minmax(0,1fr);align-items:baseline;gap:4px clamp(20px,5vw,80px);padding:clamp(16px,2vw,28px) 0;background:none;border:0;border-bottom:1px solid var(--c-line);border-radius:0;box-shadow:none;transform:none}
+html body .ab-vision .card-s .ic-b{display:none}html body .ab-vision .card-s h3{font-size:clamp(24px,2.4vw,38px);margin:0}html body .ab-vision .card-s p{font-size:clamp(17.5px,1.4vw,21px);line-height:1.8;margin:0;color:var(--c-body)}
+@media(max-width:899px){.ab-crew{grid-template-columns:minmax(0,1fr)}.ab-crew>img{order:0;height:62svh;min-height:0}.ab-crew>div{padding:26px 20px 34px}html body .ab-vision .card-s{grid-template-columns:1fr}}

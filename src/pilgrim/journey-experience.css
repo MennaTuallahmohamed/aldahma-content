@@ -1,0 +1,14 @@
+/* فهرس التفاصيل تحت الرحلة: سطر واحد من الأسماء، من غير كروت */
+.ji{background:var(--c-white);border-bottom:1px solid var(--c-line);color:var(--c-ink)}
+.ji .wrap{display:flex;align-items:center;gap:8px clamp(18px,2.4vw,36px);padding-block:14px}
+.ji b{flex:none;font-size:16px;font-weight:600;color:var(--c-muted)}
+.ji ul{display:flex;flex-wrap:wrap;gap:0 clamp(16px,2.2vw,34px)}
+.ji button{display:inline-flex;align-items:center;gap:8px;min-height:48px;font-size:17px;font-weight:700;color:var(--c-ink)}
+.ji button .ic{color:var(--c-orange);transition:transform .3s var(--ease-out)}
+.ji button:hover{color:var(--c-orange-ink)}.ji button:hover .ic{transform:translateX(-4px)}
+@media(max-width:899px){
+  .ji .wrap{display:block;padding-block:22px 10px}.ji b{display:block;margin-bottom:4px}
+  .ji ul{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+  .ji button{width:100%;justify-content:space-between;min-height:54px;font-size:16px;text-align:start;border-bottom:1px solid var(--c-line)}
+  .ji li:nth-last-child(-n+2) button{border-bottom:0}
+}

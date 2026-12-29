@@ -12,7 +12,7 @@ import { Button, Modal, useAdmin } from './ui';
 const widths = { desktop: 1280, tablet: 768, mobile: 390 };
 const blockKinds = [['split', 'نص وصورة', 'كلام وجنبه صورة جوه قوس الدهمة'], ['images', 'مجموعة صور', 'صور من رحلة أو مكان واحد'], ['text', 'نص', 'عنوان وكلام'], ['cta', 'دعوة للتواصل', 'جملة قصيرة وزر']];
 const links = [['', 'من غير زر'], ...seoRoutes.filter(([r]) => r !== '/')];
-const sensitive = addr => /talbiyah|hadith|duas|umrah-rites|umrah-plan|hajj-|company/.test(addr || '');
+const sensitive = addr => /talbiyah|hadith|duas|umrah-|sheikhs|hajj-|company/.test(addr || '');
 
 export default function Studio({ route, setRoute, reveal, onLeave }) {
   const { draft, update, undo, redo, canUndo, canRedo, toast, pickMedia, editImage, addMedia, review, palette, saveNow, status } = useAdmin();
