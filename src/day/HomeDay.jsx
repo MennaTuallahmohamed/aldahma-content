@@ -1,10 +1,13 @@
 import React, { useEffect, useRef } from 'react';
-import { Slot, Blocks } from '../editable';
+import { Slot, Blocks, Sec } from '../editable';
 import { content, editing } from '../content';
 import { sectionOptions } from '../content-model.js';
 import { homeSections } from '../pages/Home';
 import { TripsReel } from '../pages/HomeReels';
 import { JourneyTimeline } from '../pages/Landing';
+import ClientReviews from '../ClientReviews';
+import PhotoAlbum from '../PhotoAlbum';
+import AboutIntro from '../AboutIntro';
 import { dayOrder } from './model.js';
 import { DayHero } from './Hero';
 import { DayPlanner } from './Planner';
@@ -19,7 +22,9 @@ import './polish.css';
    الخدمات والأرقام ومن نحن والفيديوهات والمحطات والإقامة بنفس أشكالها اللي الإدارة اختارتها
    (نفس المكونات ونفس تعديلات مريم)، واللمسات الجديدة كلها في polish.css وجوه .dn-home بس.
    ========================================================== */
-const parts = { ...homeSections, tools: DayPlanner, why: DayWhy, hadith: DayHadith };
+// «عن الدهمة للسياحة»: صورة كبيرة وفقرة قصيرة والشعار. الشكل القديم فاضل في pages/Landing.jsx (AboutBrief)
+const AboutHome = () => <Sec k="home-about" className="ai-sec" id="about"><div className="wrap"><AboutIntro k="a1" /></div></Sec>;
+const parts = { ...homeSections, about: AboutHome, tools: DayPlanner, why: DayWhy, hadith: DayHadith };
 const known = sectionOptions.map(([key]) => key);
 const still = () => editing || (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
 const finePointer = () => typeof matchMedia !== 'undefined' && matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -66,6 +71,9 @@ export default function HomeDay() {
   const keys = dayOrder(content.home.sections, known).filter(k => parts[k]);
   // «صدق نرتقي به» ومحطات الرحلة بعد الأرقام، أو بعد البرامج لو الأرقام مخفية
   const anchor = ['facts', 'services', 'about'].find(k => keys.includes(k)) || keys[0];
+  // «تجارب عملائنا» و«صور رحلاتنا» بعد الإقامة وقبل لماذا الدهمة (أو بعد آخر قسم ظاهر قبلهم)
+  const voices = ['stay', 'facts', 'services', 'about'].find(k => keys.includes(k)) || keys[0];
+  const real = <><ClientReviews k="home-reviews" limit={3} more={false} /><PhotoAlbum k="home-photos" /></>;
   const reels = <><TripsReel k="home-river" ambient /><JourneyTimeline /></>;
   return (
     <div ref={root} className="dn-home dahma-home calm-home wow-home">
@@ -77,10 +85,12 @@ export default function HomeDay() {
             <Slot.Provider value={key + '@home'}><Part /></Slot.Provider>
             <Blocks place={key + '@home'} />
             {key === anchor && reels}
+            {key === voices && real}
           </React.Fragment>
         );
       })}
       {!anchor && reels}
+      {!voices && real}
     </div>
   );
 }

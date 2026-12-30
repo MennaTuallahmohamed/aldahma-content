@@ -51,22 +51,22 @@ function Detail({ j, onClose, onReview }) {
 }
 
 /* ---------- قائمة الرحلات والفلاتر ---------- */
-export function Journeys({ onReview }) {
+export function Journeys({ onReview, match }) {
   const all = publishedJourneys();
   const [cat, setCat] = useState(''), [year, setYear] = useState(''), [month, setMonth] = useState(''), [day, setDay] = useState('');
   const [open, setOpen] = useState(() => hashParam('trip'));
   const years = [...new Set(all.map(j => j.date.slice(0, 4)))].sort().reverse();
-  const shown = useMemo(() => all.filter(j => (!cat || j.category === cat) && (!year || j.date.startsWith(year)) && (!month || j.date.slice(5, 7) === month) && (!day || j.date === day)), [all, cat, year, month, day]);
+  const shown = useMemo(() => all.filter(j => match ? match(j) : (!cat || j.category === cat) && (!year || j.date.startsWith(year)) && (!month || j.date.slice(5, 7) === month) && (!day || j.date === day)), [all, cat, year, month, day, match]);
   const usedTypes = journeyTypes.filter(t => all.some(j => j.category === t.key));
   const current = all.find(j => j.id === open);
   const show = id => { setOpen(id); setHashParam('trip', id); };
   const close = () => { setOpen(null); setHashParam('trip', ''); };
-  if (!all.length && !editing) return null;
+  if (!all.length && !editing || match && !shown.length && !editing) return null; // الفلتر الموحّد أعلى الصفحة بيقول النتيجة صفر
   return (
     <Sec k="journeys-list" className="sec jh" id="trips">
       <div className="wrap">
         <div className="jh-head"><div><p className="mp-kicker"><T>رحلات نفذناها</T></p><h2><T>رحلاتنا بالتاريخ والصور</T></h2><p><T>اختر نوع الرحلة أو موعدها لترى برنامجها وصورها وآراء من شاركوا فيها.</T></p></div></div>
-        <div className="jh-filters">
+        {!match && <div className="jh-filters">
           <div className="tr-chips" role="group" aria-label="نوع الرحلة"><div>
             <button type="button" aria-pressed={!cat} className={!cat ? 'on' : ''} onClick={() => setCat('')}>الكل</button>
             {usedTypes.map(t => <button type="button" key={t.key} aria-pressed={cat === t.key} className={cat === t.key ? 'on' : ''} onClick={() => setCat(cat === t.key ? '' : t.key)}>{t.label}</button>)}
@@ -76,7 +76,7 @@ export function Journeys({ onReview }) {
             <label><span>الشهر</span><select value={month} onChange={e => setMonth(e.target.value)}><option value="">كل الشهور</option>{monthNames.map((m, i) => <option key={m} value={String(i + 1).padStart(2, '0')}>{m}</option>)}</select></label>
             <label><span>تاريخ محدد</span><input type="date" value={day} onChange={e => setDay(e.target.value)} /></label>
           </div>
-        </div>
+        </div>}
         <p className="tr-count" role="status">{shown.length} {shown.length === 1 ? 'رحلة' : 'رحلات'}{(cat || year || month || day) && <button type="button" onClick={() => { setCat(''); setYear(''); setMonth(''); setDay(''); }}>مسح الفلاتر</button>}</p>
         {shown.length ? <ul className="jh-grid">
           {shown.map(j => (

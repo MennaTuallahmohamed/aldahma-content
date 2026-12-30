@@ -54,8 +54,8 @@ export function Finder() {
 }
 
 /* ---------- عدّاد الطواف والسعي ---------- */
-export function Tally() {
-  const [mode, setMode] = useState('الطواف');
+export function Tally({ start }) {
+  const [mode, setMode] = useState(start || 'الطواف');
   const [n, setN] = useState(() => store.get('dahma_tally', { 'الطواف': 0, 'السعي': 0 }));
   const c = n[mode];
   const set = (v) => { const x = { ...n, [mode]: Math.max(0, Math.min(7, v)) }; setN(x); store.set('dahma_tally', x); try { navigator.vibrate && navigator.vibrate(30); } catch {} };
@@ -113,7 +113,7 @@ export function Countdown() {
 }
 
 /* ---------- أدعية ---------- */
-const duas = [
+export const duas = [
   { t: 'التلبية', d: 'لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ، لَبَّيْكَ لَا شَرِيكَ لَكَ لَبَّيْكَ، إِنَّ الْحَمْدَ وَالنِّعْمَةَ لَكَ وَالْمُلْكَ، لَا شَرِيكَ لَكَ.' },
   { t: 'دخول المسجد', d: 'بِسْمِ اللَّهِ، وَالصَّلَاةُ وَالسَّلَامُ عَلَى رَسُولِ اللَّهِ، اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ.' },
   { t: 'بين الركن اليماني والحجر الأسود', d: 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ.' },

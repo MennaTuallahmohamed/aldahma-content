@@ -237,7 +237,7 @@ const wallSets = [
   ['p1-04', 'p4-11', 'p3-01', 'p4-07', 'p1-03'],
   ['p4-02', 'p1-08', 'p2-02', 'p4-12', 'p1-09'],
 ];
-export function MemoryWall({ films, photos, reviews, go }) {
+export function MemoryWall({ films, photos, reviews, go, extra }) {
   const box = useRef(null);
   const [quiet] = useState(still);
   useEffect(() => {
@@ -269,6 +269,7 @@ export function MemoryWall({ films, photos, reviews, go }) {
             {films > 0 && <button type="button" onClick={() => go('films')}><Icon name="play" size={16} fill /><b>{ar(films)}</b><T>فيديوهات</T></button>}
             {photos > 0 && <button type="button" onClick={() => go('photos')}><Icon name="image" size={16} /><b>{ar(photos)}</b><T>صورة</T></button>}
             {reviews > 0 && <button type="button" onClick={() => go('reviews')}><Icon name="heart" size={16} fill /><b>{ar(reviews)}</b><T>شهادة</T></button>}
+            {extra}
           </nav>
         </div>
         <button type="button" className="mw-scroll" onClick={() => go('films')} aria-label="انزل للفيديوهات"><i /></button>

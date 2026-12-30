@@ -4,7 +4,6 @@ import { content, editing } from '../content';
 import { Icon, Counter, waLink, useInView } from '../ui';
 import { brand, services, why } from '../data';
 import { real } from '../real-media';
-import { testimonials } from '../testimonials';
 import '../calm.css';
 
 /* الرئيسية الهادئة: الشركة، ما نقدمه، ولماذا نحن. الصور والفيديوهات والتعليقات في صفحة «من رحلاتنا». */
@@ -168,23 +167,15 @@ export function Promises() {
 }
 
 /* ---------- دعوة هادئة لصفحة «من رحلاتنا» ---------- */
-const teaserQuotes = testimonials.filter(t => t.text.length > 60 && t.text.length < 190);
 export function MemoriesTeaser() {
   const box = useRef(null), vid = useRef(null);
   const film = useMedia(real('whatsapp-1.mp4'), { k: 'film', kind: 'video' });
   const poster = useMedia(real('p1-03.jpg'), { k: 'poster' });
-  const [q, setQ] = useState(0);
   useEffect(() => {
     const v = vid.current, el = box.current; if (!v || !el || still()) return;
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }, { threshold: .15 });
     io.observe(el); return () => io.disconnect();
   }, [film.src]);
-  useEffect(() => {
-    if (still() || !teaserQuotes.length) return;
-    const id = setInterval(() => setQ(x => (x + 1) % teaserQuotes.length), 7000);
-    return () => clearInterval(id);
-  }, []);
-  const t = teaserQuotes[q];
   return (
     <Sec k="home-memories" className="sec mt">
       <div className="wrap">
@@ -200,11 +191,6 @@ export function MemoriesTeaser() {
             <a className="btn btn-gold lg" href="#/memories"><Icon name="play" size={18} fill /> <T>شاهد رحلاتنا</T></a>
           </div>
         </div>
-        {t && <figure className="mt-quote">
-          <span className="mt-q" aria-hidden="true">”</span>
-          <blockquote key={q} dir="auto">{t.text}</blockquote>
-          <figcaption><b dir="auto">{t.name}</b><a href="#/memories" className="calm-link"><T>اقرأ كل الشهادات</T> <Icon name="arrow" size={16} /></a></figcaption>
-        </figure>}
       </div>
     </Sec>
   );

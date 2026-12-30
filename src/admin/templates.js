@@ -1,6 +1,7 @@
 import { img, video } from '../data.js';
 export const newId = () => globalThis.crypto.randomUUID?.() || Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
 import { programDefaults } from '../programs.js';
+import { blankClientReview } from '../client-reviews.js';
 const timed = { startOn: '', endOn: '' };
 const text = 'اكتبي الوصف هنا';
 const make = {
@@ -31,6 +32,8 @@ export const limits = { packages: [3, 12], editorialServices: [1, 50], editorial
 export const limitOf = list => limits[list] || (list.startsWith('lists.') ? [0, 60] : list.startsWith('blocks#') ? [0, 40] : [0, 150]);
 export function newItem(list, sample) {
   if (make[list]) return { id: newId(), ...make[list]() };
+  // تقييم جديد في «تجارب عملائنا»: بيتضاف مخفي لحد ما مريم تنقل نصه من خرائط Google وتظهره
+  if (list === 'lists.client-reviews') return { id: newId(), ...blankClientReview() };
   if (list.startsWith('blocks#')) return { id: newId(), src: img.kaabaArch, title: '' };
   // عنصر جديد بنفس حقول العناصر الموجودة في القائمة
   const out = { id: newId() };

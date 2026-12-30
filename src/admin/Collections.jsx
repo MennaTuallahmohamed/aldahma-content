@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { programLevels, availabilities } from '../programs';
 import { campPlaces, campViews, categories, seoRoutes, builtinImages, builtinVideos, journeyTypes, tourismScopes, tourismBudgets, tourismTypes } from '../content-model';
-const choices = { level: [{ key: '', label: 'غير محدد' }, ...programLevels], availability: availabilities, campPlace: campPlaces, campView: campViews, journey: journeyTypes, scope: tourismScopes, budget: [{ key: '', label: 'غير محددة (حسب الطلب)' }, ...tourismBudgets], type: [{ key: '', label: 'غير محدد' }, ...tourismTypes] };
+const choices = { memory: [{ key: '', label: 'غير محدد' }, ...journeyTypes], level: [{ key: '', label: 'غير محدد' }, ...programLevels], availability: availabilities, campPlace: campPlaces, campView: campViews, journey: journeyTypes, scope: tourismScopes, budget: [{ key: '', label: 'غير محددة (حسب الطلب)' }, ...tourismBudgets], type: [{ key: '', label: 'غير محدد' }, ...tourismTypes], yesno: [{ key: 'yes', label: 'نعم' }, { key: 'no', label: 'لا' }], stars: ['5', '4', '3', '2', '1'].map(key => ({ key, label: key + ' من 5' })) };
 const journeyName = key => journeyTypes.find(c => c.key === key)?.label || '';
 import { Icon } from '../ui';
 import { Button, Field, TextField, useAdmin } from './ui';
@@ -34,14 +34,15 @@ export const kinds={
  packages:{label:'باقة',min:3,fields:[['name','اسم الباقة'],['tag','وصف الباقة'],['list','مميزات الباقة (كل بند في سطر)','list'],['img','الصورة','image'],['featured','تمييز الباقة','checkbox']]},
  madinah:{label:'مزار',fields:[['title','اسم المزار'],['summary','وصف المزار','textarea'],['image','صورة المزار (اختياري)','image'],['enabled','إظهار المزار عند النشر','checkbox']]},
  faqs:{label:'سؤال',fields:[['title','السؤال'],['summary','الإجابة','textarea']]},
- gallery:{label:'صورة',fields:[['title','وصف الصورة'],['src','الصورة','image']]},
- films:{label:'فيديو',fields:[['title','عنوان الفيديو'],['src','ملف الفيديو','video'],['poster','صورة الغلاف (اختياري)','image']]},
+ gallery:{label:'صورة',fields:[['title','وصف الصورة'],['src','الصورة','image'],['category','نوع الرحلة في فلتر «من رحلاتنا» (اختياري)','choice:memory']]},
+ films:{label:'فيديو',fields:[['title','عنوان الفيديو'],['src','ملف الفيديو','video'],['poster','صورة الغلاف (اختياري)','image'],['category','نوع الرحلة في فلتر «من رحلاتنا» (اختياري)','choice:memory'],['date','تاريخ الرحلة (اختياري)','date']]},
  slides:{label:'صورة رئيسية',min:1,max:8,fields:[['place','المكان'],['line','وصف الصورة'],['src','الصورة','image']]},
+ clientReviews:{label:'تقييم من Google',fields:[['show','ظاهر في الموقع','choice:yesno'],['name','الاسم كما على Google (اتركيه فاضي لو مش ظاهر)'],['showName','إظهار الاسم للزوار','choice:yesno'],['stars','عدد النجوم كما في Google','choice:stars'],['when','المدة كما على Google (مثلًا: منذ شهر)'],['text','نص التقييم كما هو بدون تعديل','textarea'],['shot','صورة التقييم الأصلية من Google','image'],['shot2','جزء تاني من نفس التقييم (لو طويل)','image'],['showShot','عرض صورة التقييم للزوار (بعد ما تتأكدي إن مفيش فيها وش أو بيانات حد)','choice:yesno']]},
  stats:{label:'رقم إحصائي',min:1,max:4,fields:[['n','العدد','number'],['suffix','اللاحقة، مثل + أو /7'],['label','وصف الرقم']]}
 };
 // قوائم الصفحات المكتوبة في الكود: الخانات تتحدد من العنصر نفسه
 const labels = { t: 'العنوان', g: 'اسم القائمة', d: 'الوصف', day: 'اليوم', tip: 'نصيحة', tag: 'وصف قصير', c: 'المكان', list: 'النقاط (كل نقطة في سطر)', items: 'البنود (كل بند في سطر)', chips: 'كلمات مختصرة (كل كلمة في سطر)', img: 'الصورة', img2: 'الصورة التانية', src: 'الصورة' };
-const inner = { 'home.slides': 'slides', 'home.stats': 'stats', 'siteSettings.branches': 'branches' };
+const inner = { 'home.slides': 'slides', 'home.stats': 'stats', 'siteSettings.branches': 'branches', 'lists.client-reviews': 'clientReviews' };
 export function specOf(list, item) {
   const known = kinds[inner[list] || list]; if (known) return known;
   if (list.startsWith('blocks#')) return kinds.gallery;

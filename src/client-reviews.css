@@ -1,0 +1,76 @@
+/* «تجارب عملائنا» بألوان الهوية بس: كريمي للخلفية، أبيض للكروت، أسود للنص، برتقالي للنجوم والزر. خط IBM Plex Sans Arabic. */
+.cr { background: var(--cream, #FFE7CC); color: #000; padding: 96px 0; font-family: var(--body); }
+.cr-in { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+.cr .cr-head { max-width: 680px; }
+.cr .cr-kick { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 12px; font-size: 15px; font-weight: 600; color: #000; letter-spacing: 0; }
+.cr .cr-kick i { width: 10px; height: 10px; border-radius: 50%; background: var(--orange, #EE9421); }
+.cr .cr-head h2 { margin: 0; font-family: var(--display); font-size: clamp(32px, 4.4vw, 48px); line-height: 1.2; font-weight: 700; color: #000; letter-spacing: 0; }
+.cr .cr-lead { margin: 14px 0 0; font-size: 18px; line-height: 1.8; color: var(--ink70, #4d4d4d); }
+
+.cr-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 48px; align-items: stretch; }
+.cr-card { position: relative; display: flex; flex-direction: column; gap: 18px; padding: 24px; background: #fff; border-radius: 8px; box-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 10px 30px -12px rgba(0, 0, 0, .12); transition: box-shadow .3s ease, transform .3s ease; }
+.cr-card:hover { box-shadow: 0 1px 2px rgba(0, 0, 0, .05), 0 18px 40px -16px rgba(0, 0, 0, .18); transform: translateY(-2px); }
+.cr-grid:not(.in) .cr-card { opacity: 0; }
+.cr-grid.in .cr-card { animation: cr-in .6s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--i, 0) * 70ms); }
+@keyframes cr-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+.cr-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.cr-stars { display: inline-flex; gap: 2px; direction: ltr; line-height: 0; }
+.cr-stars svg path { fill: var(--ink08, #ededed); }
+.cr-stars svg.on path { fill: var(--orange, #EE9421); }
+.cr-when { font-size: 14px; color: var(--ink55, #6b6b6b); }
+.cr-text { flex: 1; margin: 0; padding: 0; border: 0; font-size: 18px; line-height: 1.9; color: #1a1a1a; font-style: normal; quotes: none; }
+.cr-text::before, .cr-text::after { content: none; }
+
+.cr-who { display: flex; align-items: center; gap: 12px; padding-top: 16px; border-top: 1px solid var(--ink08, #ededed); }
+.cr-av { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--cream, #FFE7CC); border: 1px solid var(--goldl, #EFC87D); font-size: 18px; font-weight: 700; color: #000; font-family: 'IBM Plex Sans', var(--body); }
+.cr-av.anon { font-size: 22px; }
+.cr-name { display: flex; flex-direction: column; min-width: 0; }
+.cr-name b { font-size: 16px; font-weight: 600; color: #000; overflow-wrap: anywhere; }
+.cr-name small { font-size: 13px; color: var(--ink55, #6b6b6b); }
+
+.cr-acts { display: flex; flex-wrap: wrap; gap: 10px; }
+.cr-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 10px 20px; border: 0; border-radius: 6px; background: var(--orange, #EE9421); color: #000; font: 600 16px/1.3 var(--body); cursor: pointer; transition: background .2s ease, box-shadow .2s ease; }
+.cr-btn:hover { box-shadow: inset 0 0 0 999px rgba(0, 0, 0, .06); }
+.cr-btn.ghost, .cr-card .cr-btn { background: #fff; box-shadow: inset 0 0 0 1px var(--ink30, #b3b3b3); min-height: 44px; padding: 8px 16px; font-size: 15px; }
+.cr-btn.ghost:hover, .cr-card .cr-btn:hover { box-shadow: inset 0 0 0 1.5px #000; }
+.cr-btn .ic { flex: none; }
+
+.cr-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px 28px; margin-top: 48px; }
+.cr-link { display: inline-flex; align-items: center; gap: 8px; color: #000; font-size: 16px; font-weight: 600; text-decoration: none; padding: 6px 0; border-bottom: 2px solid var(--orange, #EE9421); }
+.cr-link:hover { border-bottom-color: #000; }
+.cr-note { margin: 20px 0 0; text-align: center; font-size: 14px; color: var(--ink55, #6b6b6b); }
+
+/* وضع التعديل في لوحة مريم */
+.cr-card.off { opacity: .6; outline: 2px dashed var(--ink30, #b3b3b3); outline-offset: -2px; }
+.cr-flag { margin: 0; padding: 8px 12px; border-radius: 6px; background: var(--cream, #FFE7CC); font-size: 13px; color: #000; }
+.cr .ed-add { margin-top: 24px; }
+
+/* التقييم كامل */
+.cr-dlg { width: min(760px, 94vw); max-height: 88vh; padding: 0; border: 0; border-radius: 8px; background: #fff; color: #000; box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .35); }
+.cr-dlg::backdrop { background: rgba(0, 0, 0, .5); }
+.cr-dlg[open] { animation: cr-up .35s cubic-bezier(.2, .7, .2, 1); }
+@keyframes cr-up { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.cr-dlg-in { position: relative; display: flex; flex-direction: column; gap: 20px; padding: 32px; font-family: var(--body); }
+.cr-dlg .cr-top { padding-left: 56px; justify-content: flex-start; }
+.cr-x { position: absolute; top: 20px; left: 20px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--ink08, #ededed); color: #000; cursor: pointer; }
+.cr-x:hover { background: var(--cream, #FFE7CC); }
+.cr-full { white-space: pre-line; font-size: 20px; line-height: 2; color: #1a1a1a; }
+
+@media (max-width: 1080px) { .cr-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 680px) {
+  .cr { padding: 64px 0; }
+  .cr-in { padding: 0 20px; }
+  .cr-grid { grid-template-columns: 1fr; gap: 16px; margin-top: 32px; }
+  .cr-card { padding: 20px; }
+  .cr-text { font-size: 17px; }
+  .cr-dlg { width: 100vw; max-width: 100vw; max-height: 92vh; margin: auto 0 0; border-radius: 8px 8px 0 0; }
+  .cr-dlg-in { padding: 24px 20px 28px; }
+  .cr-full { font-size: 19px; }
+  .cr-foot { flex-direction: column; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cr-grid.in .cr-card, .cr-grid:not(.in) .cr-card { animation: none; opacity: 1; }
+  .cr-card, .cr-card:hover { transition: none; transform: none; }
+  .cr-dlg[open] { animation: none; }
+}

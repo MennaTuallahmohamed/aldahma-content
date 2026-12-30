@@ -6,6 +6,7 @@ import { brand, services, img } from '../data';
 import { real } from '../real-media';
 import { Lightbox } from '../Lightbox';
 import { pilgrimCount } from './model.js';
+import AboutIntro from '../AboutIntro';
 import './sections.css';
 
 const mark = (path, id) => editing ? { 'data-item': path + '#' + id } : {};
@@ -107,25 +108,11 @@ export function DayFacts() {
    ٤) من نحن (بعد الظهر): جملة الإدارة بخط خفيف كبير، والشعار بخط ريم كوفي،
       وكولاج بثلاث أشكال مختلفة (مستطيل عريض، عمود طويل، دايرة). عدد الحجاج من إحصائية اللوحة.
    ========================================================== */
-// «الدهمة للسياحة:» بوزن أتقل، والباقي بخط خفيف
-const lead = t => { const i = t.indexOf(':'); return i > 0 ? <><b>{t.slice(0, i + 1)}</b>{t.slice(i + 1)}</> : t; };
-const story = 'الدهمة للسياحة: أكثر من 17 عامًا من الخبرة في تنظيم رحلات الحج والعمرة والسياحة الدينية، وخدمة أكثر من 50,000 حاج ومعتمر.';
+// «عن الدهمة للسياحة»: صورة حقيقية كبيرة وفقرة قصيرة والشعار، من غير أرقام (طلب الإدارة 30 ديسمبر 2026)
 export function DayAbout() {
   return (
-    <Sec k="home-about" className="dn-sec dn-about" id="about">
-      <div className="dn-wrap dn-about-in">
-        <div className="dn-about-copy" data-dn>
-          <p className="dn-eyebrow"><T>من نحن</T></p>
-          <p className="dn-about-text"><TCount n={pilgrimCount(content.home.stats)} render={lead}>{story}</TCount></p>
-          <p className="dn-motto"><span>«<E p="siteSettings.motto">{content.siteSettings.motto || brand.motto}</E>»</span><svg viewBox="0 0 220 18" aria-hidden="true"><path d="M2 12 C60 2 150 2 218 10" /></svg></p>
-          <a className="dn-link" href="#/about"><T>اعرف قصتنا كاملة</T> <Icon name="arrow" size={18} /></a>
-        </div>
-        <div className="dn-about-art">
-          <figure className="dn-a1" data-dn><Pic src={real('p4-01.jpg')} k="a1" alt="مجموعة من ضيوف الدهمة عند جبل أحد" loading="lazy" decoding="async" /><figcaption><Icon name="pin" size={13} /> <T>من رحلاتنا: جبل أحد</T></figcaption></figure>
-          <figure className="dn-a3" data-dn style={{ '--d': 1 }}><Pic src={real('p1-09.jpg')} k="a3" alt="مظلات المسجد النبوي" loading="lazy" decoding="async" /></figure>
-          <figure className="dn-a2" data-dn style={{ '--d': 2 }}><Pic src={real('p4-02.jpg')} k="a2" alt="مشرف رحلة الدهمة مع ضيوفه" loading="lazy" decoding="async" /></figure>
-        </div>
-      </div>
+    <Sec k="home-about" className="dn-sec dn-about ai-home" id="about">
+      <div className="dn-wrap"><AboutIntro k="a1" /></div>
     </Sec>
   );
 }

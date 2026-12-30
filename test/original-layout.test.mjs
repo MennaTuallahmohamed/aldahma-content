@@ -1,16 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {freshContent,upgradeContent,sectionOptions,seoRoutes,linkRoutes,fullHome} from '../src/content-model.js';
+import {freshContent,upgradeContent,sectionOptions,seoRoutes,linkRoutes,homeLayout,homeHidden} from '../src/content-model.js';
 import {validateContent} from '../server/validation.mjs';
 import {tripPhotos,tripFilms,albumOf} from '../src/real-media.js';
 import {nav} from '../src/data.js';
 
-test('full homepage shows every section, in the agreed order', () => {
+test('redesigned homepage: agreed order visible, moved sections hidden but kept', () => {
   const c = freshContent();
   assert.equal(c.home.sections.length, sectionOptions.length);
-  assert.ok(c.home.sections.every(s => s.visible));
-  assert.deepEqual(c.home.sections.slice(0, fullHome.length).map(s => s.key), fullHome);
-  assert.equal(validateContent(c).fullHomeEdition, 1);
+  assert.deepEqual(c.home.sections.filter(s => s.visible).map(s => s.key), homeLayout);
+  for (const key of homeHidden) assert.equal(c.home.sections.find(s => s.key === key)?.visible, false, key);
+  assert.equal(validateContent(c).redesignEdition, 1);
 });
 
 test('memories page has a route, a nav link, every original photo and every trip film', () => {

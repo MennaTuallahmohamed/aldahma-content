@@ -1,0 +1,41 @@
+/* «عن الدهمة للسياحة»: بسيط وفخم. صورة كبيرة، عنوان، فقرة، شعار، ومسار واحد طالع من حافة الشاشة ونقطته برتقالي. */
+.ai-sec, .dn-about.ai-home { background: #fff; overflow-x: clip; }
+.ai-sec { padding: 96px 0; }
+.ai { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(32px, 5.5vw, 88px); align-items: center; font-family: var(--body); color: #000; }
+.ai-photo { position: relative; margin: 0; aspect-ratio: 4 / 3.2; border-radius: 8px; overflow: hidden; background: var(--cream, #FFE7CC); }
+.ai-photo img { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.06); transition: transform 1.8s cubic-bezier(.2, .7, .2, 1); }
+.ai.in .ai-photo img { transform: none; }
+.ai-photo figcaption { position: absolute; inset: auto 0 0; padding: 56px 20px 16px; background: linear-gradient(to top, rgba(0, 0, 0, .6), rgba(0, 0, 0, 0)); color: #fff; font-size: 14px; font-weight: 600; }
+.ai-copy { position: relative; z-index: 1; }
+.ai-copy > * { opacity: 0; transform: translateY(14px); transition: opacity .9s ease, transform .9s cubic-bezier(.2, .7, .2, 1); }
+.ai.in .ai-copy > * { opacity: 1; transform: none; }
+.ai.in .ai-copy > :nth-child(2) { transition-delay: .08s; }
+.ai.in .ai-copy > :nth-child(3) { transition-delay: .16s; }
+.ai.in .ai-copy > :nth-child(4) { transition-delay: .26s; }
+.ai.in .ai-copy > :nth-child(5) { transition-delay: .34s; }
+.ai .ai-kick { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 16px; font-size: 15px; font-weight: 600; color: #000; }
+.ai .ai-kick i { width: 10px; height: 10px; border-radius: 50%; background: var(--orange, #EE9421); }
+.ai h2 { margin: 0 0 20px; font-family: var(--display); font-size: clamp(34px, 4.4vw, 56px); line-height: 1.15; font-weight: 700; color: #000; letter-spacing: 0; }
+.ai .ai-text { margin: 0; font-size: clamp(18px, 1.55vw, 21px); line-height: 1.9; font-weight: 400; color: var(--ink70, #4d4d4d); text-wrap: pretty; }
+.ai .ai-motto { margin: 28px 0 0; font-family: var(--display); font-size: clamp(24px, 2.3vw, 32px); line-height: 1.4; font-weight: 600; color: #000; }
+.ai .ai-link { display: inline-flex; align-items: center; gap: 8px; margin-top: 28px; padding-bottom: 4px; border-bottom: 2px solid var(--orange, #EE9421); color: #000; font-size: 16px; font-weight: 600; text-decoration: none; }
+.ai .ai-link:hover { border-bottom-color: #000; }
+/* المسار: داخل من حافة الشاشة الشمال تحت النص، والنقطة ناحية الصورة */
+.ai .ai-path { left: calc(50% - 50vw); bottom: -72px; width: min(560px, 44vw); height: 190px; z-index: -1; transform: scaleX(-1); opacity: .9; }
+.ai:not(.in) .ai-path svg { animation: none; clip-path: inset(0 0 0 100%); }
+.ai:not(.in) .ai-path .path-dot { animation: none; transform: translate(-50%, -50%) scale(0); }
+.ai.in .ai-path svg { animation: pathdraw 1.8s cubic-bezier(.65, 0, .25, 1) .2s both; }
+.ai.in .ai-path .path-dot { animation: dotpop .6s ease-out 1.8s both; }
+
+@media (max-width: 900px) {
+  .ai { grid-template-columns: 1fr; gap: 32px; }
+  .ai-photo { aspect-ratio: 4 / 3; }
+  .ai .ai-path { width: 78vw; height: 150px; bottom: -64px; }
+}
+@media (max-width: 680px) { .ai-sec { padding: 64px 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .ai-photo img, .ai.in .ai-photo img { transform: none; transition: none; }
+  .ai-copy > *, .ai.in .ai-copy > * { opacity: 1; transform: none; transition: none; }
+  .ai .ai-path svg, .ai .ai-path .path-dot, .ai:not(.in) .ai-path svg { animation: none; clip-path: none; }
+  .ai:not(.in) .ai-path .path-dot { transform: translate(-50%, -50%); }
+}

@@ -63,21 +63,21 @@
 .memories-page .mp-empty{text-align:center;color:var(--ink2);padding:30px}
 
 /* عرض الصورة بملء الشاشة */
-.memories-page .pv{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#140d08f2;color:#fff;overflow:hidden}
-.memories-page .pv::backdrop{background:#140d08cc;backdrop-filter:blur(6px)}
-.memories-page .pv[open]{display:grid;place-items:center;animation:pv-in .45s var(--soft) both}
+:is(.memories-page,.mem) .pv{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#140d08f2;color:#fff;overflow:hidden}
+:is(.memories-page,.mem) .pv::backdrop{background:#140d08cc;backdrop-filter:blur(6px)}
+:is(.memories-page,.mem) .pv[open]{display:grid;place-items:center;animation:pv-in .45s var(--soft) both}
 @keyframes pv-in{from{opacity:0}}
-.memories-page .pv figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:14px;padding:60px 80px 26px;max-width:100%}
-.memories-page .pv img{max-width:min(92vw,1400px);max-height:80dvh;width:auto;height:auto;object-fit:contain;border-radius:14px;box-shadow:0 40px 80px -30px #000;animation:pv-img .6s var(--soft) both}
+:is(.memories-page,.mem) .pv figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:14px;padding:60px 80px 26px;max-width:100%}
+:is(.memories-page,.mem) .pv img{max-width:min(92vw,1400px);max-height:80dvh;width:auto;height:auto;object-fit:contain;border-radius:14px;box-shadow:0 40px 80px -30px #000;animation:pv-img .6s var(--soft) both}
 @keyframes pv-img{from{opacity:0;transform:scale(.97)}}
-.memories-page .pv figcaption{display:flex;gap:16px;align-items:center;font-size:16px;color:#f6e6cd}
-.memories-page .pv figcaption small{color:#ffd38b;font-variant-numeric:tabular-nums}
-.memories-page .pv-x,.memories-page .pv-nav{position:absolute;display:grid;place-items:center;border-radius:50%;border:1px solid #ffffff44;background:#ffffff14;color:#fff;cursor:pointer;backdrop-filter:blur(10px);transition:background .3s,color .3s}
-.memories-page .pv-x:hover,.memories-page .pv-nav:hover{background:#fff;color:var(--ink)}
-.memories-page .pv-x{top:18px;inset-inline-end:18px;width:46px;height:46px}
-.memories-page .pv-nav{top:50%;translate:0 -50%;width:54px;height:54px}
-.memories-page .pv-nav.prev{inset-inline-start:20px}
-.memories-page .pv-nav.next{inset-inline-end:20px}
+:is(.memories-page,.mem) .pv figcaption{display:flex;gap:16px;align-items:center;font-size:16px;color:#f6e6cd}
+:is(.memories-page,.mem) .pv figcaption small{color:#ffd38b;font-variant-numeric:tabular-nums}
+:is(.memories-page,.mem) .pv-x,:is(.memories-page,.mem) .pv-nav{position:absolute;display:grid;place-items:center;border-radius:50%;border:1px solid #ffffff44;background:#ffffff14;color:#fff;cursor:pointer;backdrop-filter:blur(10px);transition:background .3s,color .3s}
+:is(.memories-page,.mem) .pv-x:hover,:is(.memories-page,.mem) .pv-nav:hover{background:#fff;color:var(--ink)}
+:is(.memories-page,.mem) .pv-x{top:18px;inset-inline-end:18px;width:46px;height:46px}
+:is(.memories-page,.mem) .pv-nav{top:50%;translate:0 -50%;width:54px;height:54px}
+:is(.memories-page,.mem) .pv-nav.prev{inset-inline-start:20px}
+:is(.memories-page,.mem) .pv-nav.next{inset-inline-end:20px}
 .memories-page .flip{transform:scaleX(-1)}
 
 /* ---------- الهيدر: رابط إضافي بدون ما تتزحم القائمة ---------- */
@@ -96,9 +96,20 @@
   .memories-page .mp-item{border-radius:16px}
   .memories-page .mp-zoom{display:none}
   .memories-page .mp-item>span{opacity:1;transform:none;font-size:13px;padding:30px 12px 10px}
-  .memories-page .pv figure{padding:64px 10px 20px}
-  .memories-page .pv-nav{top:auto;bottom:18px;translate:none;width:46px;height:46px}
+  :is(.memories-page,.mem) .pv figure{padding:64px 10px 20px}
+  :is(.memories-page,.mem) .pv-nav{top:auto;bottom:18px;translate:none;width:46px;height:46px}
 }
 @media (prefers-reduced-motion: reduce){
   .memories-page *,.memories-page *::before,.memories-page *::after{animation:none!important}
 }
+
+/* زر «تجارب عملائنا» في أول الصفحة */
+.memories-page .mw-g{display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:15px;font-weight:600;color:#000;background:#fff;border:1px solid #ededed;border-radius:999px;padding:10px 18px;cursor:pointer;transition:transform .4s var(--soft),box-shadow .4s;box-shadow:0 10px 24px -16px rgba(0,0,0,.35)}
+.memories-page .mw-g:hover{transform:translateY(-3px)}
+
+/* تكبير الصورة في العارض */
+:is(.memories-page,.mem) .pv-stage{position:relative;overflow:hidden;border-radius:8px;line-height:0;max-width:min(92vw,1400px)}
+:is(.memories-page,.mem) .pv-stage img{display:block;border-radius:0;cursor:zoom-in;transform-origin:var(--o,50% 50%);transition:scale .45s cubic-bezier(.2,.7,.2,1);user-select:none;-webkit-user-drag:none}
+:is(.memories-page,.mem) .pv-stage.zoom img{scale:2.2;cursor:zoom-out;touch-action:none}
+:is(.memories-page,.mem) .pv-zoom{position:absolute;z-index:2;top:18px;inset-inline-start:18px;display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 18px;border:0;border-radius:6px;background:#EE9421;color:#000;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+@media (prefers-reduced-motion: reduce){:is(.memories-page,.mem) .pv-stage img{transition:none}}

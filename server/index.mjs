@@ -4,10 +4,15 @@ import { createReadStream } from 'node:fs';
 import path from 'node:path';
 import { randomBytes, randomUUID,createHash,createHmac,timingSafeEqual } from 'node:crypto';
 import { getAccount, findAccount, saveAccount, passwordMatches } from './account.mjs';
-import { root, uploadsDir, initStore, readStore, writeStore, readInquiries, writeInquiries, putMedia, mediaExists, removeMedia, readMedia, readAnalytics, writeAnalytics, serverless } from './store.mjs';
+import { root, uploadsDir, initStore, readStore, writeStore, readInquiries, writeInquiries, putMedia, mediaExists, removeMedia, readMedia, readAnalytics, writeAnalytics, readReviews, serverless } from './store.mjs';
+import { handleAccount, currentCustomer, cleanupCustomers } from './customers.mjs';
+import { handleReviews, handleAdminReviews, publicReviews } from './reviews.mjs';
+import { handleGoogleReviews } from './google-reviews.mjs';
 import {isCloud,publicMediaUrl,insertSession,loadSession,deleteSession,deleteRoleSessions,takeLimit,cleanupCloud,signUpload,inspectRemote} from './cloud.mjs';
 import { trashRemoved, sweepMedia } from './media-sweep.mjs';
 import { validateContent } from './validation.mjs';
+import { requestStatuses } from '../src/request-status.js';
+import { bookable } from '../src/programs.js';
 
 const port=Number(process.env.API_PORT || process.env.PORT || 4000);
 const sessions=new Map(), attempts=new Map(), inquiryAttempts=new Map();
@@ -31,6 +36,14 @@ async function revoke(req){const t=token(req);if(!t)return;if(serverless)await d
 async function requireAuth(req){const s=await auth(req);if(!s)throw error(401,'سجّل الدخول أولاً');return s;}
 const clientIp=req=>String(serverless?(req.headers['x-vercel-forwarded-for']||req.headers['x-real-ip']||req.socket?.remoteAddress||'unknown'):(req.socket?.remoteAddress||'unknown')).split(',')[0].trim();
 async function limitCloud(req,kind,n,seconds){return takeLimit(kind+':'+hash(clientIp(req)),n,seconds)}
+// حد للمحاولات يشتغل في السحابة (جدول dahma_limits) وعلى الجهاز (ذاكرة)
+const localLimits=new Map();
+async function limit(req,kind,n,seconds){
+ if(serverless)return limitCloud(req,kind,n,seconds);
+ const k=kind+':'+clientIp(req),now=Date.now(),a=localLimits.get(k)||{n:0,until:now+seconds*1000};
+ if(a.until<now){a.n=0;a.until=now+seconds*1000}
+ if(a.n>=n)return false;a.n++;localLimits.set(k,a);return true;
+}
 
 function checkOrigin(req){
   if(req.headers['sec-fetch-site']==='cross-site')throw error(403,'طلب غير مسموح');
@@ -77,7 +90,7 @@ const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'n
 const active=(x)=>x.enabled&&(!x.startOn||x.startOn<=today())&&(!x.endOn||x.endOn>=today());
 const publicOnly=value=>{
  const {media,...rest}=value;
- return {...rest,announcement:{...rest.announcement,enabled:active(rest.announcement)},trips:rest.trips.filter(x=>x.enabled),offers:rest.offers.filter(x=>x.enabled&&(!x.endDate||x.endDate>=today())),madinah:rest.madinah.filter(x=>x.enabled),hotels:rest.hotels.filter(active),transportOptions:rest.transportOptions.filter(active),blocks:rest.blocks.filter(x=>x.enabled),reviews:rest.reviews.filter(active),articles:rest.articles.filter(active)};
+ return {...rest,announcement:{...rest.announcement,enabled:active(rest.announcement)},trips:rest.trips.filter(x=>x.enabled),offers:rest.offers.filter(x=>x.enabled&&(!x.endDate||x.endDate>=today())),madinah:rest.madinah.filter(x=>x.enabled),hotels:rest.hotels.filter(active),transportOptions:rest.transportOptions.filter(active),blocks:rest.blocks.filter(x=>x.enabled),sheikhs:rest.sheikhs.filter(x=>x.enabled),camps:rest.camps.filter(x=>x.enabled&&x.image),reviews:rest.reviews.filter(active),articles:rest.articles.filter(active)};
 };
 function activity(s,action,by){s.activity.unshift({id:randomUUID(),action,by,at:new Date().toISOString()});s.activity=s.activity.slice(0,100)}
 // الحفظ التلقائي يتسجل مرة واحدة لكل فترة شغل
@@ -96,7 +109,7 @@ async function publishDue(){
 const analyticsAttempts=new Map();
 async function recordEvent(req,res){
  const data=await readJson(req),event=data.event,route=data.route;
- if(!['view','whatsapp'].includes(event)||typeof route!=='string'||!/^\/(?:[a-z-]+(?:\/[-a-zA-Z0-9]{1,70})?)?$/.test(route)||route.startsWith('/admin'))throw error(400,'حدث غير صالح');
+ if(!['view','whatsapp','program'].includes(event)||typeof route!=='string'||!/^\/(?:[a-z-]+(?:\/[-a-zA-Z0-9]{1,70})?)?$/.test(route)||route.startsWith('/admin'))throw error(400,'حدث غير صالح');
  const ip=clientIp(req),now=Date.now(),a=analyticsAttempts.get(ip)||{n:0,until:now+60000};
  if(serverless&&!await limitCloud(req,'analytics',150,60))return json(res,202,{ok:false});
  if(a.until<now){a.n=0;a.until=now+60000}
@@ -114,7 +127,8 @@ async function verifyFiles(value){
   for(const f of files)if(!await mediaExists(path.basename(f)))throw error(400,'ملف مرفوع غير موجود');
 }
 const adminView=({trash,...s})=>({...s,scheduled:s.scheduled?{at:s.scheduled.at,by:s.scheduled.by,revision:s.scheduled.revision}:null,history:s.history.map(({snapshot,...meta})=>meta)});
-const statuses=['new','contacted','closed'];
+// الحالات معرّفة مرة واحدة في src/request-status.js (اللوحة وحساب العميل والسيرفر بيقروا منها)
+const statuses=requestStatuses.map(x=>x.key);
 const clip=(value,max,required=false)=>{if(typeof value!=='string'||value.length>max||(required&&!value.trim()))throw error(400,'أدخل البيانات المطلوبة بشكل صحيح');return value.trim()};
 async function submitInquiry(req,res){
   const data=await readJson(req),ip=clientIp(req),now=Date.now();
@@ -130,12 +144,51 @@ async function submitInquiry(req,res){
   const people=Number(data.people);if(!Number.isInteger(people)||people<1||people>100)throw error(400,'عدد المسافرين غير صالح.');
   const category=clip(data.category,30,true);if(!['umrah','hajj','madinah','tourism','other'].includes(category))throw error(400,'اختر نوع الرحلة.');
   const message=clip(data.message??'',2000),ref=clip(data.reference??'',80);
-  const entry={id:randomUUID(),name,phone,email,people,category,message,reference:'',referenceTitle:'',status:'new',createdAt:new Date().toISOString(),updatedAt:null};
-  return await locked(async()=>{
-    if(ref){const s=await readStore();const rows=[...s.published.trips.map(x=>({...x,ref:'trip/'+x.id})),...s.published.offers.map(x=>({...x,ref:'offer/'+x.id}))];const item=rows.find(x=>x.ref===ref&&x.enabled&&(!x.endDate||x.endDate>=new Date().toISOString().slice(0,10)));if(!item)throw error(400,'البرنامج لم يعد متاحاً');entry.reference=ref;entry.referenceTitle=item.title;}
+  const source=clip(data.source??'contact',40);if(!/^[a-z0-9-]{1,40}$/.test(source))throw error(400,'مصدر الطلب غير صالح.');
+  const details={};
+  if(data.details!=null){
+    if(typeof data.details!=='object'||Array.isArray(data.details)||Object.keys(data.details).length>20)throw error(400,'تفاصيل الطلب غير صالحة.');
+    for(const [k,v] of Object.entries(data.details)){if(typeof k!=='string'||!k.trim()||k.length>40||typeof v!=='string'||v.length>300)throw error(400,'تفاصيل الطلب غير صالحة.');if(v.trim())details[k.trim()]=v.trim();}
+  }
+  // طريقة التواصل اللي اختارها العميل: من الموقع مباشرة، أو عبر واتساب (الطلب بيتسجل في الحالتين)
+  const channel=data.channel==null?'website':data.channel;if(!['website','whatsapp'].includes(channel))throw error(400,'طريقة الإرسال غير صالحة.');
+  // مفتاح يتولد في المتصفح لكل طلب: نفس المفتاح مرتين (ضغطة مكررة أو نت ضعيف) = نفس الطلب، مش طلب جديد
+  const once=data.requestKey==null?'':data.requestKey;if(once!==''&&(typeof once!=='string'||!/^[a-f0-9-]{32,64}$/.test(once)))throw error(400,'بيانات غير صالحة.');
+  const customer=await currentCustomer(req,res).catch(()=>null),openKey=randomBytes(18).toString('hex');
+  const entry={id:randomUUID(),ref:'',name,phone,email,people,category,message,source,channel,requestKeyHash:once?hash(once):'',details,customerId:customer?.id||'',reference:'',referenceTitle:'',status:'new',openKeyHash:hash(openKey),whatsappOpenedAt:null,createdAt:new Date().toISOString(),updatedAt:null};
+  return await retrying(()=>locked(async()=>{
+    if(once){
+      const items=await readInquiries(),same=items.find(x=>x.requestKeyHash===entry.requestKeyHash);
+      if(same){same.openKeyHash=hash(openKey);await writeInquiries(items);return json(res,200,{id:same.id,ref:same.ref,key:openKey,repeated:true})}
+    }
+    if(ref){const s=await readStore();const rows=[...s.published.trips.map(x=>({...x,ref:'trip/'+x.id})),...s.published.offers.map(x=>({...x,ref:'offer/'+x.id}))];const item=rows.find(x=>x.ref===ref&&x.enabled&&(!x.endDate||x.endDate>=new Date().toISOString().slice(0,10)));if(!item||(ref.startsWith('trip/')&&!bookable(item,today())))throw error(400,'البرنامج لم يعد متاحًا للحجز. اختر برنامجًا آخر أو صمّم رحلتك.');entry.reference=ref;entry.referenceTitle=item.title;}
     const records=await readInquiries();if(records.length>=10000)throw error(503,'تعذر استقبال طلب جديد، يرجى التواصل هاتفياً.');
-    records.unshift(entry);await writeInquiries(records);return json(res,201,{id:entry.id});
-  });
+    entry.ref=nextRef(records);records.unshift(entry);await writeInquiries(records);return json(res,201,{id:entry.id,ref:entry.ref,key:openKey});
+  }));
+}
+// رقم مرجعي متسلسل يبدأ من DAH-1001. في السحابة الكتابة بشرط النسخة، فلو اتنين بعتوا في نفس اللحظة واحد بس بيعدي والتاني بيحاول تاني.
+const nextRef=records=>'DAH-'+(Math.max(1000,...records.map(x=>Number(/^DAH-(\d{4,9})$/.exec(x.ref||'')?.[1])||0))+1);
+async function retrying(fn){for(let i=0;;i++){try{return await fn()}catch(e){if(e.status!==409||i>=3)throw e;await new Promise(r=>setTimeout(r,80+Math.random()*220))}}}
+// متابعة طلب من غير حساب: رقم الطلب + نفس رقم الهاتف. الأرقام متسلسلة، فالرد واحد سواء الرقم غلط أو الهاتف غلط، ومحاولات محدودة.
+const digits=v=>String(v||'').replace(/\D/g,'').replace(/^(00)?20(?=1\d{9}$)/,'0');
+async function trackInquiry(req,res){
+  if(!await limit(req,'inquiry-track',12,900))throw error(429,'محاولات كثيرة. حاول مرة أخرى بعد 15 دقيقة.');
+  const data=await readJson(req),ref=clip(data.ref??'',20,true).toUpperCase(),phone=digits(clip(data.phone??'',35,true));
+  const item=/^DAH-\d{4,9}$/.test(ref)&&phone.length>=7?(await readInquiries()).find(x=>x.ref===ref):null;
+  if(!item||digits(item.phone)!==phone)throw error(404,'لم نجد طلبًا بهذا الرقم مع هذا الهاتف. راجع الرقمين وحاول مرة أخرى.');
+  return json(res,200,{ref:item.ref,status:item.status,category:item.category,program:item.referenceTitle||'',createdAt:item.createdAt,updatedAt:item.updatedAt});
+}
+// الزائر ضغط «افتح واتساب»: بنسجل الوقت ده بس. ده مش دليل إن الرسالة اتبعتت.
+async function markWhatsapp(req,res){
+  if(!await limit(req,'inquiry-open',30,900))return json(res,202,{ok:false});
+  const data=await readJson(req);
+  if(typeof data.id!=='string'||typeof data.key!=='string'||!/^[a-f0-9]{36}$/.test(data.key))throw error(400,'بيانات غير صالحة');
+  return await retrying(()=>locked(async()=>{
+    const items=await readInquiries(),item=items.find(x=>x.id===data.id);
+    if(!item||!item.openKeyHash||!timingSafeEqual(Buffer.from(item.openKeyHash,'hex'),Buffer.from(hash(data.key),'hex')))throw error(404,'الطلب غير موجود');
+    if(!item.whatsappOpenedAt){item.whatsappOpenedAt=new Date().toISOString();await writeInquiries(items)}
+    return json(res,200,{ok:true});
+  }));
 }
 export async function handleRequest(req,res,overrideUrl){
   try{
@@ -144,9 +197,15 @@ export async function handleRequest(req,res,overrideUrl){
     if(p.startsWith('/api/')){
       if(!['GET','HEAD'].includes(m))checkOrigin(req);
       if(p==='/api/health'&&m==='GET'){if(serverless)await readStore();return json(res,200,{ok:true,storage:isCloud?'cloud':'local',serverless});}
+      if(p==='/api/google-reviews'&&m==='GET')return await handleGoogleReviews(res);
       if(p==='/api/event'&&m==='POST')return await recordEvent(req,res);
       if(p==='/api/inquiries'&&m==='POST')return await submitInquiry(req,res);
-      if(p==='/api/content'&&m==='GET'){const s=await locked(publishDue);return json(res,200,{content:publicOnly(s.published),publishedAt:s.publishedAt})}
+      if(p==='/api/inquiries/opened'&&m==='POST')return await markWhatsapp(req,res);
+      if(p==='/api/inquiries/track'&&m==='POST')return await trackInquiry(req,res);
+      const ctx={json,readJson,limit,locked,body,magic,url,readInquiries,readReviews};
+      if(p.startsWith('/api/account/'))return await handleAccount(req,res,p,m,ctx);
+      if(p.startsWith('/api/reviews')){const r=await handleReviews(req,res,p,m,ctx);if(r!==null)return r;throw error(404,'المسار غير موجود')}
+      if(p==='/api/content'&&m==='GET'){const s=await locked(publishDue),reviews=await readReviews().catch(()=>[]);return json(res,200,{content:{...publicOnly(s.published),customerReviews:publicReviews(reviews)},publishedAt:s.publishedAt})}
       if(p==='/api/session'&&m==='GET'){const s=await auth(req);return json(res,200,{authenticated:!!s,email:s?.email||null,role:s?.role||null,cloud:isCloud,directUpload:isCloud&&serverless,configured:!!(await getAccount()||await getAccount('admin'))})}
       if(p==='/api/login'&&m==='POST'){
         const ip=clientIp(req);const now=Date.now();
@@ -163,6 +222,7 @@ export async function handleRequest(req,res,overrideUrl){
       }
       if(p==='/api/logout'&&m==='POST'){await revoke(req);res.setHeader('set-cookie',cookie('',0));return json(res,200,{ok:true});}
       const user=await requireAuth(req);
+      if(p.startsWith('/api/admin/reviews')){const r=await handleAdminReviews(req,res,p,m,{json,readJson,locked,url},user);if(r!==null)return r}
       if(p==='/api/admin/analytics'&&m==='GET')return json(res,200,{days:await readAnalytics()});
       if(p==='/api/admin/accounts'&&m==='GET'){
         if(user.role!=='admin')throw error(403,'هذه الصلاحية للمدير فقط');
@@ -187,10 +247,16 @@ export async function handleRequest(req,res,overrideUrl){
          await writeStore(s);return json(res,200,adminView(s));
         });
       }
-      if(p==='/api/admin/inquiries'&&m==='GET')return json(res,200,{items:await readInquiries()});
+      if(p==='/api/admin/inquiries'&&m==='GET')return json(res,200,{items:(await readInquiries()).map(({openKeyHash,requestKeyHash,...x})=>x)});
       if(p==='/api/admin/inquiries'&&m==='PATCH'){
         const data=await readJson(req);if(!statuses.includes(data.status))throw error(400,'حالة غير صالحة');
-        return await locked(async()=>{const items=await readInquiries();const item=items.find(x=>x.id===data.id);if(!item)throw error(404,'الطلب غير موجود');item.status=data.status;item.updatedAt=new Date().toISOString();await writeInquiries(items);return json(res,200,{item})});
+        return await retrying(()=>locked(async()=>{
+          const items=await readInquiries(),item=items.find(x=>x.id===data.id);if(!item)throw error(404,'الطلب غير موجود');
+          if(item.status!==data.status){
+            const at=new Date().toISOString();item.log=[...(item.log||[]),{status:data.status,by:user.email,at}].slice(-30);item.status=data.status;item.updatedAt=at;await writeInquiries(items);
+          }
+          const {openKeyHash,requestKeyHash,...shown}=item;return json(res,200,{item:shown});
+        }));
       }
       if(p==='/api/admin/content'&&m==='GET')return json(res,200,adminView(await locked(publishDue)));
       if(p==='/api/admin/restore'&&m==='POST'){
@@ -270,7 +336,7 @@ export async function startServer(){
  const server=http.createServer((req,res)=>handleRequest(req,res));server.requestTimeout=180000;
  setInterval(()=>locked(sweep).catch(e=>console.error('Media cleanup failed:',e.message)),3600000).unref();
 setInterval(()=>locked(publishDue).catch(e=>console.error('Scheduled publish check failed:',e.message)),60000).unref();
-setInterval(()=>{const now=Date.now();for(const [k,v] of sessions)if(v.expires<now)sessions.delete(k);for(const [k,v] of attempts)if(v.until<now)attempts.delete(k);for(const [k,v] of inquiryAttempts)if(v.until<now)inquiryAttempts.delete(k);for(const [k,v] of analyticsAttempts)if(v.until<now)analyticsAttempts.delete(k)},60000).unref();
+setInterval(()=>{const now=Date.now();for(const [k,v] of sessions)if(v.expires<now)sessions.delete(k);for(const [k,v] of attempts)if(v.until<now)attempts.delete(k);for(const [k,v] of inquiryAttempts)if(v.until<now)inquiryAttempts.delete(k);for(const [k,v] of analyticsAttempts)if(v.until<now)analyticsAttempts.delete(k);for(const [k,v] of localLimits)if(v.until<now)localLimits.delete(k);cleanupCustomers()},60000).unref();
 server.listen(port,process.env.HOST||'0.0.0.0',()=>console.log('Dahma CMS API: http://localhost:'+port));
 
  return server;

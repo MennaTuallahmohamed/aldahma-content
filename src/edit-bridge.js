@@ -4,7 +4,7 @@ import './edit-bridge.css';
 /* بيشتغل جوه معاينة اللوحة فقط: يحول الضغط على الموقع لرسائل للمحرر. المسودة نفسها ملك اللوحة. */
 const send = (type, data = {}) => window.parent.postMessage({ type: 'dahma:' + type, ...data }, location.origin);
 const ICON = { image: 'صورة', video: 'فيديو', text: 'نص' };
-const names = { packages: 'باقة', 'home.slides': 'صورة رئيسية', 'home.stats': 'رقم', editorialServices: 'خدمة', editorialJourney: 'خطوة', editorialWhy: 'ميزة', gallery: 'صورة في المعرض', films: 'فيديو', faqs: 'سؤال', madinah: 'مزار', trips: 'برنامج', sheikhs: 'شيخ', camps: 'صورة مخيم', hotels: 'فندق', journeys: 'رحلة منفذة', offers: 'عرض', 'siteSettings.branches': 'فرع' };
+const names = { packages: 'باقة', 'home.slides': 'صورة رئيسية', 'home.stats': 'رقم', editorialServices: 'خدمة', editorialJourney: 'خطوة', editorialWhy: 'ميزة', gallery: 'صورة في المعرض', films: 'فيديو', faqs: 'سؤال', madinah: 'مزار', trips: 'برنامج', sheikhs: 'شيخ', camps: 'صورة مخيم', hotels: 'فندق', journeys: 'رحلة منفذة', offers: 'عرض', 'siteSettings.branches': 'فرع', 'lists.client-reviews': 'تقييم' };
 let mode = 'edit', picked = null, hovered = null, typing = null, ui = null, pendingReveal = null;
 
 const listOf = path => { const i = path.lastIndexOf('#'); return [path.slice(0, i), path.slice(i + 1)]; };

@@ -1,0 +1,56 @@
+/* «فروعنا» في صفحة عن الدهمة: خريطة حقيقية بألوان الهوية */
+html body:has(.ab-hero) .footer-cta{display:none}
+html body:has(.ab-hero) .footer-grid{padding-top:clamp(48px,5vw,72px)}
+.brm-tabs{display:flex;gap:10px;margin-bottom:18px}
+.brm-tabs button{min-height:50px;padding:0 28px;border:1px solid #dcb27a;border-radius:var(--r-s,10px);background:#fff;color:#000;font-size:18px;font-weight:600;transition:background .25s,border-color .25s}
+.brm-tabs button:hover{border-color:var(--c-orange)}
+.brm-tabs button.on{background:var(--c-orange);border-color:var(--c-orange)}
+.brm :focus-visible{outline:3px solid #000;outline-offset:2px}
+.brm-map{position:relative;height:min(600px,calc(100vh - 180px));min-height:440px;overflow:hidden;border-radius:var(--r-m,16px);border:1px solid #ecd2ac;background:#fbebd6;direction:ltr}
+.brm-map canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .6s}
+.brm-map.ready canvas{opacity:1}
+/* الدبوس: سنّه على نقطة الفرع بالظبط */
+.brm-pin{position:absolute;top:0;left:0;width:48px;height:50px;margin:-46px 0 0 -24px;padding:0;border:0;color:#000;visibility:hidden}
+.brm-pin::after{content:'';position:absolute;left:15px;top:43px;width:18px;height:6px;border-radius:50%;background:rgba(60,30,0,.28)}
+.brm-pin i{position:absolute;left:11px;top:12px;width:26px;height:34px;transform-origin:50% 100%;transition:transform .5s cubic-bezier(.22,.8,.2,1)}
+.brm-pin svg{display:block;width:100%;height:100%;overflow:visible}
+.brm-pin path{fill:var(--c-orange);stroke:#fff;stroke-width:2.4}.brm-pin circle{fill:#fff}
+.brm-pin:hover i{transform:scale(1.14)}
+.brm-pin.on i{transform:scale(1.7)}
+.brm-pin.here i{animation:brm-drop .62s cubic-bezier(.3,.9,.3,1)}
+@keyframes brm-drop{0%{transform:translateY(-34px) scale(1.7)}62%{transform:translateY(0) scale(1.78,1.6)}100%{transform:scale(1.7)}}
+.brm-pin span{position:absolute;top:12px;left:42px;line-height:30px;font-weight:600;font-size:18px;white-space:nowrap;text-shadow:0 0 6px #fff,0 0 4px #fff,0 0 2px #fff}
+.brm-pin[data-at=branch-2] span{left:auto;right:42px}
+.brm-pin.on span{display:none}
+.brm-map.zoomed .brm-pin{pointer-events:none}
+/* اسم المدينة والكارت */
+.brm-map::after{content:'';position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .7s .2s;background:linear-gradient(270deg,rgba(255,243,227,.96) 210px,rgba(255,243,227,0) 440px)}
+.brm-map.zoomed::after{opacity:1}
+.brm-city,.brm-back,.brm-card{position:absolute;z-index:2;direction:rtl}
+.brm-city{top:22px;right:30px;margin:0;font-size:clamp(44px,4.4vw,62px);line-height:1.3;font-weight:600;color:#000;animation:brm-in .7s .15s var(--ease-out,ease-out) backwards}
+.brm-back{top:16px;left:16px;display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px;border:1px solid #dcb27a;border-radius:var(--r-s,10px);background:#fff;color:#000;font-size:16px;font-weight:600}
+.brm-back:hover{border-color:var(--c-orange)}
+.brm-card{right:24px;bottom:24px;width:326px;padding:20px 22px 22px;border-radius:var(--r-s,12px);background:#fff;border:1px solid #ecd2ac;animation:brm-in .6s .3s var(--ease-out,ease-out) backwards}
+.brm-card>*{animation:brm-in .55s var(--ease-out,ease-out) backwards;animation-delay:.45s}.brm-card>:nth-child(2){animation-delay:.55s}.brm-card>:nth-child(3){animation-delay:.65s}.brm-card>:nth-child(4){animation-delay:.75s}
+@keyframes brm-in{from{opacity:0;transform:translateY(14px)}}
+.brm-card h3{margin:0;font-size:21px;line-height:1.5}
+.brm-adr{margin:4px 0 0;font-size:17px;line-height:1.7;color:#000}
+.brm-hrs{margin:8px 0 0;font-size:15.5px;line-height:1.7;color:var(--c-body)}
+.brm-hrs span{display:block;font-weight:600}.brm-hrs span::before{content:'';display:inline-block;width:8px;height:8px;margin-inline-end:8px;border-radius:50%;background:#b39a78}
+.brm-hrs span.yes{color:var(--c-orange-ink)}.brm-hrs span.yes::before{background:var(--c-orange)}
+.brm-go{display:flex;align-items:center;gap:18px;margin-top:14px}
+.brm-go .btn{flex:1;min-height:48px;justify-content:center}
+.brm-tel{display:inline-flex;align-items:center;gap:7px;min-height:48px;color:#000}
+.brm-card .brm-tel b{font-size:18px;line-height:1.4;font-weight:700}
+.brm .brm-src{margin:10px 0 0;font-size:13.5px;color:#6d543a}.brm-src a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+@media (max-width:700px){
+  .brm-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px;margin-bottom:12px}
+  .brm-tabs button{padding:0 6px;font-size:16.5px}
+  .brm-map{height:min(580px,calc(100svh - 210px));min-height:430px}
+  .brm-map::after{background:linear-gradient(180deg,rgba(255,243,227,.94) 40px,rgba(255,243,227,0) 110px)}
+  .brm-city{top:8px;right:16px;font-size:36px}
+  .brm-back{top:12px;left:12px;padding:0 14px}
+  .brm-card{right:10px;left:10px;bottom:10px;width:auto;padding:14px 16px 16px}
+  .brm-card h3{font-size:19px}.brm-adr{font-size:16px;line-height:1.6;margin-top:0}.brm-hrs{margin-top:4px;font-size:14.5px;line-height:1.6}.brm-go{margin-top:10px}
+}
+@media (prefers-reduced-motion:reduce){.brm *,.brm *::after{animation:none!important;transition:none!important}}

@@ -1,0 +1,87 @@
+/* ==========================================================
+   «عن الدهمة»: الفريق في الميدان، الخطوات، الشيوخ، وعدٌ وشهادة
+   بألوان الهوية: أبيض وكريمي، نص أسود، نقطة برتقالي، خط ذهبي. الكروت 8px.
+   ========================================================== */
+.af,.aj,.as,.ap{--soft:cubic-bezier(.22,.8,.24,1)}
+.af-head{max-width:760px;margin-bottom:clamp(28px,3.6vw,48px)}
+.af-head.center{margin-inline:auto;text-align:center}
+.af-kicker{display:inline-flex;align-items:center;gap:10px;margin:0 0 10px;font-weight:600;font-size:15px;color:#000}
+.af-kicker i{width:10px;height:10px;border-radius:50%;background:#EE9421}
+.af-head h2,.as-copy h2{font-family:var(--display);font-size:clamp(30px,3.8vw,50px);line-height:1.22;font-weight:700;color:#000;margin:0 0 12px;text-wrap:balance}
+.af-head p,.as-copy p{margin:0;color:#4d4d4d;font-size:clamp(16.5px,1.3vw,19px);line-height:1.9}
+
+/* الفريق في الميدان: شبكة صور حقيقية */
+.af{padding:96px 0;background:#fff}
+.af-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:clamp(150px,15vw,230px);grid-auto-flow:dense;gap:14px}
+.af-f{position:relative;margin:0;border-radius:8px;overflow:hidden;background:#ededed;opacity:0;transform:translateY(24px);transition:opacity .9s var(--soft),transform 1s var(--soft);transition-delay:calc(var(--i) * .07s)}
+.af-grid.seen .af-f{opacity:1;transform:none}
+.af-0{grid-column:span 2;grid-row:span 2}
+.af-2,.af-5,.af-6{grid-row:span 2}
+.af-4,.af-7{grid-column:span 2}
+.af-f img{width:100%;height:100%;object-fit:cover;transition:transform 1.4s var(--soft)}
+.af-f:hover img{transform:scale(1.05)}
+.af-f::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgba(0,0,0,.7));pointer-events:none}
+.af-f figcaption{position:absolute;z-index:1;inset:auto 0 0;padding:16px 18px;color:#fff;font-weight:600;font-size:15.5px;line-height:1.5;text-wrap:balance}
+.af-0 figcaption{font-family:var(--display);font-size:clamp(20px,1.9vw,26px);font-weight:700;padding:24px}
+
+/* الخطوات: دواير بيضاء بإطار أسود، وآخر محطة برتقالي */
+.aj{padding:96px 0;background:#FFE7CC}
+.aj-path{position:relative;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:clamp(14px,2vw,26px)}
+.aj-line{position:absolute;top:22px;inset-inline:6%;width:88%;height:40px;overflow:visible;pointer-events:none}
+.aj-line path{fill:none;stroke:#EFC87D;stroke-width:2.5;vector-effect:non-scaling-stroke;opacity:0;transition:opacity 1.2s}
+.aj-path.seen .aj-line path{opacity:1}
+.aj-path li{position:relative;display:grid;justify-items:center;text-align:center;gap:10px;opacity:0;transform:translateY(20px);transition:opacity .8s var(--soft),transform .9s var(--soft);transition-delay:calc(var(--i) * .15s)}
+.aj-path.seen li{opacity:1;transform:none}
+.aj-dot{position:relative;z-index:1;display:grid;place-items:center;width:60px;height:60px;border-radius:50%;background:#fff;border:1.5px solid #000;color:#000;font-family:'IBM Plex Sans',var(--display);font-size:20px;font-weight:700}
+.aj-path li:last-child .aj-dot{background:#EE9421;border-color:#EE9421}
+.aj-pic{width:100%;aspect-ratio:4/3.4;border-radius:8px;overflow:hidden;background:#fff}
+.aj-pic img{width:100%;height:100%;object-fit:cover}
+.aj-path h3{margin:4px 0 0;font-size:clamp(18px,1.5vw,21px);color:#000}
+.aj-path p{margin:0;font-size:15.5px;line-height:1.85;color:#4d4d4d}
+
+/* الشيوخ */
+.as{padding:96px 0;background:#fff;color:#000;overflow:clip}
+.as-in{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:clamp(28px,5vw,80px);align-items:center}
+.as-copy p{margin-bottom:24px}
+.as .btn-ghost{display:inline-flex;align-items:center;gap:10px;color:#000;border-color:#000;border-radius:6px}
+.as .btn-ghost:hover{background:#000;color:#fff}
+.as-row{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px;align-items:end}
+.as-row li{display:grid;justify-items:center;gap:10px;text-align:center}
+.as-row li:nth-child(even){transform:translateY(-24px)}
+.as-arch{display:block;width:100%;aspect-ratio:3/4.4;border-radius:8px;overflow:hidden;background:#FFE7CC;border:1px solid #EFC87D}
+.as-arch img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--soft)}
+.as-row li:hover img{transform:scale(1.05)}
+.as-row b{font-size:14px;line-height:1.45;color:#000;font-weight:600}
+
+/* وعدٌ وشهادة */
+.ap{padding:96px 0;background:#fff}
+.ap-list{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.ap-list li{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.4fr);gap:clamp(16px,3vw,40px);align-items:center;padding:clamp(20px,2.4vw,28px);border-radius:8px;background:#fff;border:1px solid #ededed;opacity:0;transform:translateY(20px);transition:opacity .8s var(--soft),transform .9s var(--soft),box-shadow .45s;transition-delay:calc(var(--i) * .08s)}
+.ap-list.seen li{opacity:1;transform:none}
+.ap-list li:hover{box-shadow:0 20px 44px -34px rgba(0,0,0,.45)}
+.ap-promise{display:flex;align-items:center;gap:16px}
+.ap-promise span{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#FFE7CC;font-family:'IBM Plex Sans',var(--display);font-size:20px;font-weight:700;line-height:1;color:#000}
+.ap-promise h3{margin:0;font-size:clamp(19px,1.7vw,24px);line-height:1.45;color:#000;text-wrap:balance}
+.ap-quote{position:relative;margin:0;padding:6px 24px 6px 0;border-inline-start:3px solid #EFC87D}
+[dir="ltr"] .ap-quote{padding:6px 0 6px 24px}
+.ap-quote blockquote{margin:0;font-size:clamp(16px,1.25vw,18px);line-height:1.95;color:#1a1a1a}
+.ap-quote figcaption{margin-top:8px;font-weight:600;font-size:14.5px;color:#4d4d4d}
+.ap-more{text-align:center;margin:24px 0 0}
+.ap-more a{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:#000;border-bottom:2px solid #EE9421;padding-bottom:2px}
+
+@media (max-width:1080px){
+  .aj-path{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:34px}.aj-line{display:none}
+  .as-in{grid-template-columns:1fr}
+}
+@media (max-width:720px){
+  .af,.aj,.as,.ap{padding:64px 0}
+  .af-grid{grid-template-columns:1fr 1fr;grid-auto-rows:150px;gap:10px}
+  .af-4,.af-6{grid-column:span 1;grid-row:span 1}.af-f figcaption{font-size:13.5px;padding:12px}
+  .aj-path{grid-template-columns:1fr;gap:22px}
+  .aj-path li{grid-template-columns:60px 1fr;justify-items:start;text-align:start;column-gap:16px}
+  .aj-dot{grid-row:span 3;width:52px;height:52px;font-size:18px}
+  .aj-pic{display:none}
+  .as-row{grid-template-columns:repeat(4,minmax(0,1fr))}.as-row li:nth-child(even){transform:none}.as-row li:nth-child(n+5){display:none}
+  .ap-list li{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion: reduce){.af-f,.aj-path li,.ap-list li{opacity:1!important;transform:none!important;transition:none!important}}

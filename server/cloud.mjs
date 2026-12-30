@@ -97,3 +97,17 @@ export async function inspectRemote(name){
  try{while(bytes.length<32){const {done,value}=await reader.read();if(done)break;bytes=Buffer.concat([bytes,Buffer.from(value.subarray(0,32-bytes.length))])}}finally{await reader.cancel().catch(()=>{})}
  return {size,type,bytes};
 }
+
+// ---- Supabase Auth لحسابات العملاء (من السيرفر فقط؛ المتصفح لا يرى أي مفتاح) ----
+export const authUrl=()=>url+'/auth/v1';
+export async function gotrue(path,{method='POST',body,bearer,query=''}={}){
+ const response=await fetch(url+'/auth/v1'+path+query,{method,headers:{apikey:key,...(bearer?{Authorization:'Bearer '+bearer}:{}),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(20000)});
+ const text=await response.text();let data={};try{data=text?JSON.parse(text):{}}catch{}
+ return {ok:response.ok,status:response.status,data};
+}
+
+// ---- صور التقييمات: bucket خاص (private)، لا تظهر للعامة إلا بعد اعتماد مريم ----
+const privatePath=name=>'/storage/v1/object/dahma-review-media/'+encodeURIComponent(name);
+export async function putPrivate(name,buffer,mime){await request(privatePath(name),{method:'POST',headers:{'Content-Type':mime,'x-upsert':'false'},body:buffer})}
+export async function getPrivate(name){const r=await request(privatePath(name));return Buffer.from(await r.arrayBuffer())}
+export async function removePrivate(name){const r=await fetch(url+privatePath(name),{method:'DELETE',headers:headers(),signal:AbortSignal.timeout(20000)});if(!r.ok&&r.status!==404&&r.status!==400)throw Error('Private media delete failed: HTTP '+r.status)}
